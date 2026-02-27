@@ -1,0 +1,14 @@
+services:
+  postgres_traveltogetherkdg_db:
+    image: postgres:18.1-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: 'traveltogetherkdg'
+      POSTGRES_USER: 'spring'
+      POSTGRES_PASSWORD: 'spring'
+    ports:
+      - '5055:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+volumes:
+  db-data:
