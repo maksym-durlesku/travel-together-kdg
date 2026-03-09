@@ -4,62 +4,89 @@
     <meta charset="UTF-8">
     <title>Activity Details</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link
             href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
             rel="stylesheet">
+
+    <script th:src="@{/js/activity-details.js}" defer></script>
 </head>
+
 <body>
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <div class="container mt-4">
-    <a th:href="@{/activities}" class="btn btn-secondary mb-3">Back to Activities</a>
+
+    <a th:href="@{/activities}" class="btn btn-secondary mb-3">
+        Back to Activities
+    </a>
 
     <div class="card mb-4">
-        <div class="card-header">Activity Details</div>
+        <div class="card-header">
+            Activity Details
+        </div>
+
         <div class="card-body">
-            <h2 th:text="${activity.title}">Activity title</h2>
-            <p th:text="${activity.description}">Description</p>
+
+            <h2 id="activity-title"
+                th:text="${activity.title}">
+                Activity title
+            </h2>
+
+            <p id="activity-description"
+               th:text="${activity.description}">
+                Description
+            </p>
 
             <p>
                 <strong>Start:</strong>
-                <span th:text="${#temporals.format(activity.startTime, 'dd/MM/yyyy HH:mm')}"></span>
+                <span th:text="${activity.startTimeDisplay}"></span>
             </p>
 
             <p>
                 <strong>End:</strong>
-                <span th:text="${#temporals.format(activity.endTime, 'dd/MM/yyyy HH:mm')}"></span>
+                <span th:text="${activity.endTimeDisplay}"></span>
             </p>
 
             <p>
                 <strong>Verified:</strong>
-                <span th:text="${activity.verified}">false</span>
+                <span th:text="${activity.verified}"></span>
             </p>
 
             <p>
                 <strong>Created At:</strong>
-                <span th:text="${#temporals.format(activity.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                <span th:text="${activity.createdAtDisplay}"></span>
             </p>
 
             <p>
                 <strong>Location:</strong>
-                <span th:text="${locationDisplay}">Location</span>
+                <span th:text="${activity.locationDisplay}"></span>
             </p>
 
             <p>
                 <strong>Creator:</strong>
-                <span th:text="${creatorDisplay}">Creator</span>
+                <span th:text="${activity.creatorDisplay}"></span>
             </p>
+
         </div>
     </div>
 
     <div class="card mb-4">
-        <div class="card-header">Update Activity</div>
+
+        <div class="card-header">
+            Update Activity
+        </div>
+
         <div class="card-body">
-            <form th:action="@{/activities/{id}/update(id=${activity.id})}" method="post">
+
+            <form id="update-activity-form">
 
                 <div class="mb-3">
-                    <label class="form-label">Title</label>
+                    <label class="form-label">
+                        Title
+                    </label>
+
                     <input type="text"
                            name="title"
                            class="form-control"
@@ -68,73 +95,92 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Description</label>
+                    <label class="form-label">
+                        Description
+                    </label>
+
                     <textarea name="description"
                               class="form-control"
                               rows="3"
                               required
-                              th:text="${activity.description}">
-                    </textarea>
+                              th:text="${activity.description}"></textarea>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Location</label>
-                    <select name="locationId" class="form-select" required>
-                        <option value="">Choose location</option>
+                    <label class="form-label">
+                        Location
+                    </label>
+
+                    <select name="locationId"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            Choose location
+                        </option>
 
                         <option th:each="location : ${locations}"
                                 th:value="${location.id}"
-                                th:selected="${selectedLocationId == location.id}"
-                                th:text="${location.id}">
-                            Location
+                                th:text="${location.id}"
+                                th:selected="${activity.selectedLocationId == location.id}">
                         </option>
+
                     </select>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Start Time</label>
+                    <label class="form-label">
+                        Start Time
+                    </label>
+
                     <input type="datetime-local"
                            name="startTime"
                            class="form-control"
-                           th:value="${startTimeValue}"
+                           th:value="${activity.startTimeValue}"
                            required>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">End Time</label>
+                    <label class="form-label">
+                        End Time
+                    </label>
+
                     <input type="datetime-local"
                            name="endTime"
                            class="form-control"
-                           th:value="${endTimeValue}"
+                           th:value="${activity.endTimeValue}"
                            required>
                 </div>
 
                 <div class="form-check mb-3">
+
                     <input class="form-check-input"
                            type="checkbox"
                            name="verified"
-                           value="true"
                            id="verifiedEdit"
                            th:checked="${activity.verified}">
 
-                    <label class="form-check-label" for="verifiedEdit">
+                    <label class="form-check-label"
+                           for="verifiedEdit">
                         Verified
                     </label>
+
                 </div>
 
-                <button type="submit" class="btn btn-primary">
+                <button type="submit"
+                        class="btn btn-primary">
                     Update Activity
                 </button>
 
-            </form>
-        </div>
-    </div>
+                <div id="update-activity-status"
+                     class="mt-2 text-muted">
+                </div>
 
-    <form th:action="@{/activities/{id}/delete(id=${activity.id})}" method="post">
-        <button type="submit" class="btn btn-danger">
-            Delete Activity
-        </button>
-    </form>
+            </form>
+
+        </div>
+
+    </div>
 
 </div>
 

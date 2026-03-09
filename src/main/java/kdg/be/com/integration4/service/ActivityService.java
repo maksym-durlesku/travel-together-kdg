@@ -19,12 +19,6 @@ import java.util.List;
 @Service
 public class ActivityService {
 
-    private static final DateTimeFormatter DISPLAY_FORMATTER =
-            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-
-    private static final DateTimeFormatter INPUT_FORMATTER =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
-
     private final ActivityRepository activityRepository;
     private final UserRepository userRepository;
     private final LocationRepository locationRepository;
@@ -47,13 +41,10 @@ public class ActivityService {
         return activityRepository.findAll();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Activity getActivityById(Long id) {
-        Activity activity = activityRepository.findById(id)
+        return activityRepository.findByIdWithLocationAndCreator(id)
                 .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
-
-        initializeActivityRelations(activity);
-        return activity;
     }
 
     @Transactional
@@ -125,47 +116,4 @@ public class ActivityService {
         activityRepository.delete(activity);
     }
 
-    public String getLocationDisplay(Activity activity) {
-        if (activity.getLocation() == null) {
-            return "N/A";
-        }
-
-        return activity.getLocation().getX() + ", " + activity.getLocation().getY();
-    }
-
-    public String getCreatorDisplay(Activity activity) {
-        if (activity.getCreator() == null) {
-            return "N/A";
-        }
-
-        return activity.getCreator().getFirstName() + " " + activity.getCreator().getLastName();
-    }
-
-    public String getDateTimeDisplayValue(LocalDateTime dateTime) {
-        if (dateTime == null) {
-            return "";
-        }
-
-        return dateTime.format(DISPLAY_FORMATTER);
-    }
-
-    public String getDateTimeInputValue(LocalDateTime dateTime) {
-        if (dateTime == null) {
-            return "";
-        }
-
-        return dateTime.format(INPUT_FORMATTER);
-    }
-
-    private void initializeActivityRelations(Activity activity) {
-        if (activity.getLocation() != null) {
-            activity.getLocation().getX();
-            activity.getLocation().getY();
-        }
-
-        if (activity.getCreator() != null) {
-            activity.getCreator().getFirstName();
-            activity.getCreator().getLastName();
-        }
-    }
 }
