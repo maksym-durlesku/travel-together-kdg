@@ -5,7 +5,6 @@ import kdg.be.com.integration4.controller.viewmodel.ActivityDetailsViewModel;
 import kdg.be.com.integration4.domain.Activity;
 import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.service.LocationService;
-import kdg.be.com.integration4.service.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -15,16 +14,13 @@ import org.springframework.web.bind.annotation.*;
 public class ActivityController {
 
     private final ActivityService activityService;
-    private final UserService userService;
     private final LocationService locationService;
     private final ActivityDetailsMapper activityDetailsMapper;
 
     public ActivityController(ActivityService activityService,
-                              UserService userService,
                               LocationService locationService,
                               ActivityDetailsMapper activityDetailsMapper) {
         this.activityService = activityService;
-        this.userService = userService;
         this.locationService = locationService;
         this.activityDetailsMapper = activityDetailsMapper;
     }
@@ -38,7 +34,6 @@ public class ActivityController {
     @GetMapping("/create")
     public String showCreateActivityPage(Model model) {
         model.addAttribute("locations", locationService.getAllLocations());
-        model.addAttribute("users", userService.getAllUsers());
         return "activity-create";
     }
 

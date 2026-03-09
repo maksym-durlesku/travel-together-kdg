@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -55,12 +54,12 @@ public class ActivityService {
                                    LocalDateTime endTime,
                                    boolean verified,
                                    LocalDateTime createdAt,
-                                   Long creatorId) {
+                                   String originalUserId) {
 
         Location location = locationRepository.findById(locationId)
                 .orElseThrow(() -> new IllegalArgumentException("Location not found."));
 
-        User creator = userRepository.findById(creatorId)
+        User creator = userRepository.findByOriginalId(originalUserId)
                 .orElseThrow(() -> new IllegalArgumentException("Creator not found."));
 
         Activity activity = new Activity();

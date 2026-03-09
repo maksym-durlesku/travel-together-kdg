@@ -9,7 +9,6 @@ if (createActivityForm) {
         const locationId = Number(document.querySelector('#locationId')?.value);
         const startTime = document.querySelector('#startTime')?.value || null;
         const endTime = document.querySelector('#endTime')?.value || null;
-        const creatorId = Number(document.querySelector('#creatorId')?.value);
         const verified = document.querySelector('#verified')?.checked ?? false;
 
         const jsonObj = {
@@ -18,8 +17,7 @@ if (createActivityForm) {
             locationId,
             startTime,
             endTime,
-            verified,
-            creatorId
+            verified
         };
 
         try {

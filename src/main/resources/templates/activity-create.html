@@ -88,25 +88,6 @@
             </div>
 
             <div class="col-md-6">
-              <label class="form-label fw-semibold">Creator</label>
-
-              <select id="creatorId"
-                      name="creatorId"
-                      class="form-select"
-                      required>
-
-                <option value="">Choose creator</option>
-
-                <option th:each="user : ${users}"
-                        th:value="${user.id}"
-                        th:text="${user.firstName}">
-                  User
-                </option>
-
-              </select>
-            </div>
-
-            <div class="col-md-6">
               <label class="form-label fw-semibold">Start Time</label>
 
               <input type="datetime-local"

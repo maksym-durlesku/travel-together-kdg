@@ -1,14 +1,15 @@
-INSERT INTO users (id, first_name, last_name, email, user_role) VALUES
-(1,'John','Doe','john@example.com','USER'),
-(2,'Alice','Smith','alice@example.com','USER'),
-(3,'Bob','Johnson','bob@example.com','USER'),
-(4,'Emma','Brown','emma@example.com','USER'),
-(5,'Liam','Davis','liam@example.com','USER'),
-(6,'Olivia','Miller','olivia@example.com','USER'),
-(7,'Noah','Wilson','noah@example.com','USER'),
-(8,'Ava','Moore','ava@example.com','USER'),
-(9,'Lucas','Taylor','lucas@example.com','USER'),
-(10,'Sophia','Anderson','sophia@example.com','USER');
+INSERT INTO users (id, first_name, last_name, email, user_role, original_id)
+VALUES
+    (1, 'Raoul', 'Van den Berge', 'raoul.vandenberge@kdg.be', 'ADMIN', 'GOOGLE-1'),
+    (2, 'Alice', 'Smith', 'alice@example.com', 'USER', 'GOOGLE-2'),
+    (3, 'Bob', 'Johnson', 'bob@example.com', 'USER', 'GOOGLE-3'),
+    (4, 'Emma', 'Brown', 'emma@example.com', 'USER', 'GOOGLE-4'),
+    (5, 'Liam', 'Davis', 'liam@example.com', 'USER', 'GOOGLE-5'),
+    (6, 'Olivia', 'Miller', 'olivia@example.com', 'USER', 'GOOGLE-6'),
+    (7, 'Noah', 'Wilson', 'noah@example.com', 'USER', 'GOOGLE-7'),
+    (8, 'Ava', 'Moore', 'ava@example.com', 'USER', 'GOOGLE-8'),
+    (9, 'Lucas', 'Taylor', 'lucas@example.com', 'USER', 'GOOGLE-9'),
+    (10, 'Sophia', 'Anderson', 'sophia@example.com', 'USER', 'GOOGLE-10');
 
 
 INSERT INTO locations (id,x,y) VALUES

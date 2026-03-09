@@ -26,9 +26,6 @@ public record AddActivityDto(
         LocalDateTime endTime,
 
         @NotNull(message = "Verified flag is required")
-        Boolean verified,
+        Boolean verified
 
-        @NotNull(message = "Creator is required")
-        @Positive(message = "Creator ID must be positive")
-        Long creatorId
 ) {}

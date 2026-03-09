@@ -24,18 +24,23 @@ public class User {
     @Column(name = "user_role")
     private UserRole userRole;
 
+    @Column(name = "original_id", unique = true, nullable = false)
+    private String originalId;
+
     public User() {}
 
     public User(Long id,
                 String firstName,
                 String lastName,
                 String email,
-                UserRole userRole) {
+                UserRole userRole,
+                String originalId) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.userRole = userRole;
+        this.originalId = originalId;
     }
 
     public Long getId() {
@@ -76,5 +81,13 @@ public class User {
 
     public void setUserRole(UserRole userRole) {
         this.userRole = userRole;
+    }
+
+    public String getOriginalId() {
+        return originalId;
+    }
+
+    public void setOriginalId(String originalId) {
+        this.originalId = originalId;
     }
 }

@@ -2,6 +2,7 @@ package kdg.be.com.integration4.webapi;
 
 import jakarta.validation.Valid;
 import kdg.be.com.integration4.domain.Activity;
+import kdg.be.com.integration4.security.TemporaryUserConstantsUntilWeAddSSO;
 import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.webapi.dto.ActivityDto;
 import kdg.be.com.integration4.webapi.dto.AddActivityDto;
@@ -24,6 +25,8 @@ public class ActivityApiController {
 
     @PostMapping
     public ResponseEntity<ActivityDto> addActivity(@RequestBody @Valid AddActivityDto dto) {
+        String originalUserId = TemporaryUserConstantsUntilWeAddSSO.ORIGINAL_USER_ID;
+
         Activity saved = activityService.createActivity(
                 dto.title(),
                 dto.description(),
@@ -32,7 +35,7 @@ public class ActivityApiController {
                 dto.endTime(),
                 dto.verified(),
                 LocalDateTime.now(),
-                dto.creatorId()
+                originalUserId
         );
 
         return ResponseEntity.status(HttpStatus.CREATED)
