@@ -1,0 +1,33 @@
+.navbar-custom {
+    background-color: #000 !important;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.navbar-logo {
+    border-radius: 6px;
+}
+
+.brand-text {
+    color: #ffffff;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.navbar-brand {
+    color: #ffffff !important;
+}
+
+.navbar-custom .nav-link {
+    color: #ffffff !important;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.navbar-custom .nav-link:hover {
+    color: #cccccc !important;
+}
+
+.navbar-toggler {
+    border-color: rgba(255,255,255,0.3);
+}

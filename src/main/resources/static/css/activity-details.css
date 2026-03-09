@@ -1,0 +1,29 @@
+.activity-details-page {
+    max-width: 900px;
+}
+
+.activity-details-card,
+.update-activity-card {
+    border-radius: 14px;
+}
+
+.activity-title {
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    font-weight: 500;
+    color: #555;
+}

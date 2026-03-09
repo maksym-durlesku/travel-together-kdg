@@ -1,0 +1,28 @@
+.home-page {
+    background-color: #f6f8fb;
+}
+
+.home-hero {
+    border-radius: 18px;
+}
+
+.home-hero h1 {
+    letter-spacing: -0.7px;
+}
+
+.home-hero p {
+    max-width: 600px;
+}
+
+.home-highlight {
+    border-radius: 14px;
+}
+
+.home-highlight li {
+    font-size: 0.95rem;
+    color: #555;
+}
+
+.home-page .btn-primary {
+    font-weight: 500;
+}

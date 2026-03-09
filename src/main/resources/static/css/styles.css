@@ -1,0 +1,52 @@
+html, body {
+    height: 100%;
+}
+
+body {
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    background-color: #f6f8fb;
+    padding-top: 80px;
+
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.container {
+    max-width: 1200px;
+}
+
+h1, h2, h3, h4, h5 {
+    font-weight: 600;
+}
+
+.card {
+    border-radius: 14px;
+    border: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+}
+
+.btn {
+    border-radius: 10px;
+}
+
+.form-control,
+.form-select {
+    border-radius: 10px;
+}
+
+.badge {
+    font-weight: 500;
+}
+
+.home-hero {
+    border-radius: 16px;
+}

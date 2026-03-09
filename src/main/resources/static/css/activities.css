@@ -1,0 +1,41 @@
+.activities-page .activities-hero {
+    margin-bottom: 30px;
+}
+
+.activities-page h1 {
+    letter-spacing: -0.5px;
+}
+
+.activity-card {
+    transition: all 0.2s ease;
+}
+
+.activity-card:hover {
+    transform: translateY(-4px);
+}
+
+.activity-meta {
+    color: #6c757d;
+}
+
+.activity-meta span {
+    font-size: 0.9rem;
+}
+
+.activity-card .card-title {
+    font-size: 1.1rem;
+}
+
+.activity-card .card-text {
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.activities-page .btn-outline-danger {
+    transition: 0.2s;
+}
+
+.activities-page .btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: white;
+}

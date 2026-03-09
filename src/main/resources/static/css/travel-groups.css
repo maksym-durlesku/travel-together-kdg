@@ -1,0 +1,28 @@
+.travel-groups-page {
+    background-color: #f7f9fc;
+}
+
+.travel-group-card {
+    border-radius: 16px;
+}
+
+.travel-group-card:hover {
+    transform: translateY(-4px);
+}
+
+.travel-group-card .card-title {
+    font-size: 1.1rem;
+}
+
+.travel-groups-hero h1 {
+    letter-spacing: -0.5px;
+}
+
+.travel-group-card .badge {
+    font-size: 0.75rem;
+}
+
+.travel-groups-page .btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: white;
+}

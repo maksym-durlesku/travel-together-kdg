@@ -1,10 +1,25 @@
+function formatDateTime(dateTimeString) {
+    const date = new Date(dateTimeString);
+
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+
+    return `${day}/${month}/${year} ${hours}:${minutes}`;
+}
+
 const updateActivityForm = document.querySelector('#update-activity-form');
 
 if (updateActivityForm) {
+
     updateActivityForm.addEventListener('submit', async (event) => {
+
         event.preventDefault();
 
-        const activityId = window.location.pathname.split('/').pop();
+        const activityId = updateActivityForm.dataset.activityId;
         const status = document.querySelector('#update-activity-status');
 
         const title = document.querySelector('input[name="title"]').value;
@@ -24,60 +39,74 @@ if (updateActivityForm) {
         };
 
         try {
-            if (status) {
-                status.textContent = 'Saving...';
-            }
+
+            status.textContent = "Saving...";
 
             const response = await fetch(`/api/activities/${activityId}`, {
-                method: 'PATCH',
+                method: "PATCH",
                 headers: {
-                    Accept: 'application/json',
-                    'Content-Type': 'application/json'
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
                 },
                 body: JSON.stringify(jsonObj)
             });
 
             if (response.ok) {
+
                 const updated = await response.json();
 
-                if (status) {
-                    status.textContent = 'Activity updated successfully.';
-                }
+                status.textContent = "Activity updated successfully.";
 
                 const titleElement = document.querySelector('#activity-title');
-                if (titleElement) {
-                    titleElement.textContent = updated.title;
-                }
-
                 const descriptionElement = document.querySelector('#activity-description');
-                if (descriptionElement) {
-                    descriptionElement.textContent = updated.description;
+                const startElement = document.querySelector('#activity-start');
+                const endElement = document.querySelector('#activity-end');
+                const verifiedElement = document.querySelector('#activity-verified');
+
+                if (titleElement) titleElement.textContent = updated.title;
+                if (descriptionElement) descriptionElement.textContent = updated.description;
+
+                if (startElement && updated.startTime) {
+                    startElement.textContent = formatDateTime(updated.startTime);
                 }
 
-            } else if (response.status === 400) {
-                if (status) {
-                    status.textContent = 'Validation failed. Check your input.';
+                if (endElement && updated.endTime) {
+                    endElement.textContent = formatDateTime(updated.endTime);
                 }
-                alert('Validation failed. Check your input.');
-            } else if (response.status === 404) {
-                if (status) {
-                    status.textContent = 'Activity not found.';
+
+                if (verifiedElement) {
+                    verifiedElement.textContent = updated.verified;
                 }
-                alert('Activity not found.');
-            } else {
-                if (status) {
-                    status.textContent = 'Unexpected error.';
-                }
-                alert(`Unexpected error: ${response.status}`);
+
             }
-        } catch (error) {
-            console.error(error);
+            else if (response.status === 400) {
 
-            if (status) {
-                status.textContent = 'Network or server error.';
+                status.textContent = "Validation failed.";
+                alert("Validation failed.");
+
+            }
+            else if (response.status === 404) {
+
+                status.textContent = "Activity not found.";
+                alert("Activity not found.");
+
+            }
+            else {
+
+                status.textContent = "Unexpected error.";
+                alert("Unexpected error.");
+
             }
 
-            alert('Network or server error.');
         }
+        catch (error) {
+
+            console.error(error);
+            status.textContent = "Network error.";
+            alert("Network error.");
+
+        }
+
     });
+
 }

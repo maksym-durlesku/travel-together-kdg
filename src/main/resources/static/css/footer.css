@@ -1,0 +1,30 @@
+.footer-custom {
+    background-color: #000;
+    color: #fff;
+    margin-top: 60px;
+}
+
+.footer-container {
+    padding: 30px 0;
+}
+
+.footer-content {
+    text-align: center;
+}
+
+.footer-brand {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.footer-text {
+    font-size: 0.9rem;
+    color: #cccccc;
+    margin-bottom: 6px;
+}
+
+.footer-copyright {
+    font-size: 0.8rem;
+    color: #999999;
+}

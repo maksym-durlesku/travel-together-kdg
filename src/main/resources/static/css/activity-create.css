@@ -1,0 +1,32 @@
+.activity-create-page {
+    background-color: #f7f9fc;
+}
+
+.create-activity-card {
+    border-radius: 16px;
+}
+
+.create-activity-card .card-header h1 {
+    font-size: 1.8rem;
+}
+
+.create-activity-card label {
+    font-size: 0.9rem;
+}
+
+.create-activity-card .form-control,
+.create-activity-card .form-select {
+    padding: 10px 12px;
+}
+
+.create-activity-card textarea {
+    resize: vertical;
+}
+
+#create-result {
+    font-size: 0.95rem;
+}
+
+.activity-create-page .btn-primary {
+    font-weight: 500;
+}
