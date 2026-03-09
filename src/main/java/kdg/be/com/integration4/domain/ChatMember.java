@@ -29,7 +29,9 @@ public class ChatMember {
 
     public ChatMember() {}
 
-    public ChatMember(Long id, User user, Chat chat) {
+    public ChatMember(Long id,
+                      User user,
+                      Chat chat) {
         this.id = id;
         this.user = user;
         this.chat = chat;

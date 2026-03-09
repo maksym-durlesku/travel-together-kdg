@@ -39,7 +39,12 @@ public class Route {
     public Route() {
     }
 
-    public Route(Long id, Double baselineEmission, Double actualEmission, List<String> timeList, List<TransportType> transportTypeList, List<String> locationList) {
+    public Route(Long id,
+                 Double baselineEmission,
+                 Double actualEmission,
+                 List<String> timeList,
+                 List<TransportType> transportTypeList,
+                 List<String> locationList) {
         this.id = id;
         this.baselineEmission = baselineEmission;
         this.actualEmission = actualEmission;

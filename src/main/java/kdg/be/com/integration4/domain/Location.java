@@ -19,7 +19,9 @@ public class Location {
 
     public Location() {}
 
-    public Location(Long id, double x, double y) {
+    public Location(Long id,
+                    double x,
+                    double y) {
         this.id = id;
         this.x = x;
         this.y = y;

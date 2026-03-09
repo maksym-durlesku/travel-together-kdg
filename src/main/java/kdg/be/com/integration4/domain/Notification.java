@@ -30,7 +30,11 @@ public class Notification {
 
     public Notification() {}
 
-    public Notification(Long id, String content, NotificationType notificationType, LocalDateTime receivedAt, User user) {
+    public Notification(Long id,
+                        String content,
+                        NotificationType notificationType,
+                        LocalDateTime receivedAt,
+                        User user) {
         this.id = id;
         this.content = content;
         this.notificationType = notificationType;

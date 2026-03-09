@@ -39,7 +39,13 @@ public class TravelGroup {
 
     public TravelGroup() {}
 
-    public TravelGroup(Long id, TransportType transportType, LocalDateTime createdAt, Activity activity, List<TravelGroupMember> participants, Route route, User creator) {
+    public TravelGroup(Long id,
+                       TransportType transportType,
+                       LocalDateTime createdAt,
+                       Activity activity,
+                       List<TravelGroupMember> participants,
+                       Route route,
+                       User creator) {
         this.id = id;
         this.transportType = transportType;
         this.createdAt = createdAt;

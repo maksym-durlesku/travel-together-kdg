@@ -51,7 +51,11 @@ public class UserRelationship {
     public UserRelationship() {
     }
 
-    public UserRelationship(Long id, User sender, User receiver, RelationshipStatus relationshipStatus, LocalDateTime createdAt) {
+    public UserRelationship(Long id,
+                            User sender,
+                            User receiver,
+                            RelationshipStatus relationshipStatus,
+                            LocalDateTime createdAt) {
         this.id = id;
         this.sender = sender;
         this.receiver = receiver;

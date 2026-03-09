@@ -19,7 +19,7 @@ public class Activity {
     @Column(name = "description")
     private String description;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "location_id", referencedColumnName = "id")
     private Location location;
 
@@ -41,7 +41,15 @@ public class Activity {
 
     public Activity() {}
 
-    public Activity(Long id, String title, String description, Location location, LocalDateTime startTime, LocalDateTime endTime, boolean verified, LocalDateTime createdAt, User creator) {
+    public Activity(Long id,
+                    String title,
+                    String description,
+                    Location location,
+                    LocalDateTime startTime,
+                    LocalDateTime endTime,
+                    boolean verified,
+                    LocalDateTime createdAt,
+                    User creator) {
         this.id = id;
         this.title = title;
         this.description = description;

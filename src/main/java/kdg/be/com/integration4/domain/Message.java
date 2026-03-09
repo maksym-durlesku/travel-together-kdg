@@ -29,7 +29,11 @@ public class Message {
 
     public Message() {}
 
-    public Message(Long id, User sender, Chat chat, String content, LocalDateTime sentAt) {
+    public Message(Long id,
+                   User sender,
+                   Chat chat,
+                   String content,
+                   LocalDateTime sentAt) {
         this.id = id;
         this.sender = sender;
         this.chat = chat;

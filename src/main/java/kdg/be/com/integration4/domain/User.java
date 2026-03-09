@@ -26,7 +26,11 @@ public class User {
 
     public User() {}
 
-    public User(Long id, String firstName, String lastName, String email, UserRole userRole) {
+    public User(Long id,
+                String firstName,
+                String lastName,
+                String email,
+                UserRole userRole) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;

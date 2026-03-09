@@ -1,4 +1,7 @@
 package kdg.be.com.integration4.repository;
 
-public class UserRepository {
+import kdg.be.com.integration4.domain.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface UserRepository extends JpaRepository<User, Long> {
 }

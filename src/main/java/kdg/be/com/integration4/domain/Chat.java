@@ -29,7 +29,11 @@ public class Chat {
 
     public Chat() {}
 
-    public Chat(Long id, String name, List<ChatMember> members, LocalDateTime createdAt, TravelGroup travelGroup) {
+    public Chat(Long id,
+                String name,
+                List<ChatMember> members,
+                LocalDateTime createdAt,
+                TravelGroup travelGroup) {
         this.id = id;
         this.name = name;
         this.members = members;

@@ -34,7 +34,12 @@ public class Report {
 
     public Report() {}
 
-    public Report(Long id, User reportedBy, User reportedUser, String reason, ReportStatus reportStatus, LocalDateTime createdAt) {
+    public Report(Long id,
+                  User reportedBy,
+                  User reportedUser,
+                  String reason,
+                  ReportStatus reportStatus,
+                  LocalDateTime createdAt) {
         this.id = id;
         this.reportedBy = reportedBy;
         this.reportedUser = reportedUser;

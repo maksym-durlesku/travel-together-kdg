@@ -34,7 +34,10 @@ public class TravelGroupMember {
 
     public TravelGroupMember() {}
 
-    public TravelGroupMember(Long id, User user, TravelGroup travelGroup, Route route) {
+    public TravelGroupMember(Long id,
+                             User user,
+                             TravelGroup travelGroup,
+                             Route route) {
         this.id = id;
         this.user = user;
         this.travelGroup = travelGroup;
