@@ -1,0 +1,52 @@
+stages:
+  - build
+  - test
+  - deploy
+  - destroy
+
+image: gradle:8.7-jdk21
+
+variables:
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+
+cache:
+  paths:
+    - .gradle/wrapper
+    - .gradle/caches
+
+build:
+  stage: build
+  script:
+    - chmod +x gradlew
+    - ./gradlew assemble
+  artifacts:
+    paths:
+      - build/libs/*.jar
+    expire_in: 1 week
+
+test:
+  stage: test
+  script:
+    - chmod +x gradlew
+    - ./gradlew test
+  artifacts:
+    when: always
+    reports:
+      junit: build/test-results/test/*.xml
+
+deploy:
+  stage: deploy
+  image: google/cloud-sdk:slim
+  script:
+    - echo "Deploying to Google Cloud VM"
+    - bash scripts/deploy.sh
+  only:
+    - main
+
+destroy:
+  stage: destroy
+  image: google/cloud-sdk:slim
+  script:
+    - echo "Destroying infrastructure"
+    - bash scripts/destroy.sh
+  when: manual
