@@ -6,8 +6,7 @@ import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.repository.ActivityRepository;
 import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
-import kdg.be.com.integration4.repository.UserRepository;
-import kdg.be.com.integration4.webapi.dto.SuggestedLocationDto;
+import kdg.be.com.integration4.security.AuthenticatedUserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,18 +17,18 @@ import java.util.List;
 public class ActivityService {
 
     private final ActivityRepository activityRepository;
-    private final UserRepository userRepository;
     private final TravelGroupRepository travelGroupRepository;
     private final TravelGroupMemberRepository travelGroupMemberRepository;
+    private final AuthenticatedUserService authenticatedUserService;
 
     public ActivityService(ActivityRepository activityRepository,
-                           UserRepository userRepository,
                            TravelGroupRepository travelGroupRepository,
-                           TravelGroupMemberRepository travelGroupMemberRepository) {
+                           TravelGroupMemberRepository travelGroupMemberRepository,
+                           AuthenticatedUserService authenticatedUserService) {
         this.activityRepository = activityRepository;
-        this.userRepository = userRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     public List<Activity> getAllActivities() {
@@ -53,9 +52,7 @@ public class ActivityService {
                                    boolean verified,
                                    LocalDateTime createdAt) {
 
-//        User creator = userRepository.findByOriginalId(originalUserId)
-//                .orElseThrow(() -> new IllegalArgumentException("Creator not found."));
-
+        User creator = authenticatedUserService.getCurrentUser();
 
         Activity activity = new Activity();
         activity.setTitle(title);
@@ -66,8 +63,8 @@ public class ActivityService {
         activity.setStartTime(startTime);
         activity.setEndTime(endTime);
         activity.setVerified(verified);
-        activity.setCreatedAt(createdAt);
-        //activity.setCreator(creator);
+        activity.setCreatedAt(LocalDateTime.now());
+        activity.setCreator(creator);
 
         return activityRepository.save(activity);
     }
@@ -94,7 +91,6 @@ public class ActivityService {
         activity.setStartTime(startTime);
         activity.setEndTime(endTime);
         activity.setVerified(verified);
-        activity.setCreatedAt(LocalDateTime.now());
 
         return activityRepository.save(activity);
     }
@@ -113,5 +109,4 @@ public class ActivityService {
 
         activityRepository.delete(activity);
     }
-
 }

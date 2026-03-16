@@ -1,3 +1,5 @@
+import { csrfHeaderName, csrfToken } from "./csrf.js";
+
 const createActivityForm = document.querySelector('#create-activity-form');
 
 if (createActivityForm) {
@@ -42,7 +44,8 @@ if (createActivityForm) {
                 body: JSON.stringify(jsonObj),
                 headers: {
                     'Accept': 'application/json',
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    [csrfHeaderName]: csrfToken
                 }
             });
 
@@ -62,6 +65,8 @@ if (createActivityForm) {
                 createActivityForm.reset();
             } else if (response.status === 400) {
                 alert('Bad request. Check the form fields.');
+            } else if (response.status === 403) {
+                alert('Forbidden. CSRF token missing or invalid.');
             } else {
                 const errorText = await response.text();
                 console.error('Error response:', response.status, errorText);

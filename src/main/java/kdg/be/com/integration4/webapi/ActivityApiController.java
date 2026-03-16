@@ -2,7 +2,6 @@ package kdg.be.com.integration4.webapi;
 
 import jakarta.validation.Valid;
 import kdg.be.com.integration4.domain.Activity;
-import kdg.be.com.integration4.security.TemporaryUserConstantsUntilWeAddSSO;
 import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.webapi.dto.ActivityDto;
 import kdg.be.com.integration4.webapi.dto.AddActivityDto;
@@ -11,7 +10,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController

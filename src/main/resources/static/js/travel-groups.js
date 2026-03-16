@@ -1,3 +1,5 @@
+import { csrfHeaderName, csrfToken } from "./csrf.js";
+
 const deleteButtons = document.querySelectorAll('.delete-travel-group-btn');
 
 deleteButtons.forEach(button => {
@@ -13,7 +15,8 @@ deleteButtons.forEach(button => {
             const response = await fetch(`/api/travel-groups/${travelGroupId}`, {
                 method: 'DELETE',
                 headers: {
-                    'Accept': 'application/json'
+                    'Accept': 'application/json',
+                    [csrfHeaderName]: csrfToken
                 }
             });
 
@@ -22,6 +25,8 @@ deleteButtons.forEach(button => {
                 if (card) {
                     card.remove();
                 }
+            } else if (response.status === 403) {
+                alert('Forbidden. CSRF token missing or invalid.');
             } else if (response.status === 404) {
                 alert('Travel group not found.');
             } else {

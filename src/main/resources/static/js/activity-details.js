@@ -1,3 +1,5 @@
+import { csrfHeaderName, csrfToken } from "./csrf.js";
+
 function formatDateTime(dateTimeString) {
     const date = new Date(dateTimeString);
 
@@ -61,7 +63,8 @@ if (updateActivityForm) {
                 method: "PATCH",
                 headers: {
                     "Content-Type": "application/json",
-                    "Accept": "application/json"
+                    "Accept": "application/json",
+                    [csrfHeaderName]: csrfToken
                 },
                 body: JSON.stringify(jsonObj)
             });
@@ -98,6 +101,9 @@ if (updateActivityForm) {
             } else if (response.status === 400) {
                 status.textContent = "Validation failed.";
                 alert("Validation failed.");
+            } else if (response.status === 403) {
+                status.textContent = "Forbidden. CSRF token missing or invalid.";
+                alert("Forbidden. CSRF token missing or invalid.");
             } else if (response.status === 404) {
                 status.textContent = "Activity not found.";
                 alert("Activity not found.");

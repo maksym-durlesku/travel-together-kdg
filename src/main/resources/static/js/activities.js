@@ -1,3 +1,5 @@
+import { csrfHeaderName, csrfToken } from "./csrf.js";
+
 const deleteButtons = document.querySelectorAll('.delete-activity-button');
 
 deleteButtons.forEach(button => {
@@ -15,12 +17,15 @@ deleteButtons.forEach(button => {
             const response = await fetch(`/api/activities/${activityId}`, {
                 method: 'DELETE',
                 headers: {
-                    'Accept': 'application/json'
+                    'Accept': 'application/json',
+                    [csrfHeaderName]: csrfToken
                 }
             });
 
             if (response.status === 204) {
                 document.querySelector(`#activity-${activityId}`)?.remove();
+            } else if (response.status === 403) {
+                alert('Forbidden. CSRF token missing or invalid.');
             } else if (response.status === 404) {
                 alert('Activity not found.');
             } else {
