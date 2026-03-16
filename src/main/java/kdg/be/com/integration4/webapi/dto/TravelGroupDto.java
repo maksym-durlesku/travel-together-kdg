@@ -1,0 +1,22 @@
+package kdg.be.com.integration4.webapi.dto;
+
+import kdg.be.com.integration4.domain.TravelGroup;
+import kdg.be.com.integration4.domain.enums.TransportType;
+
+import java.time.LocalDateTime;
+
+public record TravelGroupDto(
+        Long id,
+        TransportType transportType,
+        LocalDateTime createdAt,
+        Long activityId
+) {
+    public static TravelGroupDto fromTravelGroup(TravelGroup travelGroup) {
+        return new TravelGroupDto(
+                travelGroup.getId(),
+                travelGroup.getTransportType(),
+                travelGroup.getCreatedAt(),
+                travelGroup.getActivity() != null ? travelGroup.getActivity().getId() : null
+        );
+    }
+}

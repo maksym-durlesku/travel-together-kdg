@@ -1,6 +1,6 @@
 package kdg.be.com.integration4.controller;
 
-import kdg.be.com.integration4.domain.TravelGroup;
+import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.service.TravelGroupService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,9 +11,12 @@ import org.springframework.web.bind.annotation.*;
 public class TravelGroupController {
 
     private final TravelGroupService travelGroupService;
+    private final ActivityService activityService;
 
-    public TravelGroupController(TravelGroupService travelGroupService) {
+    public TravelGroupController(TravelGroupService travelGroupService,
+                                 ActivityService activityService) {
         this.travelGroupService = travelGroupService;
+        this.activityService = activityService;
     }
 
     @GetMapping
@@ -22,15 +25,37 @@ public class TravelGroupController {
         return "travel-groups";
     }
 
-//    @PostMapping("/create")
-//    public String createTravelGroup(Model model) {
-//        model.addAttribute("travelGroup", new TravelGroup());
-//        return "create-travel-group";
-//    }
+    @GetMapping("/create")
+    public String showCreateTravelGroupPage(Model model) {
+        model.addAttribute("activities", activityService.getAllActivities());
+        return "travel-group-create";
+    }
 
     @GetMapping("/{id}")
     public String getTravelGroup(@PathVariable Long id, Model model) {
-        model.addAttribute("travelGroup", travelGroupService.getTravelGroupById(id));
+        var travelGroup = travelGroupService.getTravelGroupById(id);
+        var members = travelGroupService.getMembers(id);
+
+        model.addAttribute("travelGroupId", travelGroup.getId());
+        model.addAttribute("transportTypeLabel", formatTransportType(travelGroup.getTransportType()));
+        model.addAttribute("createdAtDisplay", travelGroup.getCreatedAt().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+        model.addAttribute("memberCount", members.size());
+        model.addAttribute("activityTitle", travelGroup.getActivity() != null ? travelGroup.getActivity().getTitle() : null);
+        model.addAttribute("memberNames", members.stream()
+                .map(member -> member.getUser().getFirstName() + " " + member.getUser().getLastName())
+                .toList());
+        model.addAttribute("isMember", travelGroupService.isCurrentUserMember(id));
+
         return "travel-group-details";
+    }
+
+    private String formatTransportType(kdg.be.com.integration4.domain.enums.TransportType transportType) {
+        if (transportType == null) return "";
+        return switch (transportType) {
+            case WALK -> "Walk";
+            case CYCLE -> "Cycle";
+            case PUBLIC_TRANSPORT -> "Public Transport";
+            case CARPOOL -> "Carpool";
+        };
     }
 }

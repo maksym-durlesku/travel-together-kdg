@@ -1,0 +1,28 @@
+.travel-group-create-page {
+    background-color: #f7f9fc;
+}
+
+.create-travel-group-card {
+    border-radius: 16px;
+}
+
+.create-travel-group-card .card-header h1 {
+    font-size: 1.8rem;
+}
+
+.create-travel-group-card label {
+    font-size: 0.9rem;
+}
+
+.create-travel-group-card .form-control,
+.create-travel-group-card .form-select {
+    padding: 10px 12px;
+}
+
+#create-result {
+    font-size: 0.95rem;
+}
+
+.travel-group-create-page .btn-primary {
+    font-weight: 500;
+}

@@ -2,9 +2,33 @@ package kdg.be.com.integration4.repository;
 
 import kdg.be.com.integration4.domain.TravelGroup;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> {
+
+    @Query("""
+            select distinct tg
+            from TravelGroup tg
+            left join fetch tg.activity
+            left join fetch tg.route
+            left join fetch tg.creator
+            """)
+    List<TravelGroup> findAllWithActivity();
+
+    @Query("""
+            select tg
+            from TravelGroup tg
+            left join fetch tg.activity
+            left join fetch tg.route
+            left join fetch tg.creator
+            where tg.id = :id
+            """)
+    Optional<TravelGroup> findByIdWithDetails(Long id);
+
     List<TravelGroup> findByActivityId(Long activityId);
+
+    boolean existsByRoute_Id(Long routeId);
 }

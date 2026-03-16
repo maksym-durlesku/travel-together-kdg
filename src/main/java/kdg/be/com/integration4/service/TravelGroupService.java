@@ -1,11 +1,18 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.domain.Activity;
 import kdg.be.com.integration4.domain.TravelGroup;
+import kdg.be.com.integration4.domain.TravelGroupMember;
+import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.enums.TransportType;
+import kdg.be.com.integration4.repository.ActivityRepository;
 import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
+import kdg.be.com.integration4.security.AuthenticatedUserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -13,25 +20,44 @@ public class TravelGroupService {
 
     private final TravelGroupRepository travelGroupRepository;
     private final TravelGroupMemberRepository travelGroupMemberRepository;
+    private final AuthenticatedUserService authenticatedUserService;
+    private final ActivityRepository activityRepository;
 
     public TravelGroupService(TravelGroupRepository travelGroupRepository,
-                              TravelGroupMemberRepository travelGroupMemberRepository) {
+                              TravelGroupMemberRepository travelGroupMemberRepository,
+                              AuthenticatedUserService authenticatedUserService,
+                              ActivityRepository activityRepository) {
         this.travelGroupRepository = travelGroupRepository;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
+        this.authenticatedUserService = authenticatedUserService;
+        this.activityRepository = activityRepository;
     }
 
     @Transactional(readOnly = true)
     public List<TravelGroup> getAllTravelGroups() {
-        return travelGroupRepository.findAll();
+        return travelGroupRepository.findAllWithActivity();
     }
 
     @Transactional(readOnly = true)
     public TravelGroup getTravelGroupById(Long id) {
-        return travelGroupRepository.findById(id)
+        return travelGroupRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
     }
 
-    public TravelGroup createTravelGroup(TravelGroup travelGroup) {
+    @Transactional
+    public TravelGroup createTravelGroup(TransportType transportType, Long activityId) {
+        User creator = authenticatedUserService.getCurrentUser();
+
+        Activity activity = activityRepository.findById(activityId)
+                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+
+        TravelGroup travelGroup = new TravelGroup();
+        travelGroup.setTransportType(transportType);
+        travelGroup.setActivity(activity);
+        travelGroup.setRoute(null);
+        travelGroup.setCreator(creator);
+        travelGroup.setCreatedAt(LocalDateTime.now());
+
         return travelGroupRepository.save(travelGroup);
     }
 
@@ -41,7 +67,56 @@ public class TravelGroupService {
             throw new IllegalArgumentException("Travel group not found.");
         }
 
-        travelGroupMemberRepository.deleteByTravelGroupId(id);
+        travelGroupMemberRepository.deleteByTravelGroup_Id(id);
         travelGroupRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void joinTravelGroup(Long travelGroupId) {
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
+                .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
+
+        boolean alreadyMember = travelGroupMemberRepository
+                .existsByUser_IdAndTravelGroup_Id(currentUser.getId(), travelGroupId);
+
+        if (alreadyMember) {
+            return;
+        }
+
+        TravelGroupMember member = new TravelGroupMember();
+        member.setUser(currentUser);
+        member.setTravelGroup(travelGroup);
+        member.setRoute(travelGroup.getRoute());
+
+        travelGroupMemberRepository.save(member);
+    }
+
+    @Transactional
+    public void leaveTravelGroup(Long travelGroupId) {
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        boolean isMember = travelGroupMemberRepository
+                .existsByUser_IdAndTravelGroup_Id(currentUser.getId(), travelGroupId);
+
+        if (!isMember) {
+            return;
+        }
+
+        travelGroupMemberRepository.deleteByUser_IdAndTravelGroup_Id(currentUser.getId(), travelGroupId);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isCurrentUserMember(Long travelGroupId) {
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        return travelGroupMemberRepository
+                .existsByUser_IdAndTravelGroup_Id(currentUser.getId(), travelGroupId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<TravelGroupMember> getMembers(Long travelGroupId) {
+        return travelGroupMemberRepository.findAllByTravelGroupIdWithUser(travelGroupId);
     }
 }

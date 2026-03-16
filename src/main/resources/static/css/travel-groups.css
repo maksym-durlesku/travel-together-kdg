@@ -2,8 +2,17 @@
     background-color: #f7f9fc;
 }
 
+.travel-groups-page .travel-groups-hero {
+    margin-bottom: 30px;
+}
+
+.travel-groups-hero h1 {
+    letter-spacing: -0.5px;
+}
+
 .travel-group-card {
     border-radius: 16px;
+    transition: all 0.2s ease;
 }
 
 .travel-group-card:hover {
@@ -14,12 +23,25 @@
     font-size: 1.1rem;
 }
 
-.travel-groups-hero h1 {
-    letter-spacing: -0.5px;
+.travel-group-card .card-text {
+    font-size: 0.95rem;
+    line-height: 1.5;
 }
 
 .travel-group-card .badge {
     font-size: 0.75rem;
+}
+
+.travel-group-meta {
+    color: #6c757d;
+}
+
+.travel-group-meta span {
+    font-size: 0.9rem;
+}
+
+.travel-groups-page .btn-outline-danger {
+    transition: 0.2s;
 }
 
 .travel-groups-page .btn-outline-danger:hover {

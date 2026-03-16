@@ -11,60 +11,95 @@
     <link rel="stylesheet" th:href="@{/css/travel-group-details.css}">
     <link rel="stylesheet" th:href="@{/css/footer.css}">
 
-    <script th:src="@{/js/travel-group-details.js}" defer></script>
+    <script type="module" th:src="@{/js/travel-group-details.js}"></script>
 </head>
 
-<body>
+<body class="travel-group-details-page bg-light">
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-<main>
-    <div class="container mt-4">
 
-        <div class="row justify-content-center">
+<main class="container py-5">
 
-            <div class="col-lg-8">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
 
-    <a th:href="@{/travel-groups}"
-       class="btn btn-outline-secondary mb-4">
-        Back to Travel Groups
-    </a>
-
-
-    <div class="card activity-details-card shadow-sm">
-
-        <div class="card-header">
-            Travel Group Details
-        </div>
-
-        <div class="card-body">
-
-            <h2 class="activity-title">
-                Travel Group
-            </h2>
-
-            <hr>
-
-            <div class="detail-row">
-                <span class="detail-label">Transport</span>
-                <span th:text="${travelGroup.transportType}"></span>
+            <div class="mb-4">
+                <a th:href="@{/travel-groups}" class="btn btn-outline-secondary">
+                    Back to Travel Groups
+                </a>
             </div>
 
+            <div class="card border-0 shadow-sm travel-group-details-card">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h1 class="h3 fw-bold mb-1">Travel Group Details</h1>
+                    <p class="text-muted mb-0">
+                        View travel group information and manage your membership.
+                    </p>
+                </div>
 
-            <div class="detail-row">
-                <span class="detail-label">Created At</span>
-                <span th:text="${#temporals.format(travelGroup.createdAt,'dd/MM/yyyy HH:mm')}">
-</span>
+                <div class="card-body p-4">
+
+                    <div class="detail-row">
+                        <span class="detail-label">Transport</span>
+                        <span th:text="${transportTypeLabel}"></span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Created At</span>
+                        <span th:text="${createdAtDisplay}"></span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Members</span>
+                        <span th:text="${memberCount}"></span>
+                    </div>
+
+                    <div class="detail-row" th:if="${activityTitle != null}">
+                        <span class="detail-label">Activity</span>
+                        <span th:text="${activityTitle}"></span>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button th:if="${!isMember}"
+                                id="join-travel-group-btn"
+                                type="button"
+                                class="btn btn-primary"
+                                th:attr="data-travel-group-id=${travelGroupId}">
+                            Join
+                        </button>
+
+                        <button th:if="${isMember}"
+                                id="leave-travel-group-btn"
+                                type="button"
+                                class="btn btn-outline-danger"
+                                th:attr="data-travel-group-id=${travelGroupId}">
+                            Leave
+                        </button>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h5 class="fw-bold mb-3">Participants</h5>
+
+                    <ul class="mb-0 ps-3" th:if="${memberNames != null and !memberNames.isEmpty()}">
+                        <li th:each="memberName : ${memberNames}"
+                            th:text="${memberName}">
+                            User Name
+                        </li>
+                    </ul>
+
+                    <p class="text-muted mb-0" th:if="${memberNames == null or memberNames.isEmpty()}">
+                        No members yet.
+                    </p>
+
+                </div>
             </div>
-
 
         </div>
     </div>
 
-</div>
-
-        </div>
-    </div>
 </main>
+
 <div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

@@ -5,22 +5,15 @@ import lombok.*;
 
 import java.io.Serializable;
 
-@Embeddable
-@AllArgsConstructor
-@NoArgsConstructor
-@EqualsAndHashCode
-class TravelGroupMemberId implements Serializable {
-    private Long user;
-    private Long travelGroup;
-}
-
 @Entity
-@Table(name ="travel_group_members")
-@Getter @Setter
+@Table(name = "travel_group_members")
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@IdClass(TravelGroupMemberId.class)
+@IdClass(TravelGroupMember.TravelGroupMemberId.class)
 public class TravelGroupMember {
+
     @Id
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", referencedColumnName = "id")
@@ -34,4 +27,13 @@ public class TravelGroupMember {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "route_id", referencedColumnName = "id")
     private Route route;
+
+    @Embeddable
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @EqualsAndHashCode
+    public static class TravelGroupMemberId implements Serializable {
+        private Long user;
+        private Long travelGroup;
+    }
 }

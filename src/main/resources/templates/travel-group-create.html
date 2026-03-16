@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <th:block th:insert="~{fragments/heading :: heading('Create Travel Group')}"/>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/travel-group-create.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+
+    <script type="module" th:src="@{/js/travel-group-create.js}"></script>
+</head>
+
+<body class="travel-group-create-page bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="mb-4">
+                <a th:href="@{/travel-groups}" class="btn btn-outline-secondary">
+                    Back to Travel Groups
+                </a>
+            </div>
+
+            <div id="create-result" class="alert alert-success d-none shadow-sm"></div>
+
+            <div class="card border-0 shadow-sm create-travel-group-card">
+
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h1 class="h3 fw-bold mb-1">Create Travel Group</h1>
+                    <p class="text-muted mb-0">
+                        Fill in the information below to add a new travel group.
+                    </p>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form id="create-travel-group-form" class="row g-3">
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Transport Type</label>
+                            <select id="transportType"
+                                    name="transportType"
+                                    class="form-select form-select-lg"
+                                    required>
+                                <option value="">Select transport type</option>
+                                <option value="WALK">Walk</option>
+                                <option value="CYCLE">Cycle</option>
+                                <option value="PUBLIC_TRANSPORT">Public Transport</option>
+                                <option value="CARPOOL">Carpool</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Activity</label>
+                            <select id="activityId"
+                                    name="activityId"
+                                    class="form-select"
+                                    required>
+                                <option value="">Select activity</option>
+                                <option th:each="activity : ${activities}"
+                                        th:value="${activity.id}"
+                                        th:text="${activity.title}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 d-flex gap-2 pt-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary btn-lg px-4">
+                                Create Travel Group
+                            </button>
+
+                            <a th:href="@{/travel-groups}"
+                               class="btn btn-outline-secondary btn-lg px-4">
+                                Cancel
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

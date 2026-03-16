@@ -103,7 +103,7 @@ public class ActivityService {
         List<TravelGroup> travelGroups = travelGroupRepository.findByActivityId(id);
 
         for (TravelGroup travelGroup : travelGroups) {
-            travelGroupMemberRepository.deleteByTravelGroupId(travelGroup.getId());
+            travelGroupMemberRepository.deleteByTravelGroup_Id(travelGroup.getId());
             travelGroupRepository.delete(travelGroup);
         }
 

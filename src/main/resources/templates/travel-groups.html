@@ -17,9 +17,15 @@
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <main class="container py-5">
-    <div class="travel-groups-hero mb-4">
-        <h1 class="fw-bold mb-1">Travel Groups</h1>
-        <p class="text-muted mb-0">Overview of all available travel groups.</p>
+    <div class="travel-groups-hero d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold mb-1">Travel Groups</h1>
+            <p class="text-muted mb-0">Browse all travel groups and manage them easily.</p>
+        </div>
+
+        <a th:href="@{/travel-groups/create}" class="btn btn-primary btn-lg shadow-sm">
+            Create Travel Group
+        </a>
     </div>
 
     <div class="row g-4" th:if="${travelGroups != null and !travelGroups.isEmpty()}">
@@ -29,17 +35,29 @@
             <div class="card travel-group-card h-100 border-0 shadow-sm">
                 <div class="card-body p-4">
                     <div class="d-flex justify-content-between align-items-start mb-3">
-                        <h5 class="card-title fw-bold mb-0">Travel Group</h5>
-                        <span class="badge text-bg-primary rounded-pill"
+                        <h5 class="card-title fw-bold mb-0">
+                            Travel Group
+                        </h5>
+
+                        <span class="badge rounded-pill text-bg-primary"
                               th:text="${travelGroup.transportType}">
                             WALK
                         </span>
                     </div>
 
-                    <div class="small text-muted">
+                    <p class="card-text text-muted mb-4">
+                        Group for shared sustainable travel.
+                    </p>
+
+                    <div class="travel-group-meta small">
                         <div class="mb-2">
-                            <span class="fw-semibold text-dark">Created At:</span>
+                            <span class="fw-semibold">Created:</span>
                             <span th:text="${#temporals.format(travelGroup.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                        </div>
+
+                        <div class="mb-2" th:if="${travelGroup.activity != null}">
+                            <span class="fw-semibold">Activity:</span>
+                            <span th:text="${travelGroup.activity.title}"></span>
                         </div>
                     </div>
                 </div>
@@ -60,10 +78,11 @@
         </div>
     </div>
 
-    <div th:if="${travelGroups == null or travelGroups.isEmpty()}" class="alert alert-secondary border-0 shadow-sm">
+    <div th:if="${travelGroups == null or travelGroups.isEmpty()}" class="alert alert-secondary border-0 shadow-sm mt-4">
         No travel groups found.
     </div>
 </main>
+
 <div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>
