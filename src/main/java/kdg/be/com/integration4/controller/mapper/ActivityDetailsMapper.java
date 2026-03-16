@@ -30,27 +30,17 @@ public class ActivityDetailsMapper {
         vm.setCreatedAtDisplay(formatForDisplay(activity.getCreatedAt()));
         vm.setStartTimeValue(formatForInput(activity.getStartTime()));
         vm.setEndTimeValue(formatForInput(activity.getEndTime()));
-
+        vm.setLocationLabel(activity.getLocationLabel());
         return vm;
     }
 
     private String mapLocationDisplay(Activity activity) {
         String label = activity.getLocationLabel();
-        double lat = activity.getLatitude();
-        double lon = activity.getLongitude();
 
-        boolean hasLabel = label != null && !label.isBlank();
-        boolean hasCoords = lat != 0 || lon != 0;
-
-        if (hasLabel && hasCoords) {
-            return label + " (" + lat + ", " + lon + ")";
-        } else if (hasLabel) {
+        if (label != null && !label.isBlank()) {
             return label;
-        } else if (hasCoords) {
-            return lat + ", " + lon;
-        } else {
-            return "Unknown location";
         }
+        return "Unknown location";
     }
 
     private String mapCreatorDisplay(Activity activity) {

@@ -7,14 +7,13 @@ public class ActivityDetailsViewModel {
     private String description;
     private boolean verified;
     private String locationDisplay;
+    private String locationLabel;
     private String creatorDisplay;
     private String startTimeDisplay;
     private String endTimeDisplay;
     private String createdAtDisplay;
     private String startTimeValue;
     private String endTimeValue;
-
-    private Long selectedLocationId;
 
     public Long getId() {
         return id;
@@ -54,6 +53,14 @@ public class ActivityDetailsViewModel {
 
     public void setLocationDisplay(String locationDisplay) {
         this.locationDisplay = locationDisplay;
+    }
+
+    public String getLocationLabel() {
+        return locationLabel;
+    }
+
+    public void setLocationLabel(String locationLabel) {
+        this.locationLabel = locationLabel;
     }
 
     public String getCreatorDisplay() {
@@ -102,13 +109,5 @@ public class ActivityDetailsViewModel {
 
     public void setEndTimeValue(String endTimeValue) {
         this.endTimeValue = endTimeValue;
-    }
-
-    public Long getSelectedLocationId() {
-        return selectedLocationId;
-    }
-
-    public void setSelectedLocationId(double x, double y) {
-        this.selectedLocationId = selectedLocationId;
     }
 }

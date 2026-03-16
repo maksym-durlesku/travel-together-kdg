@@ -7,7 +7,6 @@ function escapeHtml(value) {
         .replace(/'/g, "&#039;");
 }
 
-// Custom arrow/pin icon using a CSS-based SVG marker
 function createArrowIcon() {
     return L.divIcon({
         className: "",
@@ -18,13 +17,14 @@ function createArrowIcon() {
                 <circle cx="16" cy="16" r="6" fill="white"/>
             </svg>`,
         iconSize: [32, 42],
-        iconAnchor: [16, 42],   // tip of the pin anchors to the coordinate
-        popupAnchor: [0, -42]   // popup opens above the pin
+        iconAnchor: [16, 42],
+        popupAnchor: [0, -42]
     });
 }
 
 async function loadActivities() {
     const response = await fetch("/api/activities");
+
     if (response.status === 204) {
         return [];
     }
@@ -35,10 +35,10 @@ async function loadActivities() {
 
     const activities = await response.json();
 
-    // x = longitude, y = latitude — filter out activities with no coordinates set (0,0 is also invalid here)
     return activities.filter(activity =>
-        typeof activity.latitude === "number" && typeof activity.longitude === "number"
-        && (activity.latitude !== 0 || activity.longitude !== 0)
+        typeof activity.latitude === "number" &&
+        typeof activity.longitude === "number" &&
+        (activity.latitude !== 0 || activity.longitude !== 0)
     );
 }
 
@@ -61,7 +61,6 @@ async function initHomeMap() {
         const arrowIcon = createArrowIcon();
 
         activities.forEach(activity => {
-            // y = latitude, x = longitude (standard GIS convention)
             const lat = activity.latitude;
             const lng = activity.longitude;
 
@@ -74,11 +73,32 @@ async function initHomeMap() {
                     ? activity.startTime
                     : date.toLocaleString();
 
+            const locationText = activity.locationLabel && activity.locationLabel.trim()
+                ? activity.locationLabel
+                : "Unknown location";
+
+            const verifiedBadge = activity.verified
+                ? `<span style="
+                        display:inline-block;
+                        background:#198754;
+                        color:white;
+                        font-size:11px;
+                        padding:2px 6px;
+                        border-radius:6px;
+                        margin-left:6px;
+                    ">Verified</span>`
+                : "";
+
             marker.bindPopup(`
-                <strong>${escapeHtml(activity.title || "Activity")}</strong><br>
-                <span>${escapeHtml(activity.latitude + "," + activity.longitude)}</span><br>
-                <small>${escapeHtml(startTime)}</small><br>
-                <a href="/activities/${encodeURIComponent(activity.id)}">View activity</a>
+                <div style="min-width:170px">
+                    <strong>
+                        ${escapeHtml(activity.title || "Activity")}
+                        ${verifiedBadge}
+                    </strong><br>
+                    <span>${escapeHtml(locationText)}</span><br>
+                    <small>${escapeHtml(startTime)}</small><br>
+                    <a href="/activities/${encodeURIComponent(activity.id)}">View activity</a>
+                </div>
             `);
 
             markerBounds.push([lat, lng]);

@@ -14,32 +14,47 @@ function formatDateTime(dateTimeString) {
 const updateActivityForm = document.querySelector('#update-activity-form');
 
 if (updateActivityForm) {
-
     updateActivityForm.addEventListener('submit', async (event) => {
-
         event.preventDefault();
 
         const activityId = updateActivityForm.dataset.activityId;
         const status = document.querySelector('#update-activity-status');
 
-        const title = document.querySelector('input[name="title"]').value;
-        const description = document.querySelector('textarea[name="description"]').value;
-        const locationId = Number(document.querySelector('select[name="locationId"]').value);
-        const startTime = document.querySelector('input[name="startTime"]').value;
-        const endTime = document.querySelector('input[name="endTime"]').value;
-        const verified = document.querySelector('input[name="verified"]').checked;
+        const title = document.querySelector('input[name="title"]')?.value ?? '';
+        const description = document.querySelector('textarea[name="description"]')?.value ?? '';
+        const location = document.querySelector('#location')?.value ?? '';
+        const lat = parseFloat(document.querySelector('#lat')?.value);
+        const lon = parseFloat(document.querySelector('#lon')?.value);
+        const startTime = document.querySelector('input[name="startTime"]')?.value || null;
+        const endTime = document.querySelector('input[name="endTime"]')?.value || null;
+        const verified = document.querySelector('input[name="verified"]')?.checked ?? false;
+
+        if (!location.trim() || !isFinite(lat) || !isFinite(lon)) {
+            status.textContent = "Please select a valid location from suggestions.";
+            alert("Please select a valid location from suggestions.");
+            return;
+        }
+
+        if (startTime && endTime && new Date(endTime) <= new Date(startTime)) {
+            status.textContent = "End time must be after start time.";
+            alert("End time must be after start time.");
+            return;
+        }
 
         const jsonObj = {
             title,
             description,
-            locationId,
+            location: {
+                label: location,
+                latitude: lat,
+                longitude: lon
+            },
             startTime,
             endTime,
             verified
         };
 
         try {
-
             status.textContent = "Saving...";
 
             const response = await fetch(`/api/activities/${activityId}`, {
@@ -52,7 +67,6 @@ if (updateActivityForm) {
             });
 
             if (response.ok) {
-
                 const updated = await response.json();
 
                 status.textContent = "Activity updated successfully.";
@@ -62,9 +76,13 @@ if (updateActivityForm) {
                 const startElement = document.querySelector('#activity-start');
                 const endElement = document.querySelector('#activity-end');
                 const verifiedElement = document.querySelector('#activity-verified');
+                const locationElement = document.querySelector('#activity-location');
 
                 if (titleElement) titleElement.textContent = updated.title;
                 if (descriptionElement) descriptionElement.textContent = updated.description;
+                if (locationElement) {
+                    locationElement.textContent = updated.locationLabel || "Unknown location";
+                }
 
                 if (startElement && updated.startTime) {
                     startElement.textContent = formatDateTime(updated.startTime);
@@ -77,36 +95,22 @@ if (updateActivityForm) {
                 if (verifiedElement) {
                     verifiedElement.textContent = updated.verified;
                 }
-
-            }
-            else if (response.status === 400) {
-
+            } else if (response.status === 400) {
                 status.textContent = "Validation failed.";
                 alert("Validation failed.");
-
-            }
-            else if (response.status === 404) {
-
+            } else if (response.status === 404) {
                 status.textContent = "Activity not found.";
                 alert("Activity not found.");
-
-            }
-            else {
-
+            } else {
+                const errorText = await response.text();
+                console.error(errorText);
                 status.textContent = "Unexpected error.";
                 alert("Unexpected error.");
-
             }
-
-        }
-        catch (error) {
-
+        } catch (error) {
             console.error(error);
             status.textContent = "Network error.";
             alert("Network error.");
-
         }
-
     });
-
 }

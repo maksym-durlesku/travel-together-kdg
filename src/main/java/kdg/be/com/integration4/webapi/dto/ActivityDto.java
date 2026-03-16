@@ -12,7 +12,8 @@ public record ActivityDto(
         LocalDateTime endTime,
         boolean verified,
         double latitude,
-        double longitude
+        double longitude,
+        String locationLabel
 ) {
 
     public static ActivityDto fromActivity(Activity activity) {
@@ -24,8 +25,8 @@ public record ActivityDto(
                 activity.getEndTime(),
                 activity.isVerified(),
                 activity.getLatitude(),
-                activity.getLongitude()
+                activity.getLongitude(),
+                activity.getLocationLabel()
         );
     }
-
 }
