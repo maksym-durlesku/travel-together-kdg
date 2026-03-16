@@ -17,7 +17,7 @@
     <link rel="stylesheet" th:href="@{/css/footer.css}">
 
     <script th:src="@{/js/activity-details.js}" defer></script>
-    <main>
+    <script th:src="@{/js/location-search.js}" defer></script>
 </head>
 
 <body>
@@ -127,22 +127,19 @@
 </textarea>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Location</label>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Location</label>
 
-                    <select name="locationId"
-                            class="form-select"
-                            required>
-
-                        <option value="">Choose location</option>
-
-                        <option th:each="location : ${locations}"
-                                th:value="${location.id}"
-                                th:text="${location.id}"
-                                th:selected="${activity.selectedLocationId == location.id}">
-                        </option>
-
-                    </select>
+                    <input type="text"
+                           id="location"
+                           name="location"
+                           class="form-control"
+                           placeholder="Enter location"
+                           th:value="${activity.locationDisplay}"
+                           required>
+                    <input type="hidden" id="lat" name="lat">
+                    <input type="hidden" id="lon" name="lon">
+                    <div id="locationSuggestions" class="list-group position-absolute" style="z-index: 1000;"></div>
                 </div>
 
                 <div class="row">

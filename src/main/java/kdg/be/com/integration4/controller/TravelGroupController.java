@@ -1,5 +1,6 @@
 package kdg.be.com.integration4.controller;
 
+import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.service.TravelGroupService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,6 +21,12 @@ public class TravelGroupController {
         model.addAttribute("travelGroups", travelGroupService.getAllTravelGroups());
         return "travel-groups";
     }
+
+//    @PostMapping("/create")
+//    public String createTravelGroup(Model model) {
+//        model.addAttribute("travelGroup", new TravelGroup());
+//        return "create-travel-group";
+//    }
 
     @GetMapping("/{id}")
     public String getTravelGroup(@PathVariable Long id, Model model) {

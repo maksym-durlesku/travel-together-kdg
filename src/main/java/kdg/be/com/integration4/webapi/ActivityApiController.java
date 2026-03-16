@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/activities")
@@ -23,29 +24,34 @@ public class ActivityApiController {
         this.activityService = activityService;
     }
 
-    @PostMapping
-    public ResponseEntity<ActivityDto> addActivity(@RequestBody @Valid AddActivityDto dto) {
-        String originalUserId = TemporaryUserConstantsUntilWeAddSSO.ORIGINAL_USER_ID;
-
-        Activity saved = activityService.createActivity(
-                dto.title(),
-                dto.description(),
-                dto.locationId(),
-                dto.startTime(),
-                dto.endTime(),
-                dto.verified(),
-                LocalDateTime.now(),
-                originalUserId
-        );
-
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ActivityDto.fromActivity(saved));
+    @GetMapping
+    public ResponseEntity<List<ActivityDto>> getAllActivities() {
+        List<Activity> activities = activityService.getAllActivities();
+        if (activities.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        List<ActivityDto> dtos = activities.stream()
+                .map(ActivityDto::fromActivity)
+                .toList();
+        return ResponseEntity.ok(dtos);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteActivity(@PathVariable Long id) {
         activityService.deleteActivity(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping
+    public ResponseEntity<ActivityDto> createActivity(@RequestBody @Valid AddActivityDto dto) {
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(ActivityDto.fromActivity(
+                            activityService.createActivity(dto.title(), dto.description(), dto.location().getLatitude(), dto.location().getLongitude(), dto.location().getLabel(), dto.startTime(), dto.endTime(), dto.verified(), dto.startTime())));
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw e;
+        }
     }
 
     @PatchMapping("/{id}")
@@ -55,7 +61,9 @@ public class ActivityApiController {
                 id,
                 dto.title(),
                 dto.description(),
-                dto.locationId(),
+                dto.location().getLatitude(),
+                dto.location().getLongitude(),
+                dto.location().getLabel(),
                 dto.startTime(),
                 dto.endTime(),
                 dto.verified()

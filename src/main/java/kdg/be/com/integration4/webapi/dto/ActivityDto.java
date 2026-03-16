@@ -10,7 +10,9 @@ public record ActivityDto(
         String description,
         LocalDateTime startTime,
         LocalDateTime endTime,
-        boolean verified
+        boolean verified,
+        double latitude,
+        double longitude
 ) {
 
     public static ActivityDto fromActivity(Activity activity) {
@@ -20,7 +22,9 @@ public record ActivityDto(
                 activity.getDescription(),
                 activity.getStartTime(),
                 activity.getEndTime(),
-                activity.isVerified()
+                activity.isVerified(),
+                activity.getLatitude(),
+                activity.getLongitude()
         );
     }
 

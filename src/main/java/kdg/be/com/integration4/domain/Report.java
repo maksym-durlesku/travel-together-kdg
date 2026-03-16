@@ -2,11 +2,18 @@ package kdg.be.com.integration4.domain;
 
 import jakarta.persistence.*;
 import kdg.be.com.integration4.domain.enums.ReportStatus;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "reports")
+@Getter @Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class Report {
 
     @Id
@@ -31,68 +38,4 @@ public class Report {
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
-
-    public Report() {}
-
-    public Report(Long id,
-                  User reportedBy,
-                  User reportedUser,
-                  String reason,
-                  ReportStatus reportStatus,
-                  LocalDateTime createdAt) {
-        this.id = id;
-        this.reportedBy = reportedBy;
-        this.reportedUser = reportedUser;
-        this.reason = reason;
-        this.reportStatus = reportStatus;
-        this.createdAt = createdAt;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public User getReportedBy() {
-        return reportedBy;
-    }
-
-    public void setReportedBy(User reportedBy) {
-        this.reportedBy = reportedBy;
-    }
-
-    public User getReportedUser() {
-        return reportedUser;
-    }
-
-    public void setReportedUser(User reportedUser) {
-        this.reportedUser = reportedUser;
-    }
-
-    public String getReason() {
-        return reason;
-    }
-
-    public void setReason(String reason) {
-        this.reason = reason;
-    }
-
-    public ReportStatus getReportStatus() {
-        return reportStatus;
-    }
-
-    public void setReportStatus(ReportStatus reportStatus) {
-        this.reportStatus = reportStatus;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
 }

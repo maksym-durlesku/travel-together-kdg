@@ -31,6 +31,10 @@ public class TravelGroupService {
                 .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
     }
 
+    public TravelGroup createTravelGroup(TravelGroup travelGroup) {
+        return travelGroupRepository.save(travelGroup);
+    }
+
     @Transactional
     public void deleteTravelGroup(Long id) {
         if (!travelGroupRepository.existsById(id)) {

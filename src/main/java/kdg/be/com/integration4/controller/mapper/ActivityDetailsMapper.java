@@ -31,19 +31,26 @@ public class ActivityDetailsMapper {
         vm.setStartTimeValue(formatForInput(activity.getStartTime()));
         vm.setEndTimeValue(formatForInput(activity.getEndTime()));
 
-        if (activity.getLocation() != null) {
-            vm.setSelectedLocationId(activity.getLocation().getId());
-        }
-
         return vm;
     }
 
     private String mapLocationDisplay(Activity activity) {
-        if (activity.getLocation() == null) {
-            return "N/A";
-        }
+        String label = activity.getLocationLabel();
+        double lat = activity.getLatitude();
+        double lon = activity.getLongitude();
 
-        return activity.getLocation().getX() + ", " + activity.getLocation().getY();
+        boolean hasLabel = label != null && !label.isBlank();
+        boolean hasCoords = lat != 0 || lon != 0;
+
+        if (hasLabel && hasCoords) {
+            return label + " (" + lat + ", " + lon + ")";
+        } else if (hasLabel) {
+            return label;
+        } else if (hasCoords) {
+            return lat + ", " + lon;
+        } else {
+            return "Unknown location";
+        }
     }
 
     private String mapCreatorDisplay(Activity activity) {

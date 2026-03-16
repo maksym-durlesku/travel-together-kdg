@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spring Backend - Welcome</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/index.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" href="/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.css"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script defer src="/webjars/bootstrap/5.3.8/js/bootstrap.min.js"></script>
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script defer th:src="@{/js/home-map.js}"></script>
+</head>
+<body>
+<!--<header th:replace="~{/fragments/header::navbar}"></header>-->
+<!--<header th:replace="~{/fragments/header::mobile__navbar }"></header>-->
+<!--<footer th:replace="~{/fragments/header::mobile__header }"></footer>-->
+<th:block th:replace="~{fragments/navbar :: navbar}"></th:block>
+
+
+<div class="container flex-column d-flex align-items-center justify-content-center">
+<!--    <div class="status">✓ Server Running</div>-->
+<!--    <p>Welcome to the Spring Boot backend application. The REST API is ready to handle requests.</p>-->
+
+    <div class="map w-75">
+        <div id="homeMap" class="home-map" aria-label="Activities map"></div>
+    </div>
+
+    </div>
+    <form action="/activities/create" method="get">
+        <button type="submit">Create Activity</button>
+    </form>
+
+    <form action="/activities" method="get">
+        <button type="submit">View all Activities</button>
+    </form>
+
+    <p>create group is accessible from View all Activities</p>
+
+</div>
+<footer th:replace="~{/fragments/footer::footer}"></footer>
+</body>
+</html>

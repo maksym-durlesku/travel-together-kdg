@@ -1,5 +1,6 @@
 package kdg.be.com.integration4.webapi.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.LocalDateTime;
 
@@ -14,8 +15,8 @@ public record AddActivityDto(
         String description,
 
         @NotNull(message = "Location is required")
-        @Positive(message = "Location ID must be positive")
-        Long locationId,
+        @Valid
+        SuggestedLocationDto location,
 
         @NotNull(message = "Start time is required")
         @Future(message = "Start time must be in the future")
@@ -27,5 +28,8 @@ public record AddActivityDto(
 
         @NotNull(message = "Verified flag is required")
         Boolean verified
+
+//        @NotNull(message = "Created at timestamp is required")
+//        LocalDateTime createdAt
 
 ) {}

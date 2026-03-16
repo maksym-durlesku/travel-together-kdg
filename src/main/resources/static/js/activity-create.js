@@ -6,15 +6,31 @@ if (createActivityForm) {
 
         const title = document.querySelector('#title')?.value ?? '';
         const description = document.querySelector('#description')?.value ?? '';
-        const locationId = Number(document.querySelector('#locationId')?.value);
+        const location = document.querySelector('#location')?.value ?? '';
+        const lat = parseFloat(document.querySelector('#lat')?.value);
+        const lon = parseFloat(document.querySelector('#lon')?.value);
         const startTime = document.querySelector('#startTime')?.value || null;
         const endTime = document.querySelector('#endTime')?.value || null;
         const verified = document.querySelector('#verified')?.checked ?? false;
 
+        if (!location.trim() || !isFinite(lat) || !isFinite(lon)) {
+            alert('Please select a valid location from the suggestions.');
+            return;
+        }
+
+        if (startTime && endTime && new Date(endTime) <= new Date(startTime)) {
+            alert('End time must be after start time.');
+            return;
+        }
+
         const jsonObj = {
             title,
             description,
-            locationId,
+            location: {
+                label: location,
+                latitude: lat,
+                longitude: lon
+            },
             startTime,
             endTime,
             verified
@@ -47,7 +63,9 @@ if (createActivityForm) {
             } else if (response.status === 400) {
                 alert('Bad request. Check the form fields.');
             } else {
-                alert('Error creating activity.');
+                const errorText = await response.text();
+                console.error('Error response:', response.status, errorText);
+                alert(`Error creating activity: ${response.status} - ${errorText}`);
             }
         } catch (error) {
             console.error(error);

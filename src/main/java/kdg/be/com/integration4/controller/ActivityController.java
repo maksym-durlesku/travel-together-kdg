@@ -4,7 +4,6 @@ import kdg.be.com.integration4.controller.mapper.ActivityDetailsMapper;
 import kdg.be.com.integration4.controller.viewmodel.ActivityDetailsViewModel;
 import kdg.be.com.integration4.domain.Activity;
 import kdg.be.com.integration4.service.ActivityService;
-import kdg.be.com.integration4.service.LocationService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -14,14 +13,11 @@ import org.springframework.web.bind.annotation.*;
 public class ActivityController {
 
     private final ActivityService activityService;
-    private final LocationService locationService;
     private final ActivityDetailsMapper activityDetailsMapper;
 
     public ActivityController(ActivityService activityService,
-                              LocationService locationService,
                               ActivityDetailsMapper activityDetailsMapper) {
         this.activityService = activityService;
-        this.locationService = locationService;
         this.activityDetailsMapper = activityDetailsMapper;
     }
 
@@ -31,9 +27,14 @@ public class ActivityController {
         return "activities";
     }
 
+    @GetMapping("/map")
+    public String showMap(Model model) {
+        model.addAttribute("activities", activityService.getAllActivities());
+        return "activity-map";
+    }
+
     @GetMapping("/create")
     public String showCreateActivityPage(Model model) {
-        model.addAttribute("locations", locationService.getAllLocations());
         return "activity-create";
     }
 
@@ -43,7 +44,8 @@ public class ActivityController {
         ActivityDetailsViewModel activityVm = activityDetailsMapper.toViewModel(activity);
 
         model.addAttribute("activity", activityVm);
-        model.addAttribute("locations", locationService.getAllLocations());
+        model.addAttribute("locationX", activity.getLatitude());
+        model.addAttribute("locationY", activity.getLongitude());
 
         return "activity-details";
     }

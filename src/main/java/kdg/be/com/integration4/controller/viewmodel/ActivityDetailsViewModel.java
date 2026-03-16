@@ -108,7 +108,7 @@ public class ActivityDetailsViewModel {
         return selectedLocationId;
     }
 
-    public void setSelectedLocationId(Long selectedLocationId) {
+    public void setSelectedLocationId(double x, double y) {
         this.selectedLocationId = selectedLocationId;
     }
 }

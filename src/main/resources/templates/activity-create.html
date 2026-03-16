@@ -17,6 +17,7 @@
   <link rel="stylesheet" th:href="@{/css/footer.css}">
 
   <script th:src="@{/js/activity-create.js}" defer></script>
+  <script th:src="@{/js/location-search.js}" defer></script>
 
 </head>
 
@@ -69,44 +70,38 @@
                         required></textarea>
             </div>
 
-            <div class="col-md-6">
+            <div class="col-12">
               <label class="form-label fw-semibold">Location</label>
-              <select id="locationId"
-                      name="locationId"
-                      class="form-select"
-                      required>
 
-                <option value="">Choose location</option>
-
-                <option th:each="location : ${locations}"
-                        th:value="${location.id}"
-                        th:text="${location.id}">
-                  Location
-                </option>
-
-              </select>
+              <input type="text"
+                     id="location"
+                     name="location"
+                     class="form-control"
+                     placeholder="Enter location"
+                     required>
+              <input type="hidden" id="lat" name="lat">
+              <input type="hidden" id="lon" name="lon">
+              <div id="locationSuggestions" class="list-group position-absolute" style="z-index: 1000;"></div>
             </div>
 
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Start Time</label>
+            <div class="row g-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold">Start Time</label>
+                <input type="datetime-local"
+                       id="startTime"
+                       name="startTime"
+                       class="form-control"
+                       required>
+              </div>
 
-              <input type="datetime-local"
-                     id="startTime"
-                     name="startTime"
-                     class="form-control"
-                     required>
-
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">End Time</label>
-
-              <input type="datetime-local"
-                     id="endTime"
-                     name="endTime"
-                     class="form-control"
-                     required>
-
+              <div class="col-6">
+                <label class="form-label fw-semibold">End Time</label>
+                <input type="datetime-local"
+                       id="endTime"
+                       name="endTime"
+                       class="form-control"
+                       required>
+              </div>
             </div>
 
             <div class="col-12">

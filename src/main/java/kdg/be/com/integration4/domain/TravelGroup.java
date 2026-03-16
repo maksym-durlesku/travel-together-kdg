@@ -2,12 +2,19 @@ package kdg.be.com.integration4.domain;
 
 import jakarta.persistence.*;
 import kdg.be.com.integration4.domain.enums.TransportType;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
 @Table(name = "travel_groups")
+@Getter @Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class TravelGroup {
 
     @Id
@@ -36,79 +43,5 @@ public class TravelGroup {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "creator_id", referencedColumnName = "id")
     private User creator;
-
-    public TravelGroup() {}
-
-    public TravelGroup(Long id,
-                       TransportType transportType,
-                       LocalDateTime createdAt,
-                       Activity activity,
-                       List<TravelGroupMember> participants,
-                       Route route,
-                       User creator) {
-        this.id = id;
-        this.transportType = transportType;
-        this.createdAt = createdAt;
-        this.activity = activity;
-        this.participants = participants;
-        this.route = route;
-        this.creator = creator;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public TransportType getTransportType() {
-        return transportType;
-    }
-
-    public void setTransportType(TransportType transportType) {
-        this.transportType = transportType;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Activity getActivity() {
-        return activity;
-    }
-
-    public void setActivity(Activity activity) {
-        this.activity = activity;
-    }
-
-    public List<TravelGroupMember> getParticipants() {
-        return participants;
-    }
-
-    public void setParticipants(List<TravelGroupMember> participants) {
-        this.participants = participants;
-    }
-
-    public Route getRoute() {
-        return route;
-    }
-
-    public void setRoute(Route route) {
-        this.route = route;
-    }
-
-    public User getCreator() {
-        return creator;
-    }
-
-    public void setCreator(User creator) {
-        this.creator = creator;
-    }
 
 }
