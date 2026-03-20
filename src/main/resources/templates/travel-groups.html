@@ -23,62 +23,25 @@
             <p class="text-muted mb-0">Browse all travel groups and manage them easily.</p>
         </div>
 
+        <div class="d-flex gap-2 flex-wrap align-items-center" id="transport-filter">
+            <label class="form-label fw-semibold mb-0">Transport Type</label>
+            <select id="transportType" name="transportType" class="form-select w-auto">
+                <option value="">All transport types</option>
+                <option value="WALK">Walk</option>
+                <option value="CYCLE">Cycle</option>
+                <option value="PUBLIC_TRANSPORT">Public Transport</option>
+                <option value="CARPOOL">Carpool</option>
+            </select>
+        </div>
+
         <a th:href="@{/travel-groups/create}" class="btn btn-primary btn-lg shadow-sm">
             Create Travel Group
         </a>
     </div>
 
-    <div class="row g-4" th:if="${travelGroups != null and !travelGroups.isEmpty()}">
-        <div class="col-md-6 col-xl-4"
-             th:each="travelGroup : ${travelGroups}"
-             th:id="'travel-group-' + ${travelGroup.id}">
-            <div class="card travel-group-card h-100 border-0 shadow-sm">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-start mb-3">
-                        <h5 class="card-title fw-bold mb-0">
-                            Travel Group
-                        </h5>
+    <div id="travel-groups-container" class="row g-4"></div>
 
-                        <span class="badge rounded-pill text-bg-primary"
-                              th:text="${travelGroup.transportType}">
-                            WALK
-                        </span>
-                    </div>
-
-                    <p class="card-text text-muted mb-4">
-                        Group for shared sustainable travel.
-                    </p>
-
-                    <div class="travel-group-meta small">
-                        <div class="mb-2">
-                            <span class="fw-semibold">Created:</span>
-                            <span th:text="${#temporals.format(travelGroup.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
-                        </div>
-
-                        <div class="mb-2" th:if="${travelGroup.activity != null}">
-                            <span class="fw-semibold">Activity:</span>
-                            <span th:text="${travelGroup.activity.title}"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-footer bg-white border-0 pt-0 pb-4 px-4 d-flex gap-2">
-                    <a class="btn btn-outline-primary w-100"
-                       th:href="@{/travel-groups/{id}(id=${travelGroup.id})}">
-                        View
-                    </a>
-
-                    <button type="button"
-                            class="btn btn-outline-danger w-100 delete-travel-group-btn"
-                            th:attr="data-travel-group-id=${travelGroup.id}">
-                        Delete
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div th:if="${travelGroups == null or travelGroups.isEmpty()}" class="alert alert-secondary border-0 shadow-sm mt-4">
+    <div id="no-groups-message" class="alert alert-secondary border-0 shadow-sm mt-4 d-none">
         No travel groups found.
     </div>
 </main>

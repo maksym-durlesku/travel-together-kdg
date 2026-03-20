@@ -1,5 +1,6 @@
 package kdg.be.com.integration4.controller;
 
+import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.service.TravelGroupService;
 import org.springframework.stereotype.Controller;
@@ -22,12 +23,14 @@ public class TravelGroupController {
     @GetMapping
     public String getAllTravelGroups(Model model) {
         model.addAttribute("travelGroups", travelGroupService.getAllTravelGroups());
+        model.addAttribute("transportType", TransportType.values());
         return "travel-groups";
     }
 
     @GetMapping("/create")
     public String showCreateTravelGroupPage(Model model) {
         model.addAttribute("activities", activityService.getAllActivities());
+        model.addAttribute("transportType", TransportType.values());
         return "travel-group-create";
     }
 

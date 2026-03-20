@@ -120,3 +120,45 @@ if (updateActivityForm) {
         }
     });
 }
+
+function createArrowIcon() {
+    return L.divIcon({
+        className: "",
+        html: `
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42">
+                <path d="M16 0 C7.163 0 0 7.163 0 16 C0 28 16 42 16 42 C16 42 32 28 32 16 C32 7.163 24.837 0 16 0 Z"
+                      fill="#0d6efd" stroke="white" stroke-width="2"/>
+                <circle cx="16" cy="16" r="6" fill="white"/>
+            </svg>`,
+        iconSize: [32, 42],
+        iconAnchor: [16, 42],
+        popupAnchor: [0, -42]
+    });
+}
+
+function initActivityMap() {
+    const mapElement = document.getElementById("activityMap");
+    if (!mapElement || typeof L === "undefined") return;
+
+    const lat = parseFloat(mapElement.dataset.lat);
+    const lng = parseFloat(mapElement.dataset.lng);
+    const label = mapElement.dataset.label || "Activity location";
+
+    // No coordinates stored yet
+    if (!isFinite(lat) || !isFinite(lng) || (lat === 0 && lng === 0)) {
+        mapElement.innerHTML = `<p class="text-muted p-3">No location available.</p>`;
+        return;
+    }
+
+    const map = L.map(mapElement).setView([lat, lng], 15);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    const marker = L.marker([lat, lng], { icon: createArrowIcon() }).addTo(map);
+    //marker.bindPopup(`<strong>${label}</strong>`).openPopup();
+}
+
+document.addEventListener("DOMContentLoaded", initActivityMap);

@@ -119,4 +119,8 @@ public class TravelGroupService {
     public List<TravelGroupMember> getMembers(Long travelGroupId) {
         return travelGroupMemberRepository.findAllByTravelGroupIdWithUser(travelGroupId);
     }
+
+    public List<TravelGroup> getTravelGroupsByTransportType(TransportType transportType) {
+        return travelGroupRepository.findByTransportType(transportType);
+    }
 }

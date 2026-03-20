@@ -1,6 +1,7 @@
 package kdg.be.com.integration4.repository;
 
 import kdg.be.com.integration4.domain.TravelGroup;
+import kdg.be.com.integration4.domain.enums.TransportType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -31,4 +32,6 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
     List<TravelGroup> findByActivityId(Long activityId);
 
     boolean existsByRoute_Id(Long routeId);
+
+    List<TravelGroup> findByTransportType(TransportType transportType);
 }
