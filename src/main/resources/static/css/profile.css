@@ -1,0 +1,49 @@
+.profile-page {
+    background: #f6f8fb;
+}
+
+.profile-card,
+.joined-groups-card {
+    border-radius: 16px;
+}
+
+.profile-field {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 0;
+    border-bottom: 1px solid #eceff3;
+}
+
+.profile-field:last-child {
+    border-bottom: none;
+}
+
+.profile-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #6c757d;
+    margin-bottom: 4px;
+}
+
+.group-item {
+    background: #ffffff;
+    border: 1px solid #edf0f4;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.group-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.07);
+}
+
+.group-item h5 {
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.group-item p {
+    color: #495057;
+}

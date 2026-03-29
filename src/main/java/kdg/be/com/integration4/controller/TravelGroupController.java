@@ -44,6 +44,7 @@ public class TravelGroupController {
         model.addAttribute("createdAtDisplay", travelGroup.getCreatedAt().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
         model.addAttribute("memberCount", members.size());
         model.addAttribute("activityTitle", travelGroup.getActivity() != null ? travelGroup.getActivity().getTitle() : null);
+        model.addAttribute("activityId", travelGroup.getActivity() != null ? travelGroup.getActivity().getId() : null);
         model.addAttribute("memberNames", members.stream()
                 .map(member -> member.getUser().getFirstName() + " " + member.getUser().getLastName())
                 .toList());
@@ -52,7 +53,7 @@ public class TravelGroupController {
         return "travel-group-details";
     }
 
-    private String formatTransportType(kdg.be.com.integration4.domain.enums.TransportType transportType) {
+    private String formatTransportType(TransportType transportType) {
         if (transportType == null) return "";
         return switch (transportType) {
             case WALK -> "Walk";

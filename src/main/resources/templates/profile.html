@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <th:block th:insert="~{fragments/heading :: heading('My Profile')}"/>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
+</head>
+
+<body class="profile-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5">
+
+    <div class="row g-4">
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm profile-card">
+                <div class="card-header">
+                    My Information
+                </div>
+                <div class="card-body">
+                    <div class="profile-field">
+                        <span class="profile-label">First Name</span>
+                        <span th:text="${user.firstName}"></span>
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="profile-label">Last Name</span>
+                        <span th:text="${user.lastName}"></span>
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="profile-label">Email</span>
+                        <span th:text="${user.email}"></span>
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="profile-label">Role</span>
+                        <span th:text="${user.userRole}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow-sm joined-groups-card">
+                <div class="card-header">
+                    Joined Travel Groups
+                </div>
+
+                <div class="card-body">
+                    <div th:if="${!hasMemberships}" class="text-muted">
+                        You have not joined any travel groups yet.
+                    </div>
+
+                    <div th:if="${hasMemberships}" class="row g-3">
+                        <div class="col-md-6"
+                             th:each="membership : ${memberships}">
+                            <div class="group-item h-100">
+                                <h5 class="mb-3">
+                                    Travel Group
+                                </h5>
+
+                                <p class="mb-2">
+                                    <strong>Transport:</strong>
+                                    <span th:text="${@profileController.formatTransportType(membership.travelGroup.transportType)}"></span>
+                                </p>
+
+                                <p class="mb-3" th:if="${membership.travelGroup.activity != null}">
+                                    <strong>Activity:</strong>
+                                    <span th:text="${membership.travelGroup.activity.title}"></span>
+                                </p>
+
+                                <a class="btn btn-outline-primary btn-sm"
+                                   th:href="@{/travel-groups/{id}(id=${membership.travelGroup.id})}">
+                                    View Group
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

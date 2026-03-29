@@ -22,6 +22,15 @@ public interface TravelGroupMemberRepository extends JpaRepository<TravelGroupMe
             """)
     List<TravelGroupMember> findAllByTravelGroupIdWithUser(Long travelGroupId);
 
+    @Query("""
+            select m
+            from TravelGroupMember m
+            join fetch m.travelGroup tg
+            left join fetch tg.activity
+            where m.user.id = :userId
+            """)
+    List<TravelGroupMember> findAllByUserIdWithTravelGroup(Long userId);
+
     void deleteByTravelGroup_Id(Long travelGroupId);
 
     void deleteByUser_IdAndTravelGroup_Id(Long userId, Long travelGroupId);
