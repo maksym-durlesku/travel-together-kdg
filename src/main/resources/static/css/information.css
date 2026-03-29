@@ -1,0 +1,129 @@
+body.information-page {
+    margin: 0;
+    padding: 0;
+    background: #f5f7fb;
+    color: #1f2937;
+}
+
+.info-hero {
+    position: relative;
+    min-height: 78vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 120px 0 80px;
+    background:
+            linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.45)),
+            url('../images/home-page/information.png') center center / cover no-repeat;
+}
+
+.info-hero-overlay {
+    position: absolute;
+    inset: 0;
+}
+
+.info-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 860px;
+}
+
+.info-badge {
+    display: inline-block;
+    margin-bottom: 1rem;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(6px);
+}
+
+.info-section,
+.benefits-section,
+.highlight-section {
+    position: relative;
+    z-index: 2;
+}
+
+.section-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.info-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 2rem;
+    box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+}
+
+.benefit-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 2rem;
+    box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.benefit-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+}
+
+.benefit-number {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #6b7280;
+    margin-bottom: 1rem;
+    letter-spacing: 0.08em;
+}
+
+.highlight-box {
+    background: #000000;
+    color: #ffffff;
+    border-radius: 22px;
+    padding: 3rem 2rem;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+}
+
+.info-hero .btn {
+    transition: transform 0.2s ease;
+}
+
+.info-hero .btn:hover {
+    transform: translateY(-2px);
+}
+
+@media (max-width: 991.98px) {
+    .info-hero {
+        min-height: 70vh;
+        padding: 110px 0 70px;
+    }
+
+    .info-hero-content {
+        max-width: 720px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .info-hero {
+        min-height: 62vh;
+        padding: 100px 0 60px;
+    }
+
+    .info-card,
+    .benefit-card {
+        padding: 1.5rem;
+    }
+
+    .highlight-box {
+        padding: 2rem 1.25rem;
+    }
+
+    .section-title {
+        font-size: 1.35rem;
+    }
+}

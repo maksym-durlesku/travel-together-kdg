@@ -2,7 +2,6 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-
     <th:block th:insert="~{fragments/heading :: heading('Home')}"/>
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,49 +9,46 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
     <link rel="stylesheet" th:href="@{/css/footer.css}">
-
+    <link rel="stylesheet" th:href="@{/css/index.css}">
 </head>
 
-<body>
+<body class="home-page">
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-<main>
-<div class="container home-container mt-5">
 
-    <div class="home-hero card shadow-sm">
+<main class="home-main">
 
-        <div class="card-body p-5">
+    <section class="hero-section">
 
+        <div class="hero-overlay"></div>
 
-            <h1 class="display-5 fw-bold mb-3">
-                TravelTogetherKdG
+        <div class="hero-content text-white">
+
+            <h1 class="display-3 fw-bold mb-3 fade-in">
+                Travel Together
             </h1>
 
-            <p class="lead text-muted mb-4">
-                Organize activities, manage travel groups,
-                and make your journeys more sustainable together.
+            <p class="lead mb-4 fade-in delay-1">
+                Plan activities, create travel groups and explore smarter ways to travel.
             </p>
 
-            <div class="d-flex gap-3 flex-wrap">
-
-                <a th:href="@{/activities}"
-                   class="btn btn-outline-secondary btn-lg">
-                    View Activities
+            <div class="d-flex justify-content-center gap-3 flex-wrap fade-in delay-2">
+                <a th:href="@{/activities}" class="btn btn-outline-light btn-lg px-4">
+                    Explore Activities
                 </a>
 
-                <a th:href="@{/travel-groups}"
-                   class="btn btn-outline-secondary btn-lg">
-                    View Travel Groups
+                <a th:href="@{/travel-groups}" class="btn btn-outline-light btn-lg px-4">
+                    Travel Groups
                 </a>
-
             </div>
 
         </div>
 
-    </div>
+    </section>
 
-</div>
-    </main>
+</main>
+
 <div th:replace="~{fragments/footer :: footer}"></div>
+
 </body>
 </html>

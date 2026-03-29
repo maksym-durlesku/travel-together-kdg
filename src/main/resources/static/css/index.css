@@ -1,28 +1,83 @@
-.home-page {
-    background-color: #f6f8fb;
+html,
+body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
 }
 
-.home-hero {
-    border-radius: 18px;
+body.home-page {
+    padding-top: 0 !important;
+    background: #000;
 }
 
-.home-hero h1 {
-    letter-spacing: -0.7px;
+body.home-page .home-main {
+    flex: unset;
+    margin: 0;
+    padding: 0;
 }
 
-.home-hero p {
-    max-width: 600px;
+.hero-section {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - 80px);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    padding-top: 80px;
+
+    background: url('../images/home-page/homescreen.jpg') center center / cover no-repeat;
 }
 
-.home-highlight {
-    border-radius: 14px;
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
 }
 
-.home-highlight li {
-    font-size: 0.95rem;
-    color: #555;
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+    padding: 0 20px;
 }
 
-.home-page .btn-primary {
-    font-weight: 500;
+.fade-in {
+    opacity: 0;
+    transform: translateY(25px);
+    animation: fadeIn 0.8s ease forwards;
+}
+
+.delay-1 {
+    animation-delay: 0.2s;
+}
+
+.delay-2 {
+    animation-delay: 0.4s;
+}
+
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.btn {
+    transition: transform 0.25s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-outline-light:hover {
+    background: #ffffff;
+    color: #000;
+}
+
+footer {
+    margin-top: 0 !important;
 }

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <th:block th:insert="~{fragments/heading :: heading('Information')}"/>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/information.css}">
+</head>
+
+<body class="information-page">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+
+    <section class="info-hero">
+        <div class="info-hero-overlay"></div>
+
+        <div class="container info-hero-content text-center text-white">
+            <span class="info-badge">TravelTogetherKdG</span>
+
+            <h1 class="display-4 fw-bold mb-3">
+                A smarter way to travel to student activities
+            </h1>
+
+            <p class="lead mb-4">
+                TravelTogetherKdG helps students connect around shared activities,
+                coordinate journeys more easily and choose more sustainable ways to move.
+            </p>
+
+        </div>
+    </section>
+
+    <section class="info-section py-5">
+        <div class="container">
+            <div class="row g-4 align-items-stretch">
+
+                <div class="col-lg-6">
+                    <div class="info-card h-100">
+                        <h2 class="section-title">What is this website?</h2>
+                        <p>
+                            TravelTogetherKdG is a platform designed to help students participate
+                            in activities while feeling more connected, more comfortable and better organised.
+                        </p>
+                        <p class="mb-0">
+                            Instead of travelling alone, users can explore activities, join travel groups
+                            and coordinate their trip with others who are going in the same direction.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="info-card h-100">
+                        <h2 class="section-title">Why does it matter?</h2>
+                        <p>
+                            Student life is not only about classes. Events, study sessions, social moments
+                            and evening activities are also part of the experience.
+                        </p>
+                        <p class="mb-0">
+                            This website supports a safer, more social and more sustainable way to take part
+                            in campus life.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="benefits-section py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">What users can expect</h2>
+                <p class="text-muted mb-0">
+                    Clear, practical benefits for everyday use.
+                </p>
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <div class="benefit-card h-100">
+                        <div class="benefit-number">01</div>
+                        <h5 class="fw-bold">Easy overview</h5>
+                        <p class="mb-0">
+                            Quickly see activities and discover travel options in one place.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="benefit-card h-100">
+                        <div class="benefit-number">02</div>
+                        <h5 class="fw-bold">Better coordination</h5>
+                        <p class="mb-0">
+                            Find people with similar plans and make travelling together easier.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="benefit-card h-100">
+                        <div class="benefit-number">03</div>
+                        <h5 class="fw-bold">Smarter choices</h5>
+                        <p class="mb-0">
+                            Encourage walking, cycling, public transport and other shared travel options.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="highlight-section py-5">
+        <div class="container">
+            <div class="highlight-box text-center">
+                <h2 class="fw-bold mb-3">Built around community</h2>
+                <p class="mb-0">
+                    TravelTogetherKdG is not just about getting from one place to another.
+                    It is about making student activities more accessible, building connections
+                    and creating a stronger sense of community around campus life.
+                </p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>
