@@ -34,4 +34,6 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
     boolean existsByRoute_Id(Long routeId);
 
     List<TravelGroup> findByTransportType(TransportType transportType);
+
+    void deleteAllByCreator_Id(Long creatorId);
 }

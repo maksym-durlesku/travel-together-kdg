@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:insert="~{fragments/heading :: heading('User Details')}"/>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-user-details.css}">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5">
+
+    <div class="card user-card mb-4">
+        <div class="card-body">
+            <h2 class="fw-bold mb-3">User Profile</h2>
+
+            <p><strong>Name:</strong>
+                <span th:text="${user.firstName + ' ' + user.lastName}"></span>
+            </p>
+
+            <p><strong>Email:</strong>
+                <span th:text="${user.email}"></span>
+            </p>
+
+            <p><strong>Role:</strong>
+                <span class="role-badge"
+                      th:text="${T(kdg.be.com.integration4.util.FormatUtils).formatEnum(user.userRole)}">
+                </span>
+            </p>
+        </div>
+    </div>
+
+    <div class="card section-card mb-4">
+        <div class="card-body">
+            <h3 class="fw-bold mb-3">Travel Groups</h3>
+
+            <div th:if="${groups.isEmpty()}" class="text-muted">
+                No travel groups
+            </div>
+
+            <div th:each="member : ${groups}">
+                <div class="item-box">
+
+                    <p><strong>Transport:</strong>
+                        <span th:text="${T(kdg.be.com.integration4.util.FormatUtils).formatEnum(member.travelGroup.transportType)}"></span>
+                    </p>
+
+                    <p><strong>Activity:</strong>
+                        <span th:text="${member.travelGroup.activity != null ? member.travelGroup.activity.title : 'No activity'}"></span>
+                    </p>
+
+                    <p class="item-meta">
+                        <span th:text="${#temporals.format(member.travelGroup.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+                    </p>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card section-card">
+        <div class="card-body">
+            <h3 class="fw-bold mb-3">Activities</h3>
+
+            <div th:if="${activities == null or activities.isEmpty()}" class="text-muted">
+                No activities
+            </div>
+
+            <div th:each="activity : ${activities}">
+                <div class="item-box d-flex justify-content-between">
+
+                    <span th:text="${activity.title}"></span>
+
+                    <span class="item-meta"
+                          th:text="${activity.locationLabel}">
+                    </span>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

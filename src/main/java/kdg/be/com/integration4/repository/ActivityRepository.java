@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface
@@ -18,4 +19,12 @@ ActivityRepository extends JpaRepository<Activity, Long> {
     """)
     Optional<Activity> findByIdWithCreator(@Param("id") Long id);
 
+    void deleteAllByCreator_Id(Long creatorId);
+
+    @Query("""
+    select a
+    from Activity a
+    where a.creator.id = :userId
+""")
+    List<Activity> findAllByCreatorId(Long userId);
 }

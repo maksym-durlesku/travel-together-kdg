@@ -37,4 +37,23 @@ public class UserManagementController {
         userService.changeUserRole(id, role);
         return "redirect:/admin/users";
     }
+
+    @PostMapping("/{id}/delete")
+    @PreAuthorize("@userService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
+    public String deleteUser(@PathVariable Long id) {
+        userService.deleteUser(id);
+        return "redirect:/admin/users";
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("@userService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
+    public String getUserDetails(@PathVariable Long id, Model model) {
+
+        model.addAttribute("user", userService.getUserById(id));
+        model.addAttribute("activities", userService.getUserActivities(id));
+        model.addAttribute("groups", userService.getUserTravelGroups(id));
+
+        return "admin-user-details";
+    }
+
 }
