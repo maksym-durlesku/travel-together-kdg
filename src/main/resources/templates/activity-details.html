@@ -63,7 +63,15 @@
 
             <div class="detail-row">
                 <span class="detail-label">Creator</span>
-                <span th:text="${activity.creatorDisplay}"></span>
+
+                <a th:if="${activity.creatorId != null}"
+                   th:href="@{/profile/{id}(id=${activity.creatorId})}"
+                   th:text="${activity.creatorDisplay}">
+                </a>
+
+                <span th:if="${activity.creatorId == null}"
+                      th:text="${activity.creatorDisplay}">
+                </span>
             </div>
 
             <div class="detail-row">

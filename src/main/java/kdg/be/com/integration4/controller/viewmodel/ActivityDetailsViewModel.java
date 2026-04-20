@@ -9,6 +9,7 @@ public class ActivityDetailsViewModel {
     private String locationDisplay;
     private String locationLabel;
     private String creatorDisplay;
+    private Long creatorId;
     private String startTimeDisplay;
     private String endTimeDisplay;
     private String createdAtDisplay;
@@ -69,6 +70,14 @@ public class ActivityDetailsViewModel {
 
     public void setCreatorDisplay(String creatorDisplay) {
         this.creatorDisplay = creatorDisplay;
+    }
+
+    public Long getCreatorId() {
+        return creatorId;
+    }
+
+    public void setCreatorId(Long creatorId) {
+        this.creatorId = creatorId;
     }
 
     public String getStartTimeDisplay() {

@@ -7,11 +7,16 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Entity
-@Table(name = "chats")
-@Getter @Setter
+@Table(
+        name = "chats",
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = {"user_one_id", "user_two_id"})
+        }
+)
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 public class Chat {
@@ -21,16 +26,14 @@ public class Chat {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "name")
-    private String name;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_one_id", nullable = false)
+    private User userOne;
 
-    @OneToMany(mappedBy = "chat", fetch = FetchType.LAZY)
-    private List<ChatMember> members;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_two_id", nullable = false)
+    private User userTwo;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
-
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "travel_group_id", referencedColumnName = "id", unique = true)
-    private TravelGroup travelGroup;
 }

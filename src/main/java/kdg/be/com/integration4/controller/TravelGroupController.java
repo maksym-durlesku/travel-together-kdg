@@ -41,13 +41,14 @@ public class TravelGroupController {
 
         model.addAttribute("travelGroupId", travelGroup.getId());
         model.addAttribute("transportTypeLabel", formatTransportType(travelGroup.getTransportType()));
-        model.addAttribute("createdAtDisplay", travelGroup.getCreatedAt().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+        model.addAttribute("createdAtDisplay",
+                travelGroup.getCreatedAt().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
         model.addAttribute("memberCount", members.size());
-        model.addAttribute("activityTitle", travelGroup.getActivity() != null ? travelGroup.getActivity().getTitle() : null);
-        model.addAttribute("activityId", travelGroup.getActivity() != null ? travelGroup.getActivity().getId() : null);
-        model.addAttribute("memberNames", members.stream()
-                .map(member -> member.getUser().getFirstName() + " " + member.getUser().getLastName())
-                .toList());
+        model.addAttribute("activityTitle",
+                travelGroup.getActivity() != null ? travelGroup.getActivity().getTitle() : null);
+        model.addAttribute("activityId",
+                travelGroup.getActivity() != null ? travelGroup.getActivity().getId() : null);
+        model.addAttribute("members", members);
         model.addAttribute("isMember", travelGroupService.isCurrentUserMember(id));
 
         return "travel-group-details";

@@ -88,14 +88,16 @@
 
                     <h5 class="fw-bold mb-3">Participants</h5>
 
-                    <ul class="mb-0 ps-3" th:if="${memberNames != null and !memberNames.isEmpty()}">
-                        <li th:each="memberName : ${memberNames}"
-                            th:text="${memberName}">
-                            User Name
+                    <ul class="mb-0 ps-3" th:if="${members != null and !members.isEmpty()}">
+                        <li th:each="member : ${members}">
+                            <a th:href="@{/profile/{id}(id=${member.user.id})}"
+                               th:text="${member.user.firstName + ' ' + member.user.lastName}">
+                                User Name
+                            </a>
                         </li>
                     </ul>
 
-                    <p class="text-muted mb-0" th:if="${memberNames == null or memberNames.isEmpty()}">
+                    <p class="text-muted mb-0" th:if="${members == null or members.isEmpty()}">
                         No members yet.
                     </p>
 

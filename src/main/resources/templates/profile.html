@@ -22,9 +22,10 @@
 
         <div class="col-lg-4">
             <div class="card shadow-sm profile-card">
-                <div class="card-header">
+                <div class="card-header" th:text="${profileTitle}">
                     My Information
                 </div>
+
                 <div class="card-body">
                     <div class="profile-field">
                         <span class="profile-label">First Name</span>
@@ -44,6 +45,13 @@
                     <div class="profile-field">
                         <span class="profile-label">Role</span>
                         <span th:text="${user.userRole}"></span>
+                    </div>
+
+                    <div class="mt-3" th:if="${!isOwnProfile}">
+                        <a class="btn btn-primary"
+                           th:href="@{/chats/start(userId=${user.id})}">
+                            Message User
+                        </a>
                     </div>
                 </div>
             </div>

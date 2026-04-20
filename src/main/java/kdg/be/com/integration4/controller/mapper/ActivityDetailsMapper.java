@@ -25,6 +25,7 @@ public class ActivityDetailsMapper {
         vm.setVerified(activity.isVerified());
         vm.setLocationDisplay(mapLocationDisplay(activity));
         vm.setCreatorDisplay(mapCreatorDisplay(activity));
+        vm.setCreatorId(mapCreatorId(activity));
         vm.setStartTimeDisplay(formatForDisplay(activity.getStartTime()));
         vm.setEndTimeDisplay(formatForDisplay(activity.getEndTime()));
         vm.setCreatedAtDisplay(formatForDisplay(activity.getCreatedAt()));
@@ -49,6 +50,13 @@ public class ActivityDetailsMapper {
         }
 
         return activity.getCreator().getFirstName() + " " + activity.getCreator().getLastName();
+    }
+
+    private Long mapCreatorId(Activity activity) {
+        if (activity.getCreator() == null) {
+            return null;
+        }
+        return activity.getCreator().getId();
     }
 
     private String formatForDisplay(LocalDateTime dateTime) {

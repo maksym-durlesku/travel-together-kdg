@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <th:block th:insert="~{fragments/heading :: heading('New Chat')}"/>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="mb-4">
+                <a onclick="history.back()" class="btn btn-outline-secondary">
+                    Back
+                </a>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h1 class="h3 fw-bold mb-1">Start Chat</h1>
+                    <p class="text-muted mb-0">
+                        Start a conversation with this user.
+                    </p>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="mb-4">
+                        <div class="mb-2">
+                            <strong>From:</strong>
+                            <span th:text="${currentUser.firstName + ' ' + currentUser.lastName}">Current User</span>
+                        </div>
+
+                        <div>
+                            <strong>To:</strong>
+                            <span th:text="${selectedUser.firstName + ' ' + selectedUser.lastName}">Selected User</span>
+                        </div>
+                    </div>
+
+                    <form>
+                        <div class="mb-3">
+                            <label for="messageContent" class="form-label">Message</label>
+                            <textarea id="messageContent"
+                                      class="form-control"
+                                      rows="5"
+                                      placeholder="Write your message here..."></textarea>
+                        </div>
+
+                        <button type="button" class="btn btn-primary" disabled>
+                            Send Message
+                        </button>
+
+                        <div class="form-text mt-2">
+                            This is the chat page placeholder. Sending will be implemented next.
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

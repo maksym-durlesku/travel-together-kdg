@@ -1,4 +1,64 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.domain.Chat;
+import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.repository.ChatRepository;
+import kdg.be.com.integration4.security.AuthenticatedUserService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+
+@Service
 public class ChatService {
+
+    private final ChatRepository chatRepository;
+    private final UserService userService;
+    private final AuthenticatedUserService authenticatedUserService;
+
+    public ChatService(ChatRepository chatRepository,
+                       UserService userService,
+                       AuthenticatedUserService authenticatedUserService) {
+        this.chatRepository = chatRepository;
+        this.userService = userService;
+        this.authenticatedUserService = authenticatedUserService;
+    }
+
+    @Transactional
+    public Chat getOrCreateDirectChat(Long otherUserId) {
+        User currentUser = authenticatedUserService.getCurrentUser();
+        User otherUser = userService.getUserById(otherUserId);
+
+        if (currentUser.getId().equals(otherUser.getId())) {
+            throw new IllegalArgumentException("You cannot create a chat with yourself.");
+        }
+
+        User userOne = currentUser.getId() < otherUser.getId() ? currentUser : otherUser;
+        User userTwo = currentUser.getId() < otherUser.getId() ? otherUser : currentUser;
+
+        return chatRepository.findDirectChat(userOne.getId(), userTwo.getId())
+                .orElseGet(() -> {
+                    Chat chat = new Chat();
+                    chat.setUserOne(userOne);
+                    chat.setUserTwo(userTwo);
+                    chat.setCreatedAt(LocalDateTime.now());
+                    return chatRepository.save(chat);
+                });
+    }
+
+    @Transactional(readOnly = true)
+    public Chat getChatForCurrentUser(Long chatId) {
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        return chatRepository.findByIdAndParticipantId(chatId, currentUser.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Chat not found."));
+    }
+
+    @Transactional(readOnly = true)
+    public User getOtherUser(Chat chat, User currentUser) {
+        if (chat.getUserOne().getId().equals(currentUser.getId())) {
+            return chat.getUserTwo();
+        }
+        return chat.getUserOne();
+    }
 }

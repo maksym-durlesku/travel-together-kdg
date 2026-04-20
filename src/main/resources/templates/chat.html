@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <th:block th:insert="~{fragments/heading :: heading('Chat')}"/>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/chat.css}">
+</head>
+
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="chat-shell shadow-sm">
+                <div class="chat-header">
+                    <div>
+                        <h1 class="chat-title mb-1"
+                            th:text="${selectedUser.firstName + ' ' + selectedUser.lastName}">
+                            User Name
+                        </h1>
+                        <div class="chat-subtitle">Conversation</div>
+                    </div>
+
+                    <a class="btn btn-outline-secondary btn-sm"
+                       th:href="@{/profile/{id}(id=${selectedUser.id})}">
+                        View Profile
+                    </a>
+                </div>
+
+                <div class="chat-messages">
+                    <div th:if="${messages == null or messages.isEmpty()}" class="chat-empty">
+                        No messages yet. Start the conversation.
+                    </div>
+
+                    <div th:each="message : ${messages}"
+                         class="message-row"
+                         th:classappend="${message.senderId == currentUser.id} ? ' own-message' : ' other-message'">
+
+                        <div class="message-bubble">
+                            <div class="message-text" th:text="${message.content}">
+                                Message content
+                            </div>
+                            <div class="message-meta" th:text="${message.time}">
+                                10:15
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form class="chat-input-area"
+                      th:action="@{/chats/{id}/messages(id=${chatId})}"
+                      method="post">
+                    <input type="text"
+                           class="form-control"
+                           name="content"
+                           placeholder="Type a message..."
+                           required
+                           maxlength="2000">
+
+                    <button type="submit" class="btn btn-primary">
+                        Send
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

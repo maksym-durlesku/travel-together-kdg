@@ -1,4 +1,19 @@
 package kdg.be.com.integration4.repository;
 
-public class MessageRepository {
+import kdg.be.com.integration4.domain.Message;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import java.util.List;
+
+public interface MessageRepository extends JpaRepository<Message, Long> {
+
+    @Query("""
+            select m
+            from Message m
+            join fetch m.sender
+            where m.chat.id = :chatId
+            order by m.sentAt asc, m.id asc
+            """)
+    List<Message> findAllByChatIdOrderBySentAtAsc(Long chatId);
 }
