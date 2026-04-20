@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:insert="~{fragments/heading :: heading('User Management')}"/>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5">
+    <div class="mb-4">
+        <h1 class="fw-bold mb-1">User Management</h1>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Current Role</th>
+                        <th>Change Role</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.firstName + ' ' + user.lastName}">Name</td>
+                        <td th:text="${user.email}">email@example.com</td>
+
+                        <!-- ✅ красивое отображение роли -->
+                        <td th:text="${#strings.capitalize(#strings.toLowerCase(user.userRole.toString().replace('_',' ')))}">
+                            User
+                        </td>
+
+                        <td>
+                            <form th:action="@{/admin/users/{id}/role(id=${user.id})}" method="post"
+                                  class="d-flex gap-2">
+
+                                <select name="role" class="form-select"
+                                        th:disabled="${user.id == currentUserId}">
+
+                                    <option th:each="role : ${roles}"
+                                            th:value="${role}"
+                                            th:text="${#strings.capitalize(#strings.toLowerCase(role.toString().replace('_',' ')))}"
+                                            th:selected="${role == user.userRole}">
+                                    </option>
+
+                                </select>
+
+                                <button type="submit"
+                                        class="btn btn-primary"
+                                        th:disabled="${user.id == currentUserId}">
+                                    Save
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${users == null or users.isEmpty()}">
+                        <td colspan="4" class="text-center text-muted">No users found.</td>
+                    </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

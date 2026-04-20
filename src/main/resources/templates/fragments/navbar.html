@@ -1,3 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <nav th:fragment="navbar"
      class="navbar navbar-expand-lg navbar-dark navbar-custom shadow-sm fixed-top">
 
@@ -61,6 +66,13 @@
                     </a>
                 </li>
 
+                <li class="nav-item"
+                    sec:authorize="hasRole('SUPER_ADMIN')">
+                    <a class="nav-link" th:href="@{/admin/users}">
+                        Admin Panel
+                    </a>
+                </li>
+
             </ul>
 
         </div>
@@ -68,3 +80,4 @@
     </div>
 
 </nav>
+</html>

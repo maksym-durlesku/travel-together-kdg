@@ -1,6 +1,8 @@
+-- data for application-dev.properties
+
 INSERT INTO users (id, first_name, last_name, email, user_role, original_id)
 VALUES
-    (1, 'Raoul', 'Van den Berge', 'raoul.vandenberge@kdg.be', 'ADMIN', 'GOOGLE-1'),
+
     (2, 'Alice', 'Smith', 'alice@example.com', 'USER', 'GOOGLE-2'),
     (3, 'Bob', 'Johnson', 'bob@example.com', 'USER', 'GOOGLE-3'),
     (4, 'Emma', 'Brown', 'emma@example.com', 'USER', 'GOOGLE-4'),

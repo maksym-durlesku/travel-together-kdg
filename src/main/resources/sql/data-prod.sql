@@ -1,0 +1,70 @@
+-- data for application-prod.properties
+
+TRUNCATE TABLE travel_group_members CASCADE;
+TRUNCATE TABLE travel_groups CASCADE;
+TRUNCATE TABLE activities CASCADE;
+TRUNCATE TABLE users CASCADE;
+TRUNCATE TABLE routes CASCADE;
+
+UPDATE users
+SET user_role = 'SUPER_ADMIN'
+WHERE email = 'maksym.durlesku@student.kdg.be';
+
+
+INSERT INTO users (id, first_name, last_name, email, user_role, original_id) VALUES
+(2, 'Alice', 'Smith', 'alice@example.com', 'USER', 'GOOGLE-2'),
+(3, 'Bob', 'Johnson', 'bob@example.com', 'USER', 'GOOGLE-3'),
+(4, 'Emma', 'Brown', 'emma@example.com', 'USER', 'GOOGLE-4'),
+(5, 'Liam', 'Davis', 'liam@example.com', 'USER', 'GOOGLE-5'),
+(6, 'Olivia', 'Miller', 'olivia@example.com', 'USER', 'GOOGLE-6'),
+(7, 'Noah', 'Wilson', 'noah@example.com', 'USER', 'GOOGLE-7'),
+(8, 'Ava', 'Moore', 'ava@example.com', 'USER', 'GOOGLE-8'),
+(9, 'Lucas', 'Taylor', 'lucas@example.com', 'USER', 'GOOGLE-9'),
+(10, 'Sophia', 'Anderson', 'sophia@example.com', 'USER', 'GOOGLE-10');
+
+INSERT INTO routes (id, baseline_emission, actual_emission) VALUES
+(1,10,6),(2,9,5),(3,11,7),(4,8,4),(5,12,8),
+(6,10,5),(7,13,9),(8,7,3),(9,14,10),(10,9,4),
+(11,10,6),(12,8,4),(13,12,7),(14,11,6),(15,13,8),
+(16,9,5),(17,7,3),(18,15,10),(19,12,7),(20,10,6);
+
+INSERT INTO activities (id,title,description,latitude,longitude,location_label,start_time,end_time,verified,created_at,creator_id) VALUES
+(1, 'University Event', 'Travel together to university', 51.2028, 4.3875, 'KdG Antwerp', NOW(), NOW() + INTERVAL '2 hour', true, NOW(), 1),
+(2, 'City Trip', 'Trip to Brussels', 50.8503, 4.3517, 'Brussels', NOW(), NOW() + INTERVAL '3 hour', false, NOW(), 2),
+(3, 'Museum Visit', 'Visit museum together', 51.0543, 3.7174, 'Ghent', NOW(), NOW() + INTERVAL '2 hour', true, NOW(), 3),
+(4, 'Study Session', 'Study at library', 50.8798, 4.7005, 'Leuven', NOW(), NOW() + INTERVAL '4 hour', false, NOW(), 4),
+(5, 'Bike Ride', 'Cycling in park', 51.0259, 4.4775, 'Mechelen', NOW(), NOW() + INTERVAL '1 hour', true, NOW(), 5),
+(6, 'Coffee Meetup', 'Morning coffee', 50.9375, 6.9603, 'Cologne', NOW(), NOW() + INTERVAL '1 hour', false, NOW(), 6),
+(7, 'Shopping Trip', 'Shopping in city', 52.3676, 4.9041, 'Amsterdam', NOW(), NOW() + INTERVAL '3 hour', true, NOW(), 7),
+(8, 'Tech Meetup', 'Tech event', 48.8566, 2.3522, 'Paris', NOW(), NOW() + INTERVAL '2 hour', true, NOW(), 8),
+(9, 'Music Festival', 'Festival visit', 51.5074, -0.1278, 'London', NOW(), NOW() + INTERVAL '6 hour', false, NOW(), 9),
+(10, 'Startup Meetup', 'Startup networking', 52.52, 13.4050, 'Berlin', NOW(), NOW() + INTERVAL '2 hour', true, NOW(), 10);
+
+INSERT INTO travel_groups (id, transport_type, created_at, activity_id, route_id, creator_id) VALUES
+(1, 'WALK', NOW(), 1, 1, 1),
+(2, 'PUBLIC_TRANSPORT', NOW(), 2, 2, 2),
+(3, 'CYCLE', NOW(), 3, 3, 3),
+(4, 'CARPOOL', NOW(), 4, 4, 4),
+(5, 'WALK', NOW(), 5, 5, 5),
+(6, 'PUBLIC_TRANSPORT', NOW(), 6, 6, 6),
+(7, 'CYCLE', NOW(), 7, 7, 7),
+(8, 'CARPOOL', NOW(), 8, 8, 8),
+(9, 'WALK', NOW(), 9, 9, 9),
+(10, 'PUBLIC_TRANSPORT', NOW(), 10, 10, 10);
+
+INSERT INTO travel_group_members (user_id, travel_group_id, route_id) VALUES
+(1,1,1),
+(2,2,2),
+(3,3,3),
+(4,4,4),
+(5,5,5),
+(6,6,6),
+(7,7,7),
+(8,8,8),
+(9,9,9),
+(10,10,10);
+
+SELECT setval('users_id_seq', 20);
+SELECT setval('routes_id_seq', 20);
+SELECT setval('activities_id_seq', 20);
+SELECT setval('travel_groups_id_seq', 20);

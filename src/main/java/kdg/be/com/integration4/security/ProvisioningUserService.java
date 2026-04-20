@@ -2,12 +2,18 @@ package kdg.be.com.integration4.security;
 
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.repository.UserRepository;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class ProvisioningUserService implements OAuth2UserService<OidcUserRequest, OidcUser> {
@@ -22,20 +28,28 @@ public class ProvisioningUserService implements OAuth2UserService<OidcUserReques
 
     @Override
     public OidcUser loadUser(OidcUserRequest userRequest) throws OAuth2AuthenticationException {
-        OidcUser user = delegate.loadUser(userRequest);
 
-        String originalUserId = user.getSubject();
+        OidcUser oidcUser = delegate.loadUser(userRequest);
 
-        if (!User.isEmailValid(user.getEmail())) {
-            throw new OAuth2AuthenticationException("Invalid email address: " + user.getEmail());
+        String originalUserId = oidcUser.getSubject();
+
+        if (!User.isEmailValid(oidcUser.getEmail())) {
+            throw new OAuth2AuthenticationException("Invalid email address: " + oidcUser.getEmail());
         }
 
         User dbUser = userRepository.findByOriginalId(originalUserId)
                 .orElseGet(() -> User.provisionNewUser(originalUserId));
 
-        dbUser.updateInformation(user.getEmail(), user.getFullName());
+        dbUser.updateInformation(oidcUser.getEmail(), oidcUser.getFullName());
         userRepository.save(dbUser);
 
-        return user;
+        List<GrantedAuthority> authorities = new ArrayList<>(oidcUser.getAuthorities());
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + dbUser.getUserRole().name()));
+
+        return new DefaultOidcUser(
+                authorities,
+                oidcUser.getIdToken(),
+                oidcUser.getUserInfo()
+        );
     }
 }

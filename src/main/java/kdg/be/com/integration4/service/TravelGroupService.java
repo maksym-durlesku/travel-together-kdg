@@ -5,10 +5,13 @@ import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.TravelGroupMember;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.TransportType;
+import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.repository.ActivityRepository;
 import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
+import kdg.be.com.integration4.repository.UserRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,15 +25,18 @@ public class TravelGroupService {
     private final TravelGroupMemberRepository travelGroupMemberRepository;
     private final AuthenticatedUserService authenticatedUserService;
     private final ActivityRepository activityRepository;
+    private final UserRepository userRepository;
 
     public TravelGroupService(TravelGroupRepository travelGroupRepository,
                               TravelGroupMemberRepository travelGroupMemberRepository,
                               AuthenticatedUserService authenticatedUserService,
-                              ActivityRepository activityRepository) {
+                              ActivityRepository activityRepository,
+                              UserRepository userRepository) {
         this.travelGroupRepository = travelGroupRepository;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.activityRepository = activityRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
@@ -62,6 +68,7 @@ public class TravelGroupService {
     }
 
     @Transactional
+    @PreAuthorize("@travelGroupService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, #id)")
     public void deleteTravelGroup(Long id) {
         if (!travelGroupRepository.existsById(id)) {
             throw new IllegalArgumentException("Travel group not found.");
@@ -97,10 +104,8 @@ public class TravelGroupService {
     public void leaveTravelGroup(Long travelGroupId) {
         User currentUser = authenticatedUserService.getCurrentUser();
 
-        boolean isMember = travelGroupMemberRepository
-                .existsByUser_IdAndTravelGroup_Id(currentUser.getId(), travelGroupId);
-
-        if (!isMember) {
+        if (!travelGroupMemberRepository
+                .existsByUser_IdAndTravelGroup_Id(currentUser.getId(), travelGroupId)) {
             return;
         }
 
@@ -122,5 +127,22 @@ public class TravelGroupService {
 
     public List<TravelGroup> getTravelGroupsByTransportType(TransportType transportType) {
         return travelGroupRepository.findByTransportType(transportType);
+    }
+
+    public boolean canModify(Long userId, Long travelGroupId) {
+        User applicationUser = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+
+        if (applicationUser.getUserRole() == UserRole.SUPER_ADMIN ||
+                applicationUser.getUserRole() == UserRole.ADMIN ||
+                applicationUser.getUserRole() == UserRole.MODERATOR) {
+            return true;
+        }
+
+        TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
+                .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
+
+        return travelGroup.getCreator() != null
+                && travelGroup.getCreator().getId().equals(userId);
     }
 }

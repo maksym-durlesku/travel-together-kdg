@@ -28,4 +28,9 @@ public class AuthenticatedUserService {
         return userRepository.findByOriginalId(originalUserId)
                 .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found in database."));
     }
+
+    public CustomUser getCurrentCustomUser() {
+        User applicationUser = getCurrentUser();
+        return CustomUser.forApplicationUser(applicationUser);
+    }
 }

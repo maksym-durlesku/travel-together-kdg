@@ -3,10 +3,13 @@ package kdg.be.com.integration4.service;
 import kdg.be.com.integration4.domain.Activity;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.repository.ActivityRepository;
 import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
+import kdg.be.com.integration4.repository.UserRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,15 +23,18 @@ public class ActivityService {
     private final TravelGroupRepository travelGroupRepository;
     private final TravelGroupMemberRepository travelGroupMemberRepository;
     private final AuthenticatedUserService authenticatedUserService;
+    private final UserRepository userRepository;
 
     public ActivityService(ActivityRepository activityRepository,
                            TravelGroupRepository travelGroupRepository,
                            TravelGroupMemberRepository travelGroupMemberRepository,
-                           AuthenticatedUserService authenticatedUserService) {
+                           AuthenticatedUserService authenticatedUserService,
+                           UserRepository userRepository) {
         this.activityRepository = activityRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.authenticatedUserService = authenticatedUserService;
+        this.userRepository = userRepository;
     }
 
     public List<Activity> getAllActivities() {
@@ -70,6 +76,7 @@ public class ActivityService {
     }
 
     @Transactional
+    @PreAuthorize("@activityService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, #activityId)")
     public Activity updateActivity(Long activityId,
                                    String title,
                                    String description,
@@ -96,6 +103,7 @@ public class ActivityService {
     }
 
     @Transactional
+    @PreAuthorize("@activityService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, #id)")
     public void deleteActivity(Long id) {
         Activity activity = activityRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
@@ -108,5 +116,22 @@ public class ActivityService {
         }
 
         activityRepository.delete(activity);
+    }
+
+    public boolean canModify(Long userId, Long activityId) {
+        User applicationUser = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+
+        if (applicationUser.getUserRole() == UserRole.SUPER_ADMIN ||
+                applicationUser.getUserRole() == UserRole.ADMIN ||
+                applicationUser.getUserRole() == UserRole.MODERATOR) {
+            return true;
+        }
+
+        Activity activity = activityRepository.findByIdWithCreator(activityId)
+                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+
+        return activity.getCreator() != null
+                && activity.getCreator().getId().equals(userId);
     }
 }

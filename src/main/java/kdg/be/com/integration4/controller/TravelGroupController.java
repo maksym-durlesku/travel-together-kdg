@@ -1,11 +1,16 @@
 package kdg.be.com.integration4.controller;
 
+import kdg.be.com.integration4.domain.TravelGroup;
+import kdg.be.com.integration4.domain.TravelGroupMember;
 import kdg.be.com.integration4.domain.enums.TransportType;
+import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.service.TravelGroupService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("/travel-groups")
@@ -13,11 +18,14 @@ public class TravelGroupController {
 
     private final TravelGroupService travelGroupService;
     private final ActivityService activityService;
+    private final AuthenticatedUserService authenticatedUserService;
 
     public TravelGroupController(TravelGroupService travelGroupService,
-                                 ActivityService activityService) {
+                                 ActivityService activityService,
+                                 AuthenticatedUserService authenticatedUserService) {
         this.travelGroupService = travelGroupService;
         this.activityService = activityService;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     @GetMapping
@@ -36,8 +44,11 @@ public class TravelGroupController {
 
     @GetMapping("/{id}")
     public String getTravelGroup(@PathVariable Long id, Model model) {
-        var travelGroup = travelGroupService.getTravelGroupById(id);
-        var members = travelGroupService.getMembers(id);
+        TravelGroup travelGroup = travelGroupService.getTravelGroupById(id);
+        List<TravelGroupMember> members = travelGroupService.getMembers(id);
+
+        Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
+        boolean canModify = travelGroupService.canModify(currentUserId, id);
 
         model.addAttribute("travelGroupId", travelGroup.getId());
         model.addAttribute("transportTypeLabel", formatTransportType(travelGroup.getTransportType()));
@@ -50,6 +61,7 @@ public class TravelGroupController {
                 travelGroup.getActivity() != null ? travelGroup.getActivity().getId() : null);
         model.addAttribute("members", members);
         model.addAttribute("isMember", travelGroupService.isCurrentUserMember(id));
+        model.addAttribute("canModify", canModify);
 
         return "travel-group-details";
     }

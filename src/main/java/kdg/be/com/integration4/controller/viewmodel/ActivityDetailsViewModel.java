@@ -15,6 +15,7 @@ public class ActivityDetailsViewModel {
     private String createdAtDisplay;
     private String startTimeValue;
     private String endTimeValue;
+    private boolean canModify;
 
     public Long getId() {
         return id;
@@ -118,5 +119,13 @@ public class ActivityDetailsViewModel {
 
     public void setEndTimeValue(String endTimeValue) {
         this.endTimeValue = endTimeValue;
+    }
+
+    public boolean isCanModify() {
+        return canModify;
+    }
+
+    public void setCanModify(boolean canModify) {
+        this.canModify = canModify;
     }
 }
