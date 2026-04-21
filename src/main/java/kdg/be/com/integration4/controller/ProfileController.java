@@ -66,7 +66,7 @@ public class ProfileController {
         model.addAttribute("profileTitle", isOwnProfile ? "My Information" : "User Profile");
         model.addAttribute("isOwnProfile", isOwnProfile);
 
-        return "profile";
+        return "users/profile";
     }
 
     public String formatTransportType(TransportType transportType) {

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class ChatService {
@@ -60,5 +61,23 @@ public class ChatService {
             return chat.getUserTwo();
         }
         return chat.getUserOne();
+    }
+
+    public List<Chat> getChatsForUser(Long userId) {
+        return chatRepository.findAllUserChats(userId);
+    }
+
+    public void save(Chat chat) {
+        chatRepository.save(chat);
+    }
+
+    @Transactional
+    public void deleteChat(Long chatId) {
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        Chat chat = chatRepository.findByIdAndParticipantId(chatId, currentUser.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Chat not found."));
+
+        chatRepository.delete(chat);
     }
 }

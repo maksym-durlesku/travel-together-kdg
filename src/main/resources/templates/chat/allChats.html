@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+
+    <th:block th:insert="~{fragments/heading :: heading('Chats')}"/>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/general/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/fragments/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/fragments/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/chat/allChats.css}">
+
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container my-5">
+
+    <div class="card shadow-sm border-0 rounded-4">
+
+        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center px-4 py-3">
+            <h5 class="mb-0 fw-semibold">Your Chats</h5>
+            <span class="text-muted small" th:text="${#lists.size(chats)} + ' chats'"></span>
+        </div>
+
+        <div class="list-group list-group-flush">
+
+            <div class="list-group-item chat-item d-flex justify-content-between align-items-center"
+                 th:each="chat : ${chats}"
+                 th:onclick="|window.location.href='/chats/' + ${chat.id}|">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <div class="chat-avatar"
+                         th:text="${chat.userOne.id == currentUser.id}
+                        ? ${chat.userTwo.firstName.substring(0,1)}
+                        : ${chat.userOne.firstName.substring(0,1)}">
+                    </div>
+
+                    <div>
+                        <div class="fw-semibold chat-name"
+                             th:text="${chat.userOne.id == currentUser.id}
+                            ? ${chat.userTwo.firstName} + ' ' + ${chat.userTwo.lastName}
+                            : ${chat.userOne.firstName} + ' ' + ${chat.userOne.lastName}">
+                        </div>
+
+                        <div class="text-muted small">
+                            Open conversation
+                        </div>
+                    </div>
+                </div>
+
+                <a th:href="@{/chats/delete/{id}(id=${chat.id})}"
+                   class="btn btn-sm btn-outline-danger delete-btn"
+                   onclick="event.stopPropagation();">
+                    Delete
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

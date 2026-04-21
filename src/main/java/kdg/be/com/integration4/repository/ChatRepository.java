@@ -4,6 +4,7 @@ import kdg.be.com.integration4.domain.Chat;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface ChatRepository extends JpaRepository<Chat, Long> {
@@ -33,4 +34,14 @@ public interface ChatRepository extends JpaRepository<Chat, Long> {
               and (c.userOne.id = :userId or c.userTwo.id = :userId)
             """)
     Optional<Chat> findByIdAndParticipantId(Long chatId, Long userId);
+
+    @Query("""
+    SELECT c FROM Chat c
+    JOIN FETCH c.userOne
+    JOIN FETCH c.userTwo
+    WHERE c.userOne.id = :userId OR c.userTwo.id = :userId
+""")
+    List<Chat> findAllUserChats(Long userId);
+
+
 }

@@ -21,7 +21,9 @@
         <div class="col-lg-8">
 
             <div class="chat-shell shadow-sm">
-                <div class="chat-header">
+
+                <div class="chat-header d-flex justify-content-between align-items-center">
+
                     <div>
                         <h1 class="chat-title mb-1"
                             th:text="${selectedUser.firstName + ' ' + selectedUser.lastName}">
@@ -30,10 +32,18 @@
                         <div class="chat-subtitle">Conversation</div>
                     </div>
 
-                    <a class="btn btn-outline-secondary btn-sm"
-                       th:href="@{/profile/{id}(id=${selectedUser.id})}">
-                        View Profile
-                    </a>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-outline-primary btn-sm"
+                           th:href="@{/chats}">
+                            ← All Chats
+                        </a>
+
+                        <a class="btn btn-outline-secondary btn-sm"
+                           th:href="@{/profile/{id}(id=${selectedUser.id})}">
+                            View Profile
+                        </a>
+                    </div>
+
                 </div>
 
                 <div class="chat-messages">
@@ -70,6 +80,7 @@
                         Send
                     </button>
                 </form>
+
             </div>
 
         </div>

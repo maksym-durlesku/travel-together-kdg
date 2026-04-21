@@ -1,0 +1,57 @@
+body {
+    font-family: "Inter", sans-serif;
+    background-color: #f5f7fb;
+}
+
+.card {
+    border-radius: 18px;
+}
+
+.chat-item {
+    cursor: pointer;
+    padding: 16px 24px;
+    transition: all 0.2s ease;
+}
+
+.chat-item:hover {
+    background-color: #f8fafc;
+    transform: translateY(-1px);
+}
+
+.chat-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5a8dee, #6fc3ff);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 18px;
+    box-shadow: 0 4px 10px rgba(90, 141, 238, 0.3);
+}
+
+.chat-name {
+    font-size: 15px;
+}
+
+.delete-btn {
+    border-radius: 10px;
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+.delete-btn:hover {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}

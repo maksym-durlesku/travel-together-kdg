@@ -70,4 +70,23 @@ public class ChatController {
         messageService.sendMessage(chat, content);
         return "redirect:/chats/" + chatId;
     }
+
+    @GetMapping
+    public String getAllChats(Model model) {
+        User currentUser = userService.getCurrentUser();
+
+        List<Chat> chats = chatService.getChatsForUser(currentUser.getId());
+
+        model.addAttribute("chats", chats);
+        model.addAttribute("currentUser", currentUser);
+
+        return "chat/allChats";
+    }
+
+
+    @GetMapping("/delete/{id}")
+    public String deleteChat(@PathVariable Long id) {
+        chatService.deleteChat(id);
+        return "redirect:/chats";
+    }
 }
