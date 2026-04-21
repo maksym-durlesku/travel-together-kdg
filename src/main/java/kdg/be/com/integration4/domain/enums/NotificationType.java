@@ -1,5 +1,5 @@
 package kdg.be.com.integration4.domain.enums;
 
 public enum NotificationType {
-    MESSAGE, WARNING, ALERT;
+    MESSAGE, EVENT_UPDATE, REMINDER, REPORT_PROCESSED, WARNING;
 }

@@ -6,8 +6,9 @@ TRUNCATE TABLE activities CASCADE;
 TRUNCATE TABLE users CASCADE;
 TRUNCATE TABLE routes CASCADE;
 
+-- FOR CHANGING ROLES (TEST)
 UPDATE users
-SET user_role = 'USER'
+SET user_role = 'SUPER_ADMIN'
 WHERE email = 'maksym.durlesku@student.kdg.be';
 
 

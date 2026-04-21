@@ -1,4 +1,118 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.domain.Notification;
+import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.enums.NotificationType;
+import kdg.be.com.integration4.repository.NotificationRepository;
+import kdg.be.com.integration4.security.AuthenticatedUserService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
 public class NotificationService {
+
+    private final NotificationRepository notificationRepository;
+    private final AuthenticatedUserService authenticatedUserService;
+
+    public NotificationService(NotificationRepository notificationRepository,
+                               AuthenticatedUserService authenticatedUserService) {
+        this.notificationRepository = notificationRepository;
+        this.authenticatedUserService = authenticatedUserService;
+    }
+
+    @Transactional
+    public void createNotification(User user, String content, NotificationType type, String link) {
+        Notification notification = new Notification();
+        notification.setUser(user);
+        notification.setContent(content);
+        notification.setNotificationType(type);
+        notification.setLink(link);
+        notification.setReceivedAt(LocalDateTime.now());
+        notification.setRead(false);
+
+        notificationRepository.save(notification);
+    }
+
+    @Transactional(readOnly = true)
+    public Notification getUserNotification(Long id) {
+        Notification notification = notificationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Notification not found"));
+
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        if (!notification.getUser().getId().equals(currentUser.getId())) {
+            throw new IllegalArgumentException("Not your notification");
+        }
+
+        return notification;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Notification> getUserNotifications(Long userId) {
+        return notificationRepository.findAllByUserId(userId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Notification> getLastNotifications(Long userId) {
+        return notificationRepository.findAllByUserId(userId)
+                .stream()
+                .limit(5)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Notification> getLastUnreadNotifications(Long userId) {
+        return notificationRepository.findUnreadByUserId(userId)
+                .stream()
+                .limit(5)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public long getUnreadCount(Long userId) {
+        return notificationRepository.countUnreadByUserId(userId);
+    }
+
+    @Transactional
+    public void markAsRead(Long notificationId) {
+        Notification notification = notificationRepository.findById(notificationId)
+                .orElseThrow(() -> new IllegalArgumentException("Notification not found"));
+
+        notification.setRead(true);
+    }
+
+    @Transactional
+    public void markAllAsRead() {
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        List<Notification> notifications =
+                notificationRepository.findAllByUserId(currentUser.getId());
+
+        for (Notification notification : notifications) {
+            notification.setRead(true);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public Notification getById(Long id) {
+        return notificationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Notification not found"));
+    }
+
+    @Transactional
+    public void deleteNotification(Long id) {
+        Notification notification = notificationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Notification not found"));
+
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        if (!notification.getUser().getId().equals(currentUser.getId())) {
+            throw new IllegalArgumentException("Not your notification");
+        }
+
+        notificationRepository.delete(notification);
+    }
 }

@@ -10,12 +10,7 @@
 
         <a class="navbar-brand d-flex align-items-center gap-2"
            th:href="@{/}">
-
-            <img th:src="@{/images/logo/kdg.png}"
-                 alt="Logo"
-                 height="36"
-                 class="navbar-logo">
-
+            <img th:src="@{/images/logo/kdg.png}" alt="Logo" height="36">
             <span class="brand-text">TravelTogetherKdG</span>
         </a>
 
@@ -26,44 +21,28 @@
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="collapse navbar-collapse"
-             id="mainNavbar">
+        <div class="collapse navbar-collapse" id="mainNavbar">
 
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
 
                 <li class="nav-item">
-                    <a class="nav-link"
-                       th:href="@{/}">
-                        Home
-                    </a>
+                    <a class="nav-link" th:href="@{/}">Home</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link"
-                       th:href="@{/activities}">
-                        Activities
-                    </a>
+                    <a class="nav-link" th:href="@{/activities}">Activities</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link"
-                       th:href="@{/travel-groups}">
-                        Travel Groups
-                    </a>
+                    <a class="nav-link" th:href="@{/travel-groups}">Travel Groups</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link"
-                       th:href="@{/information}">
-                        Information
-                    </a>
+                    <a class="nav-link" th:href="@{/information}">Information</a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link"
-                       th:href="@{/profile}">
-                        My Profile
-                    </a>
+                    <a class="nav-link" th:href="@{/profile}">My Profile</a>
                 </li>
 
                 <li class="nav-item"
@@ -71,6 +50,52 @@
                     <a class="nav-link" th:href="@{/admin/users}">
                         Admin Panel
                     </a>
+                </li>
+
+                <li class="nav-item ms-lg-4 dropdown">
+                    <a class="nav-link dropdown-toggle"
+                       href="#"
+                       role="button"
+                       data-bs-toggle="dropdown">
+
+                        Notifications
+                        <span th:if="${unreadCount > 0}"
+                              class="badge bg-danger ms-1"
+                              th:text="${unreadCount}"></span>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end p-2"
+                        style="min-width: 280px;">
+
+                        <li th:if="${#lists.isEmpty(notificationsTop)}"
+                            class="dropdown-item text-muted">
+                            No notifications
+                        </li>
+
+                        <li th:each="n : ${notificationsTop}">
+                            <a class="dropdown-item small"
+                               th:classappend="${!n.read} ? ' unread' : ''"
+                               th:href="@{/notifications/go/{id}(id=${n.id})}">
+
+                                <div th:text="${n.content}"></div>
+
+                                <small class="text-muted d-block"
+                                       th:text="${#temporals.format(n.receivedAt, 'HH:mm')}">
+                                </small>
+
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <li>
+                            <a class="dropdown-item text-center"
+                               th:href="@{/notifications}">
+                                View all
+                            </a>
+                        </li>
+
+                    </ul>
                 </li>
 
             </ul>

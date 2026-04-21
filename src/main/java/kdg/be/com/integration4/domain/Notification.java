@@ -31,6 +31,12 @@ public class Notification {
     @Column(name = "received_at")
     private LocalDateTime receivedAt;
 
+    @Column(name = "is_read")
+    private boolean isRead = false;
+
+    @Column(name = "link")
+    private String link;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", referencedColumnName = "id")
     private User user;
