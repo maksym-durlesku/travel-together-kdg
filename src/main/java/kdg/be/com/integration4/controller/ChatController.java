@@ -86,7 +86,9 @@ public class ChatController {
 
     @GetMapping("/delete/{id}")
     public String deleteChat(@PathVariable Long id) {
-        chatService.deleteChat(id);
+        User currentUser = userService.getCurrentUser();
+        Chat chat = chatService.getChatForCurrentUser(id);
+        chatService.deleteChat(chat, currentUser);
         return "redirect:/chats";
     }
 }

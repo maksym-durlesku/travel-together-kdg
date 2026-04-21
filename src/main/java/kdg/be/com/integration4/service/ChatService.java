@@ -3,6 +3,7 @@ package kdg.be.com.integration4.service;
 import kdg.be.com.integration4.domain.Chat;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.repository.ChatRepository;
+import kdg.be.com.integration4.repository.MessageRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,13 +17,16 @@ public class ChatService {
     private final ChatRepository chatRepository;
     private final UserService userService;
     private final AuthenticatedUserService authenticatedUserService;
+    private final MessageRepository messageRepository;
 
     public ChatService(ChatRepository chatRepository,
                        UserService userService,
-                       AuthenticatedUserService authenticatedUserService) {
+                       AuthenticatedUserService authenticatedUserService,
+                       MessageRepository messageRepository) {
         this.chatRepository = chatRepository;
         this.userService = userService;
         this.authenticatedUserService = authenticatedUserService;
+        this.messageRepository = messageRepository;
     }
 
     @Transactional
@@ -72,12 +76,13 @@ public class ChatService {
     }
 
     @Transactional
-    public void deleteChat(Long chatId) {
-        User currentUser = authenticatedUserService.getCurrentUser();
+    public void deleteChat(Chat chat, User currentUser) {
+        if (!chat.getUserOne().getId().equals(currentUser.getId()) &&
+                !chat.getUserTwo().getId().equals(currentUser.getId())) {
+            throw new IllegalArgumentException("You cannot delete this chat.");
+        }
 
-        Chat chat = chatRepository.findByIdAndParticipantId(chatId, currentUser.getId())
-                .orElseThrow(() -> new IllegalArgumentException("Chat not found."));
-
+        messageRepository.deleteByChat_Id(chat.getId());
         chatRepository.delete(chat);
     }
 }
