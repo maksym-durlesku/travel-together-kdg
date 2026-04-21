@@ -28,7 +28,7 @@ body.home-page .home-main {
 
     padding-top: 80px;
 
-    background: url('../images/home-page/homescreen.jpg') center center / cover no-repeat;
+    background: url('../../images/home-page/homescreen.jpg') center center / cover no-repeat;
 }
 
 .hero-overlay {

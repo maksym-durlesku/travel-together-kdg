@@ -33,14 +33,14 @@ public class TravelGroupController {
         Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
         model.addAttribute("groups", travelGroupService.getAllTravelGroups());
         model.addAttribute("currentUserId", currentUserId);
-        return "travel-groups";
+        return "travel-groups/travel-groups";
     }
 
     @GetMapping("/create")
     public String showCreateTravelGroupPage(Model model) {
         model.addAttribute("activities", activityService.getAllActivities());
         model.addAttribute("transportType", TransportType.values());
-        return "travel-group-create";
+        return "travel-groups/travel-group-create";
     }
 
     @GetMapping("/{id}")
@@ -64,7 +64,7 @@ public class TravelGroupController {
         model.addAttribute("isMember", travelGroupService.isCurrentUserMember(id));
         model.addAttribute("canModify", canModify);
 
-        return "travel-group-details";
+        return "travel-groups/travel-group-details";
     }
 
     private String formatTransportType(TransportType transportType) {

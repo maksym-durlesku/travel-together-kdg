@@ -27,7 +27,7 @@ public class UserManagementController {
         model.addAttribute("users", userService.getAllUsers());
         model.addAttribute("roles", UserRole.values());
         model.addAttribute("currentUserId", authenticatedUserService.getCurrentCustomUser().getUserId());
-        return "admin-panel";
+        return "users/admin-panel";
     }
 
     @PostMapping("/{id}/role")
@@ -53,7 +53,7 @@ public class UserManagementController {
         model.addAttribute("activities", userService.getUserActivities(id));
         model.addAttribute("groups", userService.getUserTravelGroups(id));
 
-        return "admin-user-details";
+        return "users/admin-user-details";
     }
 
 }

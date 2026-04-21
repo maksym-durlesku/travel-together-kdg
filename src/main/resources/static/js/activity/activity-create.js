@@ -1,4 +1,4 @@
-import { csrfHeaderName, csrfToken } from "./csrf.js";
+import { csrfHeaderName, csrfToken } from "../csrf.js";
 
 const createActivityForm = document.querySelector('#create-activity-form');
 

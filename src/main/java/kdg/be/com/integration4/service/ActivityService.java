@@ -134,4 +134,9 @@ public class ActivityService {
         return activity.getCreator() != null
                 && activity.getCreator().getId().equals(userId);
     }
+
+    @Transactional(readOnly = true)
+    public List<Activity> getActivitiesCreatedByUser(Long userId) {
+        return activityRepository.findAllByCreatorId(userId);
+    }
 }

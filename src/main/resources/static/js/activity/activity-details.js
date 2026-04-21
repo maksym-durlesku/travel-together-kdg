@@ -1,4 +1,4 @@
-import { csrfHeaderName, csrfToken } from "./csrf.js";
+import { csrfHeaderName, csrfToken } from "../csrf.js";
 
 function formatDateTime(dateTimeString) {
     const date = new Date(dateTimeString);

@@ -8,11 +8,11 @@ public class HomeController {
 
     @GetMapping("/")
     public String home() {
-        return "index";
+        return "general/index";
     }
 
     @GetMapping("/information")
     public String information() {
-        return "information";
+        return "general/information";
     }
 }

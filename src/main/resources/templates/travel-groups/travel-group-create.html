@@ -6,12 +6,12 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <link rel="stylesheet" th:href="@{/css/travel-group-create.css}">
-    <link rel="stylesheet" th:href="@{/css/navbar.css}">
-    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/general/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/travel-groups/travel-group-create.css}">
+    <link rel="stylesheet" th:href="@{/css/fragments/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/fragments/footer.css}">
 
-    <script type="module" th:src="@{/js/travel-group-create.js}"></script>
+    <script type="module" th:src="@{/js/travel-groups/travel-group-create.js}"></script>
 </head>
 
 <body class="travel-group-create-page bg-light">
@@ -25,7 +25,7 @@
         <div class="col-lg-8">
 
             <div class="mb-4">
-                <a th:href="@{/travel-groups}" class="btn btn-outline-secondary">
+                <a th:href="@{/templates/travel-groups}" class="btn btn-outline-secondary">
                     Back to Travel Groups
                 </a>
             </div>
@@ -80,7 +80,7 @@
                                 Create Travel Group
                             </button>
 
-                            <a th:href="@{/travel-groups}"
+                            <a th:href="@{/templates/travel-groups}"
                                class="btn btn-outline-secondary btn-lg px-4">
                                 Cancel
                             </a>

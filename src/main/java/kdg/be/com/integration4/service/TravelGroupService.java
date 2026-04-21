@@ -145,4 +145,9 @@ public class TravelGroupService {
         return travelGroup.getCreator() != null
                 && travelGroup.getCreator().getId().equals(userId);
     }
+
+    @Transactional(readOnly = true)
+    public List<TravelGroup> getGroupsCreatedByUser(Long userId) {
+        return travelGroupRepository.findAllByCreatorIdWithDetails(userId);
+    }
 }

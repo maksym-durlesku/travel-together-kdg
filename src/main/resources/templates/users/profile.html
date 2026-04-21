@@ -6,10 +6,10 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <link rel="stylesheet" th:href="@{/css/navbar.css}">
-    <link rel="stylesheet" th:href="@{/css/footer.css}">
-    <link rel="stylesheet" th:href="@{/css/profile.css}">
+    <link rel="stylesheet" th:href="@{/css/general/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/fragments/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/fragments/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/users/profile.css}">
 </head>
 
 <body class="profile-page">
@@ -58,7 +58,8 @@
         </div>
 
         <div class="col-lg-8">
-            <div class="card shadow-sm joined-groups-card">
+
+            <div class="card shadow-sm mb-4 joined-card">
                 <div class="card-header">
                     Joined Travel Groups
                 </div>
@@ -71,10 +72,8 @@
                     <div th:if="${hasMemberships}" class="row g-3">
                         <div class="col-md-6"
                              th:each="membership : ${memberships}">
-                            <div class="group-item h-100">
-                                <h5 class="mb-3">
-                                    Travel Group
-                                </h5>
+                            <div class="group-item joined-item h-100">
+                                <h5 class="mb-3">Travel Group</h5>
 
                                 <p class="mb-2">
                                     <strong>Transport:</strong>
@@ -95,6 +94,69 @@
                     </div>
                 </div>
             </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    My Travel Groups
+                </div>
+
+                <div class="card-body">
+                    <div th:if="${createdGroups == null or createdGroups.isEmpty()}" class="text-muted">
+                        You haven't created any travel groups.
+                    </div>
+
+                    <div th:if="${createdGroups != null and !createdGroups.isEmpty()}" class="row g-3">
+                        <div class="col-md-6" th:each="group : ${createdGroups}">
+                            <div class="group-item my-item h-100">
+                                <h5>Travel Group</h5>
+
+                                <p>
+                                    <strong>Transport:</strong>
+                                    <span th:text="${@profileController.formatTransportType(group.transportType)}"></span>
+                                </p>
+
+                                <p th:if="${group.activity != null}">
+                                    <strong>Activity:</strong>
+                                    <span th:text="${group.activity.title}"></span>
+                                </p>
+
+                                <a class="btn btn-outline-primary btn-sm"
+                                   th:href="@{/travel-groups/{id}(id=${group.id})}">
+                                    View Group
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    My Activities
+                </div>
+
+                <div class="card-body">
+                    <div th:if="${createdActivities == null or createdActivities.isEmpty()}" class="text-muted">
+                        You haven't created any activities.
+                    </div>
+
+                    <div th:if="${createdActivities != null and !createdActivities.isEmpty()}" class="row g-3">
+                        <div class="col-md-6" th:each="activity : ${createdActivities}">
+                            <div class="group-item my-item h-100">
+                                <h5 th:text="${activity.title}"></h5>
+
+                                <p th:text="${activity.description}"></p>
+
+                                <a class="btn btn-outline-primary btn-sm"
+                                   th:href="@{/activities/{id}(id=${activity.id})}">
+                                    View Activity
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
     </div>

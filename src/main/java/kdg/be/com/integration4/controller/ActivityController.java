@@ -28,18 +28,18 @@ public class ActivityController {
     @GetMapping
     public String getAllActivities(Model model) {
         model.addAttribute("activities", activityService.getAllActivities());
-        return "activities";
+        return "activity/activities";
     }
 
     @GetMapping("/map")
     public String showMap(Model model) {
         model.addAttribute("activities", activityService.getAllActivities());
-        return "activity-map";
+        return "activity/activity-map";
     }
 
     @GetMapping("/create")
     public String showCreateActivityPage(Model model) {
-        return "activity-create";
+        return "activity/activity-create";
     }
 
     @GetMapping("/{id}")
@@ -55,6 +55,6 @@ public class ActivityController {
         model.addAttribute("locationX", activity.getLatitude());
         model.addAttribute("locationY", activity.getLongitude());
 
-        return "activity-details";
+        return "activity/activity-details";
     }
 }

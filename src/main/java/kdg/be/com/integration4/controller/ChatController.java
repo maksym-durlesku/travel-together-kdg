@@ -60,7 +60,7 @@ public class ChatController {
                 ))
                 .toList());
 
-        return "chat";
+        return "chat/chat";
     }
 
     @PostMapping("/{chatId}/messages")

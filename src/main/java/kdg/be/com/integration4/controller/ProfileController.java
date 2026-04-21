@@ -1,8 +1,12 @@
 package kdg.be.com.integration4.controller;
 
+import kdg.be.com.integration4.domain.Activity;
+import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.TravelGroupMember;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.TransportType;
+import kdg.be.com.integration4.service.ActivityService;
+import kdg.be.com.integration4.service.TravelGroupService;
 import kdg.be.com.integration4.service.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,25 +19,38 @@ import java.util.List;
 public class ProfileController {
 
     private final UserService userService;
+    private final TravelGroupService travelGroupService;
+    private final ActivityService activityService;
 
-    public ProfileController(UserService userService) {
+    public ProfileController(UserService userService,
+                             TravelGroupService travelGroupService,
+                             ActivityService activityService) {
         this.userService = userService;
+        this.travelGroupService = travelGroupService;
+        this.activityService = activityService;
     }
 
     @GetMapping("/profile")
     public String profile(Model model) {
         User currentUser = userService.getCurrentUser();
+        Long userId = currentUser.getId();
+
         List<TravelGroupMember> memberships = userService.getCurrentUserTravelGroups();
 
         boolean hasMemberships = memberships != null && !memberships.isEmpty();
 
+        List<TravelGroup> createdGroups = travelGroupService.getGroupsCreatedByUser(userId);
+        List<Activity> createdActivities = activityService.getActivitiesCreatedByUser(userId);
+
         model.addAttribute("user", currentUser);
         model.addAttribute("memberships", memberships);
         model.addAttribute("hasMemberships", hasMemberships);
+        model.addAttribute("createdGroups", createdGroups);
+        model.addAttribute("createdActivities", createdActivities);
         model.addAttribute("profileTitle", "My Information");
         model.addAttribute("isOwnProfile", true);
 
-        return "profile";
+        return "users/profile";
     }
 
     @GetMapping("/profile/{id}")

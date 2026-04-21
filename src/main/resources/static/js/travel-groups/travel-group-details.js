@@ -1,4 +1,4 @@
-import { csrfHeaderName, csrfToken } from "./csrf.js";
+import { csrfHeaderName, csrfToken } from "../csrf.js";
 
 const joinButton = document.querySelector('#join-travel-group-btn');
 const leaveButton = document.querySelector('#leave-travel-group-btn');

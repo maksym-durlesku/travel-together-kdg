@@ -1,4 +1,4 @@
-import { csrfHeaderName, csrfToken } from "./csrf.js";
+import { csrfHeaderName, csrfToken } from "../csrf.js";
 
 const deleteButtons = document.querySelectorAll('.delete-group-button');
 

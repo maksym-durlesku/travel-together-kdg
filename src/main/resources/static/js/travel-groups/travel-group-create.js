@@ -1,4 +1,4 @@
-import { csrfHeaderName, csrfToken } from "./csrf.js";
+import { csrfHeaderName, csrfToken } from "../csrf.js";
 
 const createTravelGroupForm = document.querySelector('#create-travel-group-form');
 
