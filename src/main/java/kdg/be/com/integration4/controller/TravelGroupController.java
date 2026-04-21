@@ -30,8 +30,9 @@ public class TravelGroupController {
 
     @GetMapping
     public String getAllTravelGroups(Model model) {
-        model.addAttribute("travelGroups", travelGroupService.getAllTravelGroups());
-        model.addAttribute("transportType", TransportType.values());
+        Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
+        model.addAttribute("groups", travelGroupService.getAllTravelGroups());
+        model.addAttribute("currentUserId", currentUserId);
         return "travel-groups";
     }
 

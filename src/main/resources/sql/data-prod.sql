@@ -7,7 +7,7 @@ TRUNCATE TABLE users CASCADE;
 TRUNCATE TABLE routes CASCADE;
 
 UPDATE users
-SET user_role = 'SUPER_ADMIN'
+SET user_role = 'USER'
 WHERE email = 'maksym.durlesku@student.kdg.be';
 
 

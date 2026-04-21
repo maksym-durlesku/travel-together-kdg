@@ -12,26 +12,17 @@
 
     <script type="module" th:src="@{/js/travel-groups.js}"></script>
 </head>
+
 <body class="travel-groups-page bg-light">
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <main class="container py-5">
-    <div class="travel-groups-hero d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h1 class="fw-bold mb-1">Travel Groups</h1>
             <p class="text-muted mb-0">Browse all travel groups and manage them easily.</p>
-        </div>
-
-        <div class="d-flex gap-2 flex-wrap align-items-center" id="transport-filter">
-            <label class="form-label fw-semibold mb-0">Transport Type</label>
-            <select id="transportType" name="transportType" class="form-select w-auto">
-                <option value="">All transport types</option>
-                <option value="WALK">Walk</option>
-                <option value="CYCLE">Cycle</option>
-                <option value="PUBLIC_TRANSPORT">Public Transport</option>
-                <option value="CARPOOL">Carpool</option>
-            </select>
         </div>
 
         <a th:href="@{/travel-groups/create}" class="btn btn-primary btn-lg shadow-sm">
@@ -39,11 +30,67 @@
         </a>
     </div>
 
-    <div id="travel-groups-container" class="row g-4"></div>
+    <div class="row g-4">
 
-    <div id="no-groups-message" class="alert alert-secondary border-0 shadow-sm mt-4 d-none">
-        No travel groups found.
+        <div class="col-md-6 col-xl-4"
+             th:each="group : ${groups}"
+             th:id="'travel-group-' + ${group.id}">
+
+            <div class="card h-100 border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="fw-bold mb-0">Travel Group</h5>
+
+                        <span class="badge rounded-pill text-bg-primary"
+                              th:text="${#strings.replace(group.transportType, '_', ' ')}"></span>
+                    </div>
+
+                    <p class="text-muted mb-3">
+                        Group for shared sustainable travel.
+                    </p>
+
+                    <div class="small mb-2">
+                        <span class="fw-semibold">Created:</span>
+                        <span th:text="${#temporals.format(group.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+                    </div>
+
+                    <div class="small mb-2"
+                         th:if="${group.activity != null}">
+                        <span class="fw-semibold">Activity:</span>
+                        <span th:text="${group.activity.title}"></span>
+                    </div>
+
+                </div>
+
+                <div class="card-footer bg-white border-0 px-4 pb-4 d-flex gap-2">
+
+                    <a class="btn btn-outline-primary w-100"
+                       th:href="@{/travel-groups/{id}(id=${group.id})}">
+                        View
+                    </a>
+
+                    <button
+                            th:if="${@travelGroupService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, group.id)}"
+                            class="btn btn-outline-danger w-100 delete-group-button"
+                            th:attr="data-group-id=${group.id}">
+                        Delete
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-12 text-center text-muted"
+             th:if="${groups == null or groups.isEmpty()}">
+            No travel groups found
+        </div>
+
     </div>
+
 </main>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
