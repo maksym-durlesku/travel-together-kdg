@@ -5,6 +5,7 @@ import kdg.be.com.integration4.domain.TravelGroupMember;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.service.ActivityService;
+import kdg.be.com.integration4.service.TravelGroupMessageService;
 import kdg.be.com.integration4.service.TravelGroupService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,13 +20,16 @@ public class TravelGroupController {
     private final TravelGroupService travelGroupService;
     private final ActivityService activityService;
     private final AuthenticatedUserService authenticatedUserService;
+    private final TravelGroupMessageService messageService;
 
     public TravelGroupController(TravelGroupService travelGroupService,
                                  ActivityService activityService,
-                                 AuthenticatedUserService authenticatedUserService) {
+                                 AuthenticatedUserService authenticatedUserService,
+                                 TravelGroupMessageService messageService) {
         this.travelGroupService = travelGroupService;
         this.activityService = activityService;
         this.authenticatedUserService = authenticatedUserService;
+        this.messageService = messageService;
     }
 
     @GetMapping
@@ -53,18 +57,49 @@ public class TravelGroupController {
 
         model.addAttribute("travelGroupId", travelGroup.getId());
         model.addAttribute("transportTypeLabel", formatTransportType(travelGroup.getTransportType()));
-        model.addAttribute("createdAtDisplay",
-                travelGroup.getCreatedAt().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+        model.addAttribute("createdAtDisplay", travelGroup.getCreatedAt().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
         model.addAttribute("memberCount", members.size());
-        model.addAttribute("activityTitle",
-                travelGroup.getActivity() != null ? travelGroup.getActivity().getTitle() : null);
-        model.addAttribute("activityId",
-                travelGroup.getActivity() != null ? travelGroup.getActivity().getId() : null);
+        model.addAttribute("activityTitle", travelGroup.getActivity() != null ? travelGroup.getActivity().getTitle() : null);
+        model.addAttribute("activityId", travelGroup.getActivity() != null ? travelGroup.getActivity().getId() : null);
         model.addAttribute("members", members);
-        model.addAttribute("isMember", travelGroupService.isCurrentUserMember(id));
+
+        boolean isMember = travelGroupService.isCurrentUserMember(id);
+        model.addAttribute("isMember", isMember);
+
         model.addAttribute("canModify", canModify);
 
+        if (isMember) {
+            model.addAttribute("messages", messageService.getMessages(id));
+        }
+
+        model.addAttribute("currentUserId",
+                authenticatedUserService.getCurrentCustomUser().getUserId());
+
         return "travel-groups/travel-group-details";
+    }
+
+    @PostMapping("/{id}/messages")
+    public String sendMessage(@PathVariable Long id,
+                              @RequestParam String content) {
+
+        messageService.sendMessage(id, content);
+
+        return "redirect:/travel-groups/" + id + "/chat";
+    }
+
+    @GetMapping("/{id}/chat")
+    public String getTravelGroupChat(@PathVariable Long id, Model model) {
+        boolean isMember = travelGroupService.isCurrentUserMember(id);
+
+        if (!isMember) {
+            return "redirect:/travel-groups/" + id;
+        }
+
+        model.addAttribute("travelGroupId", id);
+        model.addAttribute("messages", messageService.getMessages(id));
+        model.addAttribute("currentUserId", authenticatedUserService.getCurrentCustomUser().getUserId());
+
+        return "travel-groups/travel-group-chat";
     }
 
     private String formatTransportType(TransportType transportType) {

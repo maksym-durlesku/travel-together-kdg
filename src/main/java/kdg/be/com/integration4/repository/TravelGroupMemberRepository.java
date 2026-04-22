@@ -36,4 +36,6 @@ public interface TravelGroupMemberRepository extends JpaRepository<TravelGroupMe
     void deleteByUser_IdAndTravelGroup_Id(Long userId, Long travelGroupId);
 
     void deleteAllByUser_Id(Long userId);
+
+    boolean existsByUserIdAndTravelGroupId(Long userId, Long travelGroupId);
 }

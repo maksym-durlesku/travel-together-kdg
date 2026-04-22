@@ -83,6 +83,12 @@
                             Leave
                         </button>
 
+                        <a th:if="${isMember}"
+                           th:href="@{/travel-groups/{id}/chat(id=${travelGroupId})}"
+                           class="btn btn-primary">
+                            Open Chat
+                        </a>
+
                     </div>
 
                     <hr class="my-4">
