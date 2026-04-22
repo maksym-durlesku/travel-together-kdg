@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <th:block th:insert="~{fragments/heading :: heading('Users')}"/>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" th:href="@{/css/general/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/fragments/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/users/users.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container py-5">
+
+    <h2 class="mb-4">Find Users</h2>
+
+    <form method="get" action="/users" class="mb-4">
+        <div class="input-group">
+            <input type="text"
+                   name="query"
+                   class="form-control"
+                   placeholder="Search by name..."
+                   th:value="${query}">
+            <button class="btn btn-primary">Search</button>
+        </div>
+    </form>
+
+    <div class="row g-3">
+        <div class="col-md-6" th:each="u : ${users}">
+            <div class="card user-card p-3 d-flex flex-row justify-content-between align-items-center">
+
+                <div>
+                    <div class="fw-bold" th:text="${u.firstName + ' ' + u.lastName}"></div>
+                    <div class="text-muted small" th:text="${u.email}"></div>
+                </div>
+
+                <div>
+                    <a class="btn btn-outline-primary btn-sm me-2"
+                       th:href="@{/profile/{id}(id=${u.id})}">
+                        Profile
+                    </a>
+
+                    <form th:action="@{/friends/request/{id}(id=${u.id})}"
+                          method="post"
+                          style="display:inline;">
+                        <button class="btn btn-success btn-sm">
+                            Add Friend
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</main>
+
+</body>
+</html>

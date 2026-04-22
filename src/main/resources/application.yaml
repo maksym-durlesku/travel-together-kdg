@@ -15,5 +15,6 @@ spring:
 
         registration:
           google:
-            client-id: 161594429906-tijq06p5kg1v9khjk2lbeqsluuh33pv3.apps.googleusercontent.com
+#            client-id: 161594429906-tijq06p5kg1v9khjk2lbeqsluuh33pv3.apps.googleusercontent.com
+            client-id: 161594429906-5lb1rmuvos736m3nqcaej4jpiq7la8ik.apps.googleusercontent.com
             client-secret: ${GOOGLE_CLIENT_SECRET}

@@ -3,7 +3,6 @@
 
 <head>
     <th:block th:insert="~{fragments/heading :: heading('My Profile')}"/>
-
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link rel="stylesheet" th:href="@{/css/general/styles.css}">
@@ -22,9 +21,7 @@
 
         <div class="col-lg-4">
             <div class="card shadow-sm profile-card">
-                <div class="card-header" th:text="${profileTitle}">
-                    My Information
-                </div>
+                <div class="card-header" th:text="${profileTitle}"></div>
 
                 <div class="card-body">
                     <div class="profile-field">
@@ -54,10 +51,60 @@
                         </a>
                     </div>
 
+                    <div class="mt-2" th:if="${!isOwnProfile}">
+
+                        <form th:if="${relationshipStatus == 'NONE'}"
+                              th:action="@{/friends/request/{id}(id=${user.id})}"
+                              method="post">
+                            <button class="btn btn-success w-100">Add Friend</button>
+                        </form>
+
+                        <div th:if="${relationshipStatus == 'OUTGOING'}">
+                            <button class="btn btn-secondary w-100" disabled>
+                                Request Sent
+                            </button>
+                            <form th:action="@{/friends/cancel/{id}(id=${user.id})}" method="post">
+                                <button class="btn btn-outline-danger w-100 mt-2">
+                                    Cancel Request
+                                </button>
+                            </form>
+                        </div>
+
+                        <div th:if="${relationshipStatus == 'INCOMING' and friendId != null}">
+                            <form th:action="@{/friends/accept/{friendId}(friendId=${friendId})}" method="post">
+                                <button class="btn btn-success w-100">Accept</button>
+                            </form>
+                            <form th:action="@{/friends/decline/{id}(id=${friendId})}" method="post">
+                                <button class="btn btn-outline-danger w-100 mt-2">
+                                    Decline
+                                </button>
+                            </form>
+                        </div>
+
+                        <div th:if="${relationshipStatus == 'FRIENDS'}">
+                            <button class="btn btn-outline-success w-100 mb-2" disabled>
+                                Friends
+                            </button>
+                            <form th:action="@{/friends/remove/{id}(id=${user.id})}" method="post">
+                                <button class="btn btn-outline-danger w-100">
+                                    Remove Friend
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+
                     <div class="mt-3" th:if="${isOwnProfile}">
                         <a class="btn btn-outline-primary w-100"
                            th:href="@{/chats}">
                             My Chats
+                        </a>
+                    </div>
+
+                    <div class="mt-2" th:if="${isOwnProfile}">
+                        <a class="btn btn-outline-success w-100"
+                           th:href="@{/friends}">
+                            My Friends
                         </a>
                     </div>
 
@@ -68,9 +115,7 @@
         <div class="col-lg-8">
 
             <div class="card shadow-sm mb-4 joined-card">
-                <div class="card-header">
-                    Joined Travel Groups
-                </div>
+                <div class="card-header">Joined Travel Groups</div>
 
                 <div class="card-body">
                     <div th:if="${!hasMemberships}" class="text-muted">
@@ -78,8 +123,7 @@
                     </div>
 
                     <div th:if="${hasMemberships}" class="row g-3">
-                        <div class="col-md-6"
-                             th:each="membership : ${memberships}">
+                        <div class="col-md-6" th:each="membership : ${memberships}">
                             <div class="group-item joined-item h-100">
                                 <h5 class="mb-3">Travel Group</h5>
 
@@ -104,9 +148,7 @@
             </div>
 
             <div class="card shadow-sm mb-4">
-                <div class="card-header">
-                    My Travel Groups
-                </div>
+                <div class="card-header">My Travel Groups</div>
 
                 <div class="card-body">
                     <div th:if="${createdGroups == null or createdGroups.isEmpty()}" class="text-muted">
@@ -139,9 +181,7 @@
             </div>
 
             <div class="card shadow-sm">
-                <div class="card-header">
-                    My Activities
-                </div>
+                <div class="card-header">My Activities</div>
 
                 <div class="card-body">
                     <div th:if="${createdActivities == null or createdActivities.isEmpty()}" class="text-muted">
@@ -152,7 +192,6 @@
                         <div class="col-md-6" th:each="activity : ${createdActivities}">
                             <div class="group-item my-item h-100">
                                 <h5 th:text="${activity.title}"></h5>
-
                                 <p th:text="${activity.description}"></p>
 
                                 <a class="btn btn-outline-primary btn-sm"

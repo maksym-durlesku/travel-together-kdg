@@ -35,7 +35,7 @@ public class GoogleCloudOrganizationDomainAuthorizationRequestResolver
         }
 
         return OAuth2AuthorizationRequest.from(request)
-                .additionalParameters(params -> params.put("hd", "kdg.be"))
+                // .additionalParameters(params -> params.put("hd", "kdg.be"))
                 .build();
     }
 }

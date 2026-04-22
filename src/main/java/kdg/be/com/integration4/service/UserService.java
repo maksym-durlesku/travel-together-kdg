@@ -100,5 +100,11 @@ public class UserService {
         return travelGroupMemberRepository.findAllByUserIdWithTravelGroup(userId);
     }
 
-
+    @Transactional(readOnly = true)
+    public List<User> searchUsers(String query) {
+        if (query == null || query.isBlank()) {
+            return userRepository.findAllByOrderByIdAsc();
+        }
+        return userRepository.searchByName(query);
+    }
 }

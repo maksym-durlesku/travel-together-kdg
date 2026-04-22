@@ -1,0 +1,170 @@
+package kdg.be.com.integration4.service;
+
+import kdg.be.com.integration4.domain.Friend;
+import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.enums.RelationshipStatus;
+import kdg.be.com.integration4.repository.FriendRepository;
+import kdg.be.com.integration4.repository.UserRepository;
+import kdg.be.com.integration4.security.AuthenticatedUserService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+public class FriendService {
+
+    private final FriendRepository friendRepository;
+    private final UserRepository userRepository;
+    private final AuthenticatedUserService authenticatedUserService;
+
+    public FriendService(FriendRepository friendRepository,
+                         UserRepository userRepository,
+                         AuthenticatedUserService authenticatedUserService) {
+        this.friendRepository = friendRepository;
+        this.userRepository = userRepository;
+        this.authenticatedUserService = authenticatedUserService;
+    }
+
+    @Transactional
+    public Friend sendFriendRequest(Long receiverId) {
+        User sender = authenticatedUserService.getCurrentUser();
+        User receiver = userRepository.findById(receiverId)
+                .orElseThrow(() -> new IllegalArgumentException());
+
+        if (sender.getId().equals(receiver.getId())) {
+            throw new IllegalArgumentException();
+        }
+
+        if (friendRepository.findBetweenUsers(sender, receiver).isPresent()) {
+            throw new IllegalArgumentException();
+        }
+
+        Friend friend = new Friend();
+        friend.setSender(sender);
+        friend.setReceiver(receiver);
+        friend.setRelationshipStatus(RelationshipStatus.PENDING);
+        friend.setCreatedAt(LocalDateTime.now());
+
+        return friendRepository.save(friend);
+    }
+
+    public Friend acceptRequest(Long friendId) {
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        Friend friend = friendRepository.findById(friendId)
+                .orElseThrow(() -> new IllegalArgumentException("Friend request not found"));
+
+        if (!friend.getReceiver().getId().equals(currentUser.getId())) {
+            throw new IllegalStateException("Not your request");
+        }
+
+        friend.setRelationshipStatus(RelationshipStatus.ACCEPTED);
+
+        return friendRepository.save(friend);
+    }
+
+    @Transactional
+    public void declineRequest(Long friendId) {
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        Friend friend = friendRepository.findById(friendId)
+                .orElseThrow(() -> new IllegalArgumentException());
+
+        if (!friend.getReceiver().getId().equals(currentUser.getId())) {
+            throw new IllegalArgumentException();
+        }
+
+        friend.setRelationshipStatus(RelationshipStatus.DECLINED);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Friend> getFriends() {
+        User currentUser = authenticatedUserService.getCurrentUser();
+        return friendRepository.findFriends(currentUser);
+    }
+
+    @Transactional(readOnly = true)
+    public Long getFriendId(Long userId) {
+        User currentUser = authenticatedUserService.getCurrentUser();
+        User other = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException());
+
+        return friendRepository.findBetweenUsers(currentUser, other)
+                .map(Friend::getId)
+                .orElse(null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Friend> getIncomingRequests() {
+        User currentUser = authenticatedUserService.getCurrentUser();
+        return friendRepository.findIncoming(currentUser, RelationshipStatus.PENDING);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Friend> getOutgoingRequests() {
+        User currentUser = authenticatedUserService.getCurrentUser();
+        return friendRepository.findOutgoing(currentUser, RelationshipStatus.PENDING);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean areFriends(Long userId) {
+        User currentUser = authenticatedUserService.getCurrentUser();
+        User other = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException());
+
+        return friendRepository.areFriends(currentUser, other).isPresent();
+    }
+
+    @Transactional(readOnly = true)
+    public String getRelationshipStatus(Long userId) {
+        User currentUser = authenticatedUserService.getCurrentUser();
+        User other = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException());
+
+        return friendRepository.findBetweenUsers(currentUser, other)
+                .map(f -> {
+                    if (f.getRelationshipStatus() == RelationshipStatus.ACCEPTED) {
+                        return "FRIENDS";
+                    }
+
+                    if (f.getRelationshipStatus() == RelationshipStatus.PENDING) {
+                        if (f.getSender().getId().equals(currentUser.getId())) {
+                            return "OUTGOING";
+                        } else {
+                            return "INCOMING";
+                        }
+                    }
+
+                    return "NONE";
+                })
+                .orElse("NONE");
+    }
+
+    @Transactional
+    public void removeFriend(Long userId) {
+        User currentUser = authenticatedUserService.getCurrentUser();
+        User other = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException());
+
+        Friend friend = friendRepository.findBetweenUsers(currentUser, other)
+                .orElseThrow(() -> new IllegalArgumentException());
+
+        friendRepository.delete(friend);
+    }
+
+    @Transactional(readOnly = true)
+    public Long getIncomingRequestId(Long userId) {
+        User currentUser = authenticatedUserService.getCurrentUser();
+        User other = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException());
+
+        return friendRepository.findBetweenUsers(currentUser, other)
+                .filter(f -> f.getRelationshipStatus() == RelationshipStatus.PENDING)
+                .filter(f -> f.getReceiver().getId().equals(currentUser.getId()))
+                .map(Friend::getId)
+                .orElse(null);
+    }
+
+}

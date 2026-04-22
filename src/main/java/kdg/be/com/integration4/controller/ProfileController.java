@@ -6,6 +6,7 @@ import kdg.be.com.integration4.domain.TravelGroupMember;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.service.ActivityService;
+import kdg.be.com.integration4.service.FriendService;
 import kdg.be.com.integration4.service.TravelGroupService;
 import kdg.be.com.integration4.service.UserService;
 import org.springframework.stereotype.Controller;
@@ -21,13 +22,16 @@ public class ProfileController {
     private final UserService userService;
     private final TravelGroupService travelGroupService;
     private final ActivityService activityService;
+    private final FriendService friendService;
 
     public ProfileController(UserService userService,
                              TravelGroupService travelGroupService,
-                             ActivityService activityService) {
+                             ActivityService activityService,
+                             FriendService friendService) {
         this.userService = userService;
         this.travelGroupService = travelGroupService;
         this.activityService = activityService;
+        this.friendService = friendService;
     }
 
     @GetMapping("/profile")
@@ -36,7 +40,6 @@ public class ProfileController {
         Long userId = currentUser.getId();
 
         List<TravelGroupMember> memberships = userService.getCurrentUserTravelGroups();
-
         boolean hasMemberships = memberships != null && !memberships.isEmpty();
 
         List<TravelGroup> createdGroups = travelGroupService.getGroupsCreatedByUser(userId);
@@ -60,14 +63,26 @@ public class ProfileController {
 
         boolean isOwnProfile = currentUser != null && currentUser.getId().equals(user.getId());
 
+        String relationshipStatus = "NONE";
+        Long friendId = null;
+
+        if (!isOwnProfile) {
+            relationshipStatus = friendService.getRelationshipStatus(id);
+            friendId = friendService.getIncomingRequestId(id);
+        }
+
         model.addAttribute("user", user);
         model.addAttribute("memberships", List.of());
         model.addAttribute("hasMemberships", false);
         model.addAttribute("profileTitle", isOwnProfile ? "My Information" : "User Profile");
         model.addAttribute("isOwnProfile", isOwnProfile);
+        model.addAttribute("relationshipStatus", relationshipStatus);
+        model.addAttribute("friendId", friendId);
 
         return "users/profile";
     }
+
+
 
     public String formatTransportType(TransportType transportType) {
         if (transportType == null) return "";

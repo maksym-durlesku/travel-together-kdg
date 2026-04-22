@@ -3,7 +3,9 @@ package kdg.be.com.integration4.service;
 import kdg.be.com.integration4.domain.Chat;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.repository.ChatRepository;
+import kdg.be.com.integration4.repository.FriendRepository;
 import kdg.be.com.integration4.repository.MessageRepository;
+import kdg.be.com.integration4.repository.UserRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,27 +17,35 @@ import java.util.List;
 public class ChatService {
 
     private final ChatRepository chatRepository;
-    private final UserService userService;
     private final AuthenticatedUserService authenticatedUserService;
     private final MessageRepository messageRepository;
+    private final FriendRepository friendRepository;
+    private final UserRepository userRepository;
 
     public ChatService(ChatRepository chatRepository,
-                       UserService userService,
                        AuthenticatedUserService authenticatedUserService,
-                       MessageRepository messageRepository) {
+                       MessageRepository messageRepository,
+                       FriendRepository friendRepository,
+                       UserRepository userRepository) {
         this.chatRepository = chatRepository;
-        this.userService = userService;
         this.authenticatedUserService = authenticatedUserService;
         this.messageRepository = messageRepository;
+        this.friendRepository = friendRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional
     public Chat getOrCreateDirectChat(Long otherUserId) {
         User currentUser = authenticatedUserService.getCurrentUser();
-        User otherUser = userService.getUserById(otherUserId);
+        User otherUser = userRepository.findById(otherUserId)
+                .orElseThrow(() -> new IllegalArgumentException());
 
         if (currentUser.getId().equals(otherUser.getId())) {
             throw new IllegalArgumentException("You cannot create a chat with yourself.");
+        }
+
+        if (friendRepository.areFriends(currentUser, otherUser).isEmpty()) {
+            throw new IllegalArgumentException("You can chat only with friends.");
         }
 
         User userOne = currentUser.getId() < otherUser.getId() ? currentUser : otherUser;
@@ -79,7 +89,7 @@ public class ChatService {
     public void deleteChat(Chat chat, User currentUser) {
         if (!chat.getUserOne().getId().equals(currentUser.getId()) &&
                 !chat.getUserTwo().getId().equals(currentUser.getId())) {
-            throw new IllegalArgumentException("You cannot delete this chat.");
+            throw new IllegalArgumentException();
         }
 
         messageRepository.deleteByChat_Id(chat.getId());

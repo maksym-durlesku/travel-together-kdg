@@ -1,0 +1,17 @@
+.user-card {
+    border-radius: 12px;
+    transition: 0.2s ease;
+}
+
+.user-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+input.form-control {
+    border-radius: 10px 0 0 10px;
+}
+
+button.btn-primary {
+    border-radius: 0 10px 10px 0;
+}

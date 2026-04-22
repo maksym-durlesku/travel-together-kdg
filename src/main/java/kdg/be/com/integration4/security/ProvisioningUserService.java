@@ -33,9 +33,9 @@ public class ProvisioningUserService implements OAuth2UserService<OidcUserReques
 
         String originalUserId = oidcUser.getSubject();
 
-        if (!User.isEmailValid(oidcUser.getEmail())) {
-            throw new OAuth2AuthenticationException("Invalid email address: " + oidcUser.getEmail());
-        }
+//        if (!User.isEmailValid(oidcUser.getEmail())) {
+//            throw new OAuth2AuthenticationException("Invalid email address: " + oidcUser.getEmail());
+//        }
 
         User dbUser = userRepository.findByOriginalId(originalUserId)
                 .orElseGet(() -> User.provisionNewUser(originalUserId));

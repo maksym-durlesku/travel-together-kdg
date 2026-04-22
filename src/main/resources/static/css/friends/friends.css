@@ -1,0 +1,75 @@
+.friends-page {
+    background-color: #f5f7fb;
+}
+
+.page-title {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.friends-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    height: 100%;
+}
+
+.card-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #34495e;
+}
+
+.friend-item {
+    padding: 12px;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+    margin-bottom: 10px;
+}
+
+.friend-item:hover {
+    background-color: #f0f4ff;
+}
+
+.friend-name {
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.empty-text {
+    color: #95a5a6;
+    font-size: 14px;
+}
+
+.status-badge {
+    background-color: #dee2e6;
+    color: #495057;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    display: inline-block;
+}
+
+.btn-primary {
+    background-color: #4a6cf7;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #3a57d3;
+}
+
+.btn-success {
+    background-color: #2ecc71;
+    border: none;
+}
+
+.btn-success:hover {
+    background-color: #27ae60;
+}
+
+.btn-outline-danger {
+    border-radius: 8px;
+}
