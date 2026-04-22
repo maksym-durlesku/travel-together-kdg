@@ -84,7 +84,7 @@ public class ReportService {
 
         User userToBan = report.getReportedUser();
 
-        userRepository.delete(userToBan);
+        userToBan.setBanned(true);
 
         report.setReportStatus(ReportStatus.CLOSED);
     }

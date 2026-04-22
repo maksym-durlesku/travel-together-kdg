@@ -70,3 +70,11 @@ SELECT setval('users_id_seq', 20);
 SELECT setval('routes_id_seq', 20);
 SELECT setval('activities_id_seq', 20);
 SELECT setval('travel_groups_id_seq', 20);
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS banned BOOLEAN;
+
+UPDATE users SET banned = FALSE WHERE banned IS NULL;
+
+ALTER TABLE users ALTER COLUMN banned SET NOT NULL;
+
+ALTER TABLE users ALTER COLUMN banned SET DEFAULT FALSE;

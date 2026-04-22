@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableMethodSecurity
@@ -14,7 +15,8 @@ public class    SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             ProvisioningUserService provisioningUserService,
-            GoogleCloudOrganizationDomainAuthorizationRequestResolver resolver
+            GoogleCloudOrganizationDomainAuthorizationRequestResolver resolver,
+            BannedUserFilter bannedUserFilter
     ) throws Exception {
 
         return http
@@ -28,6 +30,7 @@ public class    SecurityConfig {
                         .requestMatchers(
                                 "/login",
                                 "/error",
+                                "/banned",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**",
@@ -36,6 +39,7 @@ public class    SecurityConfig {
                         .requestMatchers("/admin/**").hasRole("SUPER_ADMIN")
                         .anyRequest().authenticated()
                 )
+                .addFilterAfter(bannedUserFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 }

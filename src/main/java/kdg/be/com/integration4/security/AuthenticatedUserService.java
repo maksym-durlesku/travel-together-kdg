@@ -25,8 +25,14 @@ public class AuthenticatedUserService {
 
         String originalUserId = oidcUser.getSubject();
 
-        return userRepository.findByOriginalId(originalUserId)
+        User user = userRepository.findByOriginalId(originalUserId)
                 .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found in database."));
+
+        if (user.isBanned()) {
+            throw new IllegalStateException("User is banned");
+        }
+
+        return user;
     }
 
     public CustomUser getCurrentCustomUser() {

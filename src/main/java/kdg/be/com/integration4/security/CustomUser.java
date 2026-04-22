@@ -14,8 +14,17 @@ public class CustomUser extends User {
     private CustomUser(final String username,
                        @Nullable final String password,
                        final Collection<? extends GrantedAuthority> authorities,
-                       final Long userId) {
-        super(username, password, authorities);
+                       final Long userId,
+                       boolean banned) {
+        super(
+                username,
+                password,
+                true,
+                true,
+                true,
+                !banned,
+                authorities
+        );
         this.userId = userId;
     }
 
@@ -28,7 +37,8 @@ public class CustomUser extends User {
                 applicationUser.getEmail(),
                 "OIDC_USER",
                 List.of(new SimpleGrantedAuthority("ROLE_" + applicationUser.getUserRole().name())),
-                applicationUser.getId()
+                applicationUser.getId(),
+                applicationUser.isBanned()
         );
     }
 }

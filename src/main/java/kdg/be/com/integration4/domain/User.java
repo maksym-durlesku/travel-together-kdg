@@ -34,6 +34,9 @@ public class User {
     @Column(name = "original_id", unique = true, nullable = false)
     private String originalId;
 
+    @Column(name = "banned", nullable = false)
+    private boolean banned = false;
+
     public static User provisionNewUser(String originalId) {
         User user = new User();
         user.setOriginalId(originalId);
