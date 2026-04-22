@@ -72,6 +72,7 @@ public class ProfileController {
         }
 
         model.addAttribute("user", user);
+        model.addAttribute("relationshipStatus", friendService.getRelationshipStatus(user.getId()));
         model.addAttribute("memberships", List.of());
         model.addAttribute("hasMemberships", false);
         model.addAttribute("profileTitle", isOwnProfile ? "My Information" : "User Profile");

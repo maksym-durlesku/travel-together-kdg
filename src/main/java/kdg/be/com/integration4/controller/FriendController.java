@@ -39,7 +39,7 @@ public class FriendController {
                 "/profile/" + friend.getSender().getId()
         );
 
-        return "redirect:/profile/" + userId;
+        return "redirect:/users";
     }
 
     @PostMapping("/accept/{friendId}")
