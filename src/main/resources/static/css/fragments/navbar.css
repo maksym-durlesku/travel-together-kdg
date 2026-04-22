@@ -1,7 +1,11 @@
 .navbar-custom {
     background-color: #000 !important;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.navbar-nav {
+    flex-wrap: nowrap;
 }
 
 .navbar-logo {
@@ -12,6 +16,7 @@
     color: #ffffff;
     font-weight: 600;
     letter-spacing: 0.3px;
+    font-size: 0.95rem;
 }
 
 .navbar-brand {
@@ -21,6 +26,8 @@
 .navbar-custom .nav-link {
     color: #ffffff !important;
     font-weight: 500;
+    font-size: 0.9rem;
+    white-space: nowrap;
     transition: color 0.2s ease;
 }
 

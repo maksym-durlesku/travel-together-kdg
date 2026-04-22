@@ -2,6 +2,7 @@ package kdg.be.com.integration4.controller;
 
 import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import kdg.be.com.integration4.service.ReportService;
 import kdg.be.com.integration4.service.UserService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -14,11 +15,14 @@ public class UserManagementController {
 
     private final UserService userService;
     private final AuthenticatedUserService authenticatedUserService;
+    private final ReportService reportService;
 
     public UserManagementController(UserService userService,
-                                    AuthenticatedUserService authenticatedUserService) {
+                                    AuthenticatedUserService authenticatedUserService,
+                                    ReportService reportService) {
         this.userService = userService;
         this.authenticatedUserService = authenticatedUserService;
+        this.reportService = reportService;
     }
 
     @GetMapping
@@ -27,6 +31,7 @@ public class UserManagementController {
         model.addAttribute("users", userService.getAllUsers());
         model.addAttribute("roles", UserRole.values());
         model.addAttribute("currentUserId", authenticatedUserService.getCurrentCustomUser().getUserId());
+        model.addAttribute("reports", reportService.getAllReports());
         return "users/admin-panel";
     }
 
@@ -56,4 +61,22 @@ public class UserManagementController {
         return "users/admin-user-details";
     }
 
+    @PostMapping("/reports/{id}/status")
+    @PreAuthorize("@userService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
+    public String updateReportStatus(@PathVariable Long id,
+                                     @RequestParam String status) {
+
+        reportService.updateStatus(id, status);
+
+        return "redirect:/admin/users";
+    }
+
+    @PostMapping("/reports/{id}/ban")
+    @PreAuthorize("@userService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
+    public String banUserFromReport(@PathVariable Long id) {
+
+        reportService.banUserFromReport(id);
+
+        return "redirect:/admin/users";
+    }
 }

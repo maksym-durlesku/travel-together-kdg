@@ -21,21 +21,21 @@ public class Report {
     @Column(name = "id")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reported_by_id", referencedColumnName = "id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "reported_by_id", nullable = false)
     private User reportedBy;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reported_user_id", referencedColumnName = "id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "reported_user_id", nullable = false)
     private User reportedUser;
 
-    @Column(name = "reason")
+    @Column(name = "reason", nullable = false, length = 500)
     private String reason;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "report_status")
+    @Column(name = "report_status", nullable = false)
     private ReportStatus reportStatus;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 }

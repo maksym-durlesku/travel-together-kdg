@@ -93,6 +93,25 @@
                             </div>
 
                         </div>
+
+                        <!-- REPORT USER -->
+                        <form th:action="@{/reports/{id}(id=${user.id})}"
+                              method="post"
+                              class="mt-3">
+
+                            <textarea name="reason"
+                                      class="form-control mb-2"
+                                      placeholder="Report reason..."
+                                      required
+                                      maxlength="500"></textarea>
+
+                            <button class="btn btn-outline-danger w-100"
+                                    onclick="return confirm('Are you sure you want to report this user?')">
+                                Report User
+                            </button>
+
+                        </form>
+
                     </div>
 
                     <div class="mt-3" th:if="${isOwnProfile}">
