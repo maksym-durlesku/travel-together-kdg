@@ -1,4 +1,4 @@
-package kdg.be.com.integration4.webapi.dto;
+package kdg.be.com.integration4.webapi.dto.travelGroup;
 
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.enums.TransportType;

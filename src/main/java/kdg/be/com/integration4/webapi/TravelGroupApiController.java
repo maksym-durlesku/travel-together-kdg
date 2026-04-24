@@ -4,8 +4,9 @@ import jakarta.validation.Valid;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.service.TravelGroupService;
-import kdg.be.com.integration4.webapi.dto.AddTravelGroupDto;
-import kdg.be.com.integration4.webapi.dto.TravelGroupDto;
+import kdg.be.com.integration4.webapi.dto.travelGroup.AddTravelGroupDto;
+import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupDto;
+import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupMembershipDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -62,14 +63,14 @@ public class TravelGroupApiController {
     }
 
     @PostMapping("/{id}/join")
-    public ResponseEntity<Void> joinTravelGroup(@PathVariable Long id) {
-        travelGroupService.joinTravelGroup(id);
-        return ResponseEntity.noContent().build();
+
+    public ResponseEntity<TravelGroupMembershipDto> joinTravelGroup(@PathVariable Long id) {
+        return ResponseEntity.ok(travelGroupService.joinTravelGroup(id));
     }
 
     @DeleteMapping("/{id}/leave")
-    public ResponseEntity<Void> leaveTravelGroup(@PathVariable Long id) {
-        travelGroupService.leaveTravelGroup(id);
-        return ResponseEntity.noContent().build();
+
+    public ResponseEntity<TravelGroupMembershipDto> leaveTravelGroup(@PathVariable Long id) {
+        return ResponseEntity.ok(travelGroupService.leaveTravelGroup(id));
     }
 }

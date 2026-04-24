@@ -3,6 +3,9 @@ import { csrfHeaderName, csrfToken } from "../csrf.js";
 const joinButton = document.querySelector('#join-travel-group-btn');
 const leaveButton = document.querySelector('#leave-travel-group-btn');
 const deleteButton = document.querySelector('#delete-travel-group-btn');
+const memberCount = document.querySelector('#member-count');
+const membersList = document.querySelector('#members-list');
+const openChatButton = document.querySelector('#open-chat-btn');
 
 joinButton?.addEventListener('click', async () => {
     const travelGroupId = joinButton.getAttribute('data-travel-group-id');
@@ -15,7 +18,17 @@ joinButton?.addEventListener('click', async () => {
     });
 
     if (response.ok) {
-        window.location.reload();
+        const data = await response.json();
+
+        memberCount.textContent = data.memberCount;
+
+        membersList.innerHTML = data.members.map(member =>
+            `<li><a href="/profile/${member.id}">${member.name}</a></li>`
+        ).join('');
+
+        joinButton.classList.add('d-none');
+        leaveButton.classList.remove('d-none');
+        openChatButton.classList.remove('d-none');
     } else {
         alert('Could not join the travel group.');
     }
@@ -32,7 +45,17 @@ leaveButton?.addEventListener('click', async () => {
     });
 
     if (response.ok) {
-        window.location.reload();
+        const data = await response.json();
+
+        memberCount.textContent = data.memberCount;
+
+        membersList.innerHTML = data.members.map(member =>
+            `<li><a href="/profile/${member.id}">${member.name}</a></li>`
+        ).join('');
+
+        leaveButton.classList.add('d-none');
+        joinButton.classList.remove('d-none');
+        openChatButton.classList.add('d-none');
     } else {
         alert('Could not leave the travel group.');
     }
@@ -42,9 +65,7 @@ deleteButton?.addEventListener('click', async () => {
     const travelGroupId = deleteButton.getAttribute('data-travel-group-id');
 
     const confirmed = confirm('Are you sure you want to delete this travel group?');
-    if (!confirmed) {
-        return;
-    }
+    if (!confirmed) return;
 
     const response = await fetch(`/api/travel-groups/${travelGroupId}`, {
         method: 'DELETE',

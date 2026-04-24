@@ -1,4 +1,4 @@
-package kdg.be.com.integration4.webapi.dto;
+package kdg.be.com.integration4.webapi.dto.activity;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

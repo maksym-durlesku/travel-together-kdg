@@ -38,7 +38,7 @@ public class TravelGroupMessageService {
 
         User currentUser = authenticatedUserService.getCurrentUser();
 
-        boolean isMember = memberRepository.existsByUserIdAndTravelGroupId(
+        boolean isMember = memberRepository.isUserInGroup(
                 currentUser.getId(), groupId
         );
 
@@ -50,10 +50,10 @@ public class TravelGroupMessageService {
     }
 
     @Transactional
-    public void sendMessage(Long groupId, String content) {
+    public TravelGroupMessage sendMessageAndReturn(Long groupId, String content) {
         User currentUser = authenticatedUserService.getCurrentUser();
 
-        boolean isMember = memberRepository.existsByUserIdAndTravelGroupId(
+        boolean isMember = memberRepository.isUserInGroup(
                 currentUser.getId(), groupId
         );
 
@@ -65,7 +65,7 @@ public class TravelGroupMessageService {
                 .orElseThrow(() -> new IllegalArgumentException("Group not found"));
 
         if (content == null || content.isBlank()) {
-            return;
+            throw new IllegalArgumentException("Empty message");
         }
 
         TravelGroupMessage message = new TravelGroupMessage();
@@ -74,6 +74,6 @@ public class TravelGroupMessageService {
         message.setContent(content);
         message.setSentAt(LocalDateTime.now());
 
-        messageRepository.save(message);
+        return messageRepository.save(message);
     }
 }

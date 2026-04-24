@@ -10,6 +10,8 @@
     <link rel="stylesheet" th:href="@{/css/fragments/navbar.css}">
     <link rel="stylesheet" th:href="@{/css/fragments/footer.css}">
     <link rel="stylesheet" th:href="@{/css/travel-groups/travel-group-chat.css}">
+
+    <script type="module" th:src="@{/js/travel-groups/travel-group-chat.js}"></script>
 </head>
 
 <body class="bg-light">
@@ -23,7 +25,6 @@
             <div class="chat-shell shadow-sm">
 
                 <div class="chat-header">
-
                     <div>
                         <h1 class="chat-title">Group Chat</h1>
                         <div class="chat-subtitle">Travel Group Conversation</div>
@@ -35,14 +36,11 @@
                             ← Back
                         </a>
                     </div>
-
                 </div>
 
-                <div class="chat-messages">
-
-                    <div th:if="${messages == null or messages.isEmpty()}" class="chat-empty">
-                        No messages yet. Start the conversation.
-                    </div>
+                <div id="messages"
+                     class="chat-messages"
+                     th:attr="data-current-user-id=${currentUserId}">
 
                     <div th:each="message : ${messages}"
                          class="message-row"
@@ -69,13 +67,13 @@
 
                 </div>
 
-                <form class="chat-input-area"
-                      th:action="@{/travel-groups/{id}/messages(id=${travelGroupId})}"
-                      method="post">
+                <form id="chat-form"
+                      class="chat-input-area"
+                      th:attr="data-group-id=${travelGroupId}">
 
-                    <input type="text"
+                    <input id="chat-input"
+                           type="text"
                            class="form-control"
-                           name="content"
                            placeholder="Type a message..."
                            required
                            maxlength="1000">

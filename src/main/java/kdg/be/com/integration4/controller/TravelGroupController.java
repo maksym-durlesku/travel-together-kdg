@@ -78,15 +78,6 @@ public class TravelGroupController {
         return "travel-groups/travel-group-details";
     }
 
-    @PostMapping("/{id}/messages")
-    public String sendMessage(@PathVariable Long id,
-                              @RequestParam String content) {
-
-        messageService.sendMessage(id, content);
-
-        return "redirect:/travel-groups/" + id + "/chat";
-    }
-
     @GetMapping("/{id}/chat")
     public String getTravelGroupChat(@PathVariable Long id, Model model) {
         boolean isMember = travelGroupService.isCurrentUserMember(id);

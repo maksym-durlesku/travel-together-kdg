@@ -6,6 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -29,8 +31,9 @@ public class TravelGroup {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "activity_id", referencedColumnName = "id")
+    @ManyToOne
+    @JoinColumn(name = "activity_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Activity activity;
 
     @OneToMany(mappedBy = "travelGroup", fetch = FetchType.LAZY)

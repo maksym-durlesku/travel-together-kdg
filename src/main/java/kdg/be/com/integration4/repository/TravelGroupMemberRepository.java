@@ -10,7 +10,13 @@ import java.util.Optional;
 
 public interface TravelGroupMemberRepository extends JpaRepository<TravelGroupMember, TravelGroupMemberId> {
 
-    boolean existsByUser_IdAndTravelGroup_Id(Long userId, Long travelGroupId);
+    @Query("""
+        SELECT COUNT(m) > 0
+        FROM TravelGroupMember m
+        WHERE m.user.id = :userId
+          AND m.travelGroup.id = :groupId
+    """)
+    boolean isUserInGroup(Long userId, Long groupId);
 
     Optional<TravelGroupMember> findByUser_IdAndTravelGroup_Id(Long userId, Long travelGroupId);
 
@@ -31,11 +37,11 @@ public interface TravelGroupMemberRepository extends JpaRepository<TravelGroupMe
             """)
     List<TravelGroupMember> findAllByUserIdWithTravelGroup(Long userId);
 
-    void deleteByTravelGroup_Id(Long travelGroupId);
+    void deleteAllByTravelGroup_Id(Long travelGroupId);
 
     void deleteByUser_IdAndTravelGroup_Id(Long userId, Long travelGroupId);
 
     void deleteAllByUser_Id(Long userId);
 
-    boolean existsByUserIdAndTravelGroupId(Long userId, Long travelGroupId);
+    void deleteAllByTravelGroup_Creator_Id(Long creatorId);
 }

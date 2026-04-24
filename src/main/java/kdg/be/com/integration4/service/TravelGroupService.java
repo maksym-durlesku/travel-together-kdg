@@ -6,11 +6,10 @@ import kdg.be.com.integration4.domain.TravelGroupMember;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.domain.enums.UserRole;
-import kdg.be.com.integration4.repository.ActivityRepository;
-import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
-import kdg.be.com.integration4.repository.TravelGroupRepository;
-import kdg.be.com.integration4.repository.UserRepository;
+import kdg.be.com.integration4.repository.*;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import kdg.be.com.integration4.webapi.dto.users.MemberDto;
+import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupMembershipDto;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,17 +25,20 @@ public class TravelGroupService {
     private final AuthenticatedUserService authenticatedUserService;
     private final ActivityRepository activityRepository;
     private final UserRepository userRepository;
+    private final TravelGroupMessageRepository travelGroupMessageRepository;
 
     public TravelGroupService(TravelGroupRepository travelGroupRepository,
                               TravelGroupMemberRepository travelGroupMemberRepository,
                               AuthenticatedUserService authenticatedUserService,
                               ActivityRepository activityRepository,
-                              UserRepository userRepository) {
+                              UserRepository userRepository,
+                              TravelGroupMessageRepository travelGroupMessageRepository) {
         this.travelGroupRepository = travelGroupRepository;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.activityRepository = activityRepository;
         this.userRepository = userRepository;
+        this.travelGroupMessageRepository = travelGroupMessageRepository;
     }
 
     @Transactional(readOnly = true)
@@ -74,42 +76,65 @@ public class TravelGroupService {
             throw new IllegalArgumentException("Travel group not found.");
         }
 
-        travelGroupMemberRepository.deleteByTravelGroup_Id(id);
+        travelGroupMessageRepository.deleteAllByTravelGroup_Id(id);
+        travelGroupMemberRepository.deleteAllByTravelGroup_Id(id);
         travelGroupRepository.deleteById(id);
     }
 
     @Transactional
-    public void joinTravelGroup(Long travelGroupId) {
+    public TravelGroupMembershipDto joinTravelGroup(Long travelGroupId) {
         User currentUser = authenticatedUserService.getCurrentUser();
 
         TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
                 .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
 
         boolean alreadyMember = travelGroupMemberRepository
-                .existsByUser_IdAndTravelGroup_Id(currentUser.getId(), travelGroupId);
+                .isUserInGroup(currentUser.getId(), travelGroupId);
 
-        if (alreadyMember) {
-            return;
+        if (!alreadyMember) {
+            TravelGroupMember member = new TravelGroupMember();
+            member.setUser(currentUser);
+            member.setTravelGroup(travelGroup);
+            member.setRoute(travelGroup.getRoute());
+            travelGroupMemberRepository.save(member);
         }
 
-        TravelGroupMember member = new TravelGroupMember();
-        member.setUser(currentUser);
-        member.setTravelGroup(travelGroup);
-        member.setRoute(travelGroup.getRoute());
+        List<TravelGroupMember> members = getMembers(travelGroupId);
 
-        travelGroupMemberRepository.save(member);
+        return new TravelGroupMembershipDto(
+                true,
+                members.size(),
+                members.stream()
+                        .map(m -> new MemberDto(
+                                m.getUser().getId(),
+                                m.getUser().getFirstName() + " " + m.getUser().getLastName()
+                        ))
+                        .toList()
+        );
     }
 
     @Transactional
-    public void leaveTravelGroup(Long travelGroupId) {
+    public TravelGroupMembershipDto leaveTravelGroup(Long travelGroupId) {
         User currentUser = authenticatedUserService.getCurrentUser();
 
-        if (!travelGroupMemberRepository
-                .existsByUser_IdAndTravelGroup_Id(currentUser.getId(), travelGroupId)) {
-            return;
+        if (travelGroupMemberRepository
+                .isUserInGroup(currentUser.getId(), travelGroupId)) {
+            travelGroupMemberRepository
+                    .deleteByUser_IdAndTravelGroup_Id(currentUser.getId(), travelGroupId);
         }
 
-        travelGroupMemberRepository.deleteByUser_IdAndTravelGroup_Id(currentUser.getId(), travelGroupId);
+        List<TravelGroupMember> members = getMembers(travelGroupId);
+
+        return new TravelGroupMembershipDto(
+                false,
+                members.size(),
+                members.stream()
+                        .map(m -> new MemberDto(
+                                m.getUser().getId(),
+                                m.getUser().getFirstName() + " " + m.getUser().getLastName()
+                        ))
+                        .toList()
+        );
     }
 
     @Transactional(readOnly = true)
@@ -117,7 +142,7 @@ public class TravelGroupService {
         User currentUser = authenticatedUserService.getCurrentUser();
 
         return travelGroupMemberRepository
-                .existsByUser_IdAndTravelGroup_Id(currentUser.getId(), travelGroupId);
+                .isUserInGroup(currentUser.getId(), travelGroupId);
     }
 
     @Transactional(readOnly = true)

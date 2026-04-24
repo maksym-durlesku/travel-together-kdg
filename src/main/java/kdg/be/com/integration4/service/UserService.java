@@ -1,13 +1,11 @@
 package kdg.be.com.integration4.service;
 
 import kdg.be.com.integration4.domain.Activity;
+import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.TravelGroupMember;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.UserRole;
-import kdg.be.com.integration4.repository.ActivityRepository;
-import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
-import kdg.be.com.integration4.repository.TravelGroupRepository;
-import kdg.be.com.integration4.repository.UserRepository;
+import kdg.be.com.integration4.repository.*;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -23,17 +21,30 @@ public class UserService {
     private final TravelGroupMemberRepository travelGroupMemberRepository;
     private final ActivityRepository activityRepository;
     private final TravelGroupRepository travelGroupRepository;
+    private final TravelGroupMessageRepository travelGroupMessageRepository;
+    private final NotificationRepository notificationRepository;
+    private final UserRelationshipRepository userRelationshipRepository;
+    private final ReportRepository reportRepository;
+
 
     public UserService(UserRepository userRepository,
                        AuthenticatedUserService authenticatedUserService,
                        TravelGroupMemberRepository travelGroupMemberRepository,
                        ActivityRepository activityRepository,
-                       TravelGroupRepository travelGroupRepository) {
+                       TravelGroupRepository travelGroupRepository,
+                       TravelGroupMessageRepository travelGroupMessageRepository,
+                       NotificationRepository notificationRepository,
+                       UserRelationshipRepository userRelationshipRepository,
+                       ReportRepository reportRepository) {
         this.userRepository = userRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.activityRepository = activityRepository;
         this.travelGroupRepository = travelGroupRepository;
+        this.travelGroupMessageRepository = travelGroupMessageRepository;
+        this.notificationRepository = notificationRepository;
+        this.userRelationshipRepository = userRelationshipRepository;
+        this.reportRepository = reportRepository;
     }
 
     public List<User> getAllUsers() {
@@ -85,10 +96,20 @@ public class UserService {
         if (currentUserId.equals(id)) {
             throw new IllegalArgumentException("You cannot delete yourself.");
         }
-
+        travelGroupMessageRepository.deleteAllBySender_Id(id);
+        reportRepository.deleteAllByReportedBy_Id(id);
+        reportRepository.deleteAllByReportedUser_Id(id);
+        notificationRepository.deleteAllByUser_Id(id);
+        userRelationshipRepository.deleteAllBySender_Id(id);
+        userRelationshipRepository.deleteAllByReceiver_Id(id);
+        List<TravelGroup> groups = travelGroupRepository.findAllByCreator_Id(id);
+        for (TravelGroup group : groups) {
+            travelGroupMemberRepository.deleteAllByTravelGroup_Id(group.getId());
+            travelGroupMessageRepository.deleteAllByTravelGroup_Id(group.getId());
+        }
         travelGroupMemberRepository.deleteAllByUser_Id(id);
-        activityRepository.deleteAllByCreator_Id(id);
         travelGroupRepository.deleteAllByCreator_Id(id);
+        activityRepository.deleteAllByCreator_Id(id);
         userRepository.deleteById(id);
     }
 

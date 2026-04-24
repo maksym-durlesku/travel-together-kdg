@@ -1,11 +1,9 @@
 package kdg.be.com.integration4.service;
 
-import kdg.be.com.integration4.domain.Chat;
-import kdg.be.com.integration4.domain.Message;
-import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.*;
 import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.repository.MessageRepository;
-import kdg.be.com.integration4.security.AuthenticatedUserService;
+import kdg.be.com.integration4.repository.NotificationRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,15 +14,12 @@ import java.util.List;
 public class MessageService {
 
     private final MessageRepository messageRepository;
-    private final AuthenticatedUserService authenticatedUserService;
-    private final NotificationService notificationService;
+    private final NotificationRepository notificationRepository;
 
     public MessageService(MessageRepository messageRepository,
-                          AuthenticatedUserService authenticatedUserService,
-                          NotificationService notificationService) {
+                          NotificationRepository notificationRepository) {
         this.messageRepository = messageRepository;
-        this.authenticatedUserService = authenticatedUserService;
-        this.notificationService = notificationService;
+        this.notificationRepository = notificationRepository;
     }
 
     @Transactional(readOnly = true)
@@ -32,13 +27,16 @@ public class MessageService {
         return messageRepository.findAllByChatIdOrderBySentAtAsc(chatId);
     }
 
-    public void sendMessage(Chat chat, String content) {
-        User sender = authenticatedUserService.getCurrentUser();
+    @Transactional
+    public Message sendMessage(Chat chat, User sender, String content) {
+        if (content == null || content.isBlank()) {
+            throw new IllegalArgumentException("Empty message");
+        }
 
         Message message = new Message();
         message.setChat(chat);
-        message.setContent(content);
         message.setSender(sender);
+        message.setContent(content);
         message.setSentAt(LocalDateTime.now());
 
         messageRepository.save(message);
@@ -47,14 +45,21 @@ public class MessageService {
                 ? chat.getUserTwo()
                 : chat.getUserOne();
 
-        // CHECK HOW NOTIFICATIONS WORKS
-//        User receiver = sender;
+        Notification notification = new Notification();
+        notification.setUser(receiver);
+        notification.setContent(sender.getFirstName() + " sent you a message");
+        notification.setNotificationType(NotificationType.MESSAGE);
+        notification.setLink("/chats/" + chat.getId());
+        notification.setReceivedAt(LocalDateTime.now());
+        notification.setRead(false);
 
-        notificationService.createNotification(
-                receiver,
-                sender.getFirstName() + " sent you a message",
-                NotificationType.MESSAGE,
-                "/chats/" + chat.getId()
-        );
+        notificationRepository.save(notification);
+
+        return message;
+    }
+
+    @Transactional
+    public void deleteMessagesByChatId(Long chatId) {
+        messageRepository.deleteByChat_Id(chatId);
     }
 }

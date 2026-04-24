@@ -52,7 +52,7 @@
 
                     <div class="detail-row">
                         <span class="detail-label">Members</span>
-                        <span th:text="${memberCount}"></span>
+                        <span id="member-count" th:text="${memberCount}"></span>
                     </div>
 
                     <div class="detail-row" th:if="${activityTitle != null}">
@@ -69,23 +69,24 @@
 
                     <div class="mt-4 d-flex gap-2">
 
-                        <button th:if="${!isMember}"
-                                id="join-travel-group-btn"
+                        <button id="join-travel-group-btn"
                                 class="btn btn-primary"
-                                th:attr="data-travel-group-id=${travelGroupId}">
+                                th:attr="data-travel-group-id=${travelGroupId}"
+                                th:classappend="${isMember} ? ' d-none' : ''">
                             Join
                         </button>
 
-                        <button th:if="${isMember}"
-                                id="leave-travel-group-btn"
+                        <button id="leave-travel-group-btn"
                                 class="btn btn-outline-danger"
-                                th:attr="data-travel-group-id=${travelGroupId}">
+                                th:attr="data-travel-group-id=${travelGroupId}"
+                                th:classappend="${!isMember} ? ' d-none' : ''">
                             Leave
                         </button>
 
-                        <a th:if="${isMember}"
+                        <a id="open-chat-btn"
                            th:href="@{/travel-groups/{id}/chat(id=${travelGroupId})}"
-                           class="btn btn-primary">
+                           class="btn btn-primary"
+                           th:classappend="${!isMember} ? ' d-none' : ''">
                             Open Chat
                         </a>
 
@@ -95,18 +96,13 @@
 
                     <h5 class="fw-bold mb-3">Participants</h5>
 
-                    <ul class="mb-0 ps-3" th:if="${members != null and !members.isEmpty()}">
+                    <ul id="members-list" class="mb-0 ps-3">
                         <li th:each="member : ${members}">
                             <a th:href="@{/profile/{id}(id=${member.user.id})}"
                                th:text="${member.user.firstName + ' ' + member.user.lastName}">
                             </a>
                         </li>
                     </ul>
-
-                    <p class="text-muted mb-0"
-                       th:if="${members == null or members.isEmpty()}">
-                        No members yet.
-                    </p>
 
                 </div>
 

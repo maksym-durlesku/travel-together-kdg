@@ -35,4 +35,5 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     """)
     List<Notification> findUnreadByUserId(Long userId);
 
+    void deleteAllByUser_Id(Long userId);
 }

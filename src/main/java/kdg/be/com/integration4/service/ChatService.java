@@ -4,7 +4,6 @@ import kdg.be.com.integration4.domain.Chat;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.repository.ChatRepository;
 import kdg.be.com.integration4.repository.FriendRepository;
-import kdg.be.com.integration4.repository.MessageRepository;
 import kdg.be.com.integration4.repository.UserRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import org.springframework.stereotype.Service;
@@ -18,18 +17,15 @@ public class ChatService {
 
     private final ChatRepository chatRepository;
     private final AuthenticatedUserService authenticatedUserService;
-    private final MessageRepository messageRepository;
     private final FriendRepository friendRepository;
     private final UserRepository userRepository;
 
     public ChatService(ChatRepository chatRepository,
                        AuthenticatedUserService authenticatedUserService,
-                       MessageRepository messageRepository,
                        FriendRepository friendRepository,
                        UserRepository userRepository) {
         this.chatRepository = chatRepository;
         this.authenticatedUserService = authenticatedUserService;
-        this.messageRepository = messageRepository;
         this.friendRepository = friendRepository;
         this.userRepository = userRepository;
     }
@@ -92,7 +88,6 @@ public class ChatService {
             throw new IllegalArgumentException();
         }
 
-        messageRepository.deleteByChat_Id(chat.getId());
         chatRepository.delete(chat);
     }
 }

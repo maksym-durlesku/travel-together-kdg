@@ -66,8 +66,12 @@ public class ChatController {
     @PostMapping("/{chatId}/messages")
     public String sendMessage(@PathVariable Long chatId,
                               @RequestParam String content) {
+
+        User currentUser = userService.getCurrentUser();
         Chat chat = chatService.getChatForCurrentUser(chatId);
-        messageService.sendMessage(chat, content);
+
+        messageService.sendMessage(chat, currentUser, content);
+
         return "redirect:/chats/" + chatId;
     }
 
@@ -83,12 +87,14 @@ public class ChatController {
         return "chat/allChats";
     }
 
-
     @GetMapping("/delete/{id}")
     public String deleteChat(@PathVariable Long id) {
         User currentUser = userService.getCurrentUser();
         Chat chat = chatService.getChatForCurrentUser(id);
+
+        messageService.deleteMessagesByChatId(chat.getId());
         chatService.deleteChat(chat, currentUser);
+
         return "redirect:/chats";
     }
 }

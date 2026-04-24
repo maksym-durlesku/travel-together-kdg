@@ -11,9 +11,8 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
 
     List<Report> findByReportStatus(ReportStatus status);
 
-    List<Report> findByReportedUserId(Long userId);
-
-    List<Report> findByReportedById(Long userId);
+    void deleteAllByReportedUser_Id(Long userId);
+    void deleteAllByReportedBy_Id(Long userId);
 
     @Query("""
         SELECT r FROM Report r

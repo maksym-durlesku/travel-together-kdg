@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "activities")
@@ -49,6 +50,9 @@ public class Activity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "creator_id", referencedColumnName = "id")
     private User creator;
+
+    @OneToMany(mappedBy = "activity")
+    private List<TravelGroup> travelGroups;
 
     public Activity(String title, String description, double latitude, double longitude, LocalDateTime startTime, LocalDateTime endTime, boolean verified) {
         this.title = title;

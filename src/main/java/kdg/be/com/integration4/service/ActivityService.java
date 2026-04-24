@@ -4,10 +4,7 @@ import kdg.be.com.integration4.domain.Activity;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.UserRole;
-import kdg.be.com.integration4.repository.ActivityRepository;
-import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
-import kdg.be.com.integration4.repository.TravelGroupRepository;
-import kdg.be.com.integration4.repository.UserRepository;
+import kdg.be.com.integration4.repository.*;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -22,17 +19,20 @@ public class ActivityService {
     private final ActivityRepository activityRepository;
     private final TravelGroupRepository travelGroupRepository;
     private final TravelGroupMemberRepository travelGroupMemberRepository;
+    private final TravelGroupMessageRepository travelGroupMessageRepository;
     private final AuthenticatedUserService authenticatedUserService;
     private final UserRepository userRepository;
 
     public ActivityService(ActivityRepository activityRepository,
                            TravelGroupRepository travelGroupRepository,
                            TravelGroupMemberRepository travelGroupMemberRepository,
+                           TravelGroupMessageRepository travelGroupMessageRepository,
                            AuthenticatedUserService authenticatedUserService,
                            UserRepository userRepository) {
         this.activityRepository = activityRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
+        this.travelGroupMessageRepository = travelGroupMessageRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.userRepository = userRepository;
     }
@@ -111,7 +111,8 @@ public class ActivityService {
         List<TravelGroup> travelGroups = travelGroupRepository.findByActivityId(id);
 
         for (TravelGroup travelGroup : travelGroups) {
-            travelGroupMemberRepository.deleteByTravelGroup_Id(travelGroup.getId());
+            travelGroupMessageRepository.deleteAllByTravelGroup_Id(travelGroup.getId());
+            travelGroupMemberRepository.deleteAllByTravelGroup_Id(travelGroup.getId());
             travelGroupRepository.delete(travelGroup);
         }
 

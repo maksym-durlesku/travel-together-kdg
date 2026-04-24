@@ -9,6 +9,8 @@
     <link rel="stylesheet" th:href="@{/css/general/styles.css}">
     <link rel="stylesheet" th:href="@{/css/fragments/navbar.css}">
     <link rel="stylesheet" th:href="@{/css/users/users.css}">
+
+    <script type="module" th:src="@{/js/users/users.js}"></script>
 </head>
 
 <body>
@@ -19,18 +21,17 @@
 
     <h2 class="mb-4">Find Users</h2>
 
-    <form method="get" action="/users" class="mb-4">
+    <form id="search-form" class="mb-4">
         <div class="input-group">
-            <input type="text"
-                   name="query"
+            <input id="search-input"
+                   type="text"
                    class="form-control"
-                   placeholder="Search by name..."
-                   th:value="${query}">
+                   placeholder="Search by name...">
             <button class="btn btn-primary">Search</button>
         </div>
     </form>
 
-    <div class="row g-3">
+    <div id="users-container" class="row g-3">
         <div class="col-md-6" th:each="u : ${users}">
             <div class="card user-card p-3 d-flex flex-row justify-content-between align-items-center">
 
@@ -52,14 +53,11 @@
 
                     <div th:switch="${relationshipStatuses[u.id]}" style="display:inline;">
 
-                        <form th:case="'NONE'"
-                              th:action="@{/friends/request/{id}(id=${u.id})}"
-                              method="post"
-                              style="display:inline;">
-                            <button class="btn btn-success btn-sm">
-                                Add Friend
-                            </button>
-                        </form>
+                        <button th:case="'NONE'"
+                                class="btn btn-success btn-sm add-friend-btn"
+                                th:attr="data-id=${u.id}">
+                            Add Friend
+                        </button>
 
                         <button th:case="'OUTGOING'"
                                 class="btn btn-secondary btn-sm"
