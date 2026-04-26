@@ -1,9 +1,6 @@
 package kdg.be.com.integration4.service;
 
-import kdg.be.com.integration4.domain.Activity;
-import kdg.be.com.integration4.domain.TravelGroup;
-import kdg.be.com.integration4.domain.TravelGroupMember;
-import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.*;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.repository.*;
@@ -26,19 +23,23 @@ public class TravelGroupService {
     private final ActivityRepository activityRepository;
     private final UserRepository userRepository;
     private final TravelGroupMessageRepository travelGroupMessageRepository;
+    private final RouteService routeService;
 
     public TravelGroupService(TravelGroupRepository travelGroupRepository,
                               TravelGroupMemberRepository travelGroupMemberRepository,
                               AuthenticatedUserService authenticatedUserService,
                               ActivityRepository activityRepository,
                               UserRepository userRepository,
-                              TravelGroupMessageRepository travelGroupMessageRepository) {
+                              TravelGroupMessageRepository travelGroupMessageRepository,
+                              RouteService routeService) {
+
         this.travelGroupRepository = travelGroupRepository;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.activityRepository = activityRepository;
         this.userRepository = userRepository;
         this.travelGroupMessageRepository = travelGroupMessageRepository;
+        this.routeService = routeService;
     }
 
     @Transactional(readOnly = true)
@@ -53,16 +54,31 @@ public class TravelGroupService {
     }
 
     @Transactional
-    public TravelGroup createTravelGroup(TransportType transportType, Long activityId) {
+    public TravelGroup createTravelGroup(
+            TransportType transportType,
+            Long activityId,
+            Double fromLat,
+            Double fromLon
+    ) {
         User creator = authenticatedUserService.getCurrentUser();
 
         Activity activity = activityRepository.findById(activityId)
                 .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
 
+        Route route = routeService.createRoute(
+                new Route(),
+                fromLat,
+                fromLon,
+                activity.getLatitude(),
+                activity.getLongitude(),
+                1,
+                transportType
+        );
+
         TravelGroup travelGroup = new TravelGroup();
         travelGroup.setTransportType(transportType);
         travelGroup.setActivity(activity);
-        travelGroup.setRoute(null);
+        travelGroup.setRoute(route);
         travelGroup.setCreator(creator);
         travelGroup.setCreatedAt(LocalDateTime.now());
 

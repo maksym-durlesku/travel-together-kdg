@@ -8,15 +8,19 @@ if (createTravelGroupForm) {
 
         const transportType = document.querySelector('#transportType')?.value ?? '';
         const activityId = document.querySelector('#activityId')?.value ?? '';
+        const fromLat = parseFloat(document.querySelector('#lat')?.value);
+        const fromLon = parseFloat(document.querySelector('#lon')?.value);
 
-        if (!transportType || !activityId) {
-            alert('Please fill in all fields.');
+        if (!transportType || !activityId || !isFinite(fromLat) || !isFinite(fromLon)) {
+            alert('Please select a valid location.');
             return;
         }
 
         const jsonObj = {
             transportType,
-            activityId: Number(activityId)
+            activityId: Number(activityId),
+            fromLat,
+            fromLon
         };
 
         try {
@@ -44,19 +48,10 @@ if (createTravelGroupForm) {
                 }
 
                 createTravelGroupForm.reset();
-            } else if (response.status === 400) {
-                const errorText = await response.text();
-                console.error('Bad request:', errorText);
-                alert('Bad request. Check the form fields.');
-            } else if (response.status === 403) {
-                alert('Forbidden. CSRF token missing or invalid.');
             } else {
-                const errorText = await response.text();
-                console.error('Error response:', response.status, errorText);
-                alert(`Error creating travel group: ${response.status} - ${errorText}`);
+                alert('Error creating travel group.');
             }
         } catch (error) {
-            console.error(error);
             alert('Network error.');
         }
     });

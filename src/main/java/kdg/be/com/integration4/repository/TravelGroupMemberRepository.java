@@ -32,6 +32,7 @@ public interface TravelGroupMemberRepository extends JpaRepository<TravelGroupMe
             select m
             from TravelGroupMember m
             join fetch m.travelGroup tg
+            left join fetch tg.route
             left join fetch tg.activity
             where m.user.id = :userId
             """)

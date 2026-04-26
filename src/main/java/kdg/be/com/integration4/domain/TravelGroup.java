@@ -39,7 +39,7 @@ public class TravelGroup {
     @OneToMany(mappedBy = "travelGroup", fetch = FetchType.LAZY)
     private List<TravelGroupMember> participants;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "route_id", referencedColumnName = "id", unique = true)
     private Route route;
 

@@ -1,8 +1,10 @@
 package kdg.be.com.integration4.webapi;
 
 import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.service.AnalyticsService;
 import kdg.be.com.integration4.service.FriendService;
 import kdg.be.com.integration4.service.UserService;
+import kdg.be.com.integration4.webapi.dto.analytics.UserAnalyticsDto;
 import kdg.be.com.integration4.webapi.dto.users.UserSearchDto;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,10 +16,12 @@ public class UserApiController {
 
     private final UserService userService;
     private final FriendService friendService;
+    private final AnalyticsService analyticsService;
 
-    public UserApiController(UserService userService, FriendService friendService) {
+    public UserApiController(UserService userService, FriendService friendService, AnalyticsService analyticsService) {
         this.userService = userService;
         this.friendService = friendService;
+        this.analyticsService = analyticsService;
     }
 
     @GetMapping
@@ -34,5 +38,10 @@ public class UserApiController {
                         friendService.getRelationshipStatus(u.getId())
                 ))
                 .toList();
+    }
+
+    @GetMapping("/{id}/analytics")
+    public UserAnalyticsDto getUserAnalytics(@PathVariable Long id) {
+        return analyticsService.getUserAnalytics(id);
     }
 }

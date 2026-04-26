@@ -9,6 +9,8 @@
     <link rel="stylesheet" th:href="@{/css/fragments/navbar.css}">
     <link rel="stylesheet" th:href="@{/css/fragments/footer.css}">
     <link rel="stylesheet" th:href="@{/css/users/profile.css}">
+
+    <script type="module" th:src="@{/js/users/user-analytics.js}"></script>
 </head>
 
 <body class="profile-page">
@@ -94,7 +96,6 @@
 
                         </div>
 
-                        <!-- REPORT USER -->
                         <form th:action="@{/reports/{id}(id=${user.id})}"
                               method="post"
                               class="mt-3">
@@ -133,6 +134,15 @@
         </div>
 
         <div class="col-lg-8">
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">My Analytics</div>
+                <div class="card-body"
+                     id="user-analytics"
+                     th:attr="data-user-id=${user.id}">
+                    <div class="text-muted">Loading analytics...</div>
+                </div>
+            </div>
 
             <div class="card shadow-sm mb-4 joined-card">
                 <div class="card-header">Joined Travel Groups</div>

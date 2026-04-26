@@ -1,11 +1,16 @@
 package kdg.be.com.integration4.webapi;
 
 import kdg.be.com.integration4.domain.enums.UserRole;
+import kdg.be.com.integration4.service.AdminAnalyticsService;
 import kdg.be.com.integration4.service.ReportService;
 import kdg.be.com.integration4.service.UserService;
+import kdg.be.com.integration4.webapi.dto.analytics.AdminAnalyticsDto;
+import kdg.be.com.integration4.webapi.dto.analytics.Co2OverTimeDto;
 import kdg.be.com.integration4.webapi.dto.users.AdminActionDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -13,10 +18,14 @@ public class AdminApiController {
 
     private final UserService userService;
     private final ReportService reportService;
+    private final AdminAnalyticsService adminAnalyticsService;
 
-    public AdminApiController(UserService userService, ReportService reportService) {
+    public AdminApiController(UserService userService,
+                              ReportService reportService,
+                              AdminAnalyticsService adminAnalyticsService) {
         this.userService = userService;
         this.reportService = reportService;
+        this.adminAnalyticsService = adminAnalyticsService;
     }
 
     @PatchMapping("/users/{id}/role")
@@ -43,5 +52,17 @@ public class AdminApiController {
     public ResponseEntity<AdminActionDto> banUser(@PathVariable Long id) {
         reportService.banUserFromReport(id);
         return ResponseEntity.ok(new AdminActionDto("banned"));
+    }
+
+    @GetMapping("/analytics")
+    public AdminAnalyticsDto getAnalytics(
+            @RequestParam(defaultValue = "MONTHLY") String period) {
+        return adminAnalyticsService.getAnalytics(period);
+    }
+
+    @GetMapping("/analytics/co2-over-time")
+    public List<Co2OverTimeDto> getCo2OverTime(
+            @RequestParam(defaultValue = "MONTHLY") String period) {
+        return adminAnalyticsService.getCo2OverTime(period);
     }
 }

@@ -27,13 +27,14 @@ public class TravelGroupApiController {
     public ResponseEntity<TravelGroupDto> createTravelGroup(@RequestBody @Valid AddTravelGroupDto dto) {
         TravelGroup createdTravelGroup = travelGroupService.createTravelGroup(
                 dto.transportType(),
-                dto.activityId()
+                dto.activityId(),
+                dto.fromLat(),
+                dto.fromLon()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(TravelGroupDto.fromTravelGroup(createdTravelGroup));
     }
-
     @GetMapping("/transport-type")
     public ResponseEntity<List<TransportType>> getTransportTypes() {
         return ResponseEntity.ok(List.of(TransportType.values()));

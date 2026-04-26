@@ -11,21 +11,39 @@ import java.util.List;
 
 @Entity
 @Table(name = "routes")
-@Getter @Setter
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 public class Route {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
     private Long id;
 
-    @Column(name = "baseline_emission")
-    private Double baselineEmission;
+    @Column(name = "distance_km")
+    private Double distanceKm;
 
-    @Column(name = "actual_emission")
-    private Double actualEmission;
+    @Column(name = "baseline_emission_kg")
+    private Double baselineEmissionKg = 0.0;
+
+    @Column(name = "actual_emission_kg")
+    private Double actualEmissionKg = 0.0;
+
+    @Column(name = "saved_emission_kg")
+    private Double savedEmissionKg = 0.0;
+
+    @Column(name = "from_lat")
+    private Double fromLat;
+
+    @Column(name = "from_lon")
+    private Double fromLon;
+
+    @Column(name = "to_lat")
+    private Double toLat;
+
+    @Column(name = "to_lon")
+    private Double toLon;
 
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "route_times", joinColumns = @JoinColumn(name = "route_id"))

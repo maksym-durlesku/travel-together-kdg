@@ -29,6 +29,15 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
             """)
     Optional<TravelGroup> findByIdWithDetails(Long id);
 
+    @Query("""
+            select distinct tg
+            from TravelGroup tg
+            left join fetch tg.route
+            left join fetch tg.activity
+            left join fetch tg.creator
+            """)
+    List<TravelGroup> findAllForAnalytics();
+
     List<TravelGroup> findByActivityId(Long activityId);
 
     boolean existsByRoute_Id(Long routeId);
@@ -40,12 +49,12 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
     List<TravelGroup> findAllByCreator_Id(Long userId);
 
     @Query("""
-    select distinct tg
-    from TravelGroup tg
-    left join fetch tg.activity
-    left join fetch tg.route
-    left join fetch tg.creator
-    where tg.creator.id = :userId
-""")
+            select distinct tg
+            from TravelGroup tg
+            left join fetch tg.activity
+            left join fetch tg.route
+            left join fetch tg.creator
+            where tg.creator.id = :userId
+            """)
     List<TravelGroup> findAllByCreatorIdWithDetails(Long userId);
 }
