@@ -50,7 +50,7 @@
                 </li>
 
                 <li class="nav-item"
-                    sec:authorize="hasRole('SUPER_ADMIN')">
+                    sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN', 'MODERATOR')">
                     <a class="nav-link" th:href="@{/admin/users}">
                         Admin Panel
                     </a>

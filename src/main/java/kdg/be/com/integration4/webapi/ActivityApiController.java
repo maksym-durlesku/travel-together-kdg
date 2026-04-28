@@ -6,8 +6,10 @@ import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.webapi.dto.activity.ActivityDto;
 import kdg.be.com.integration4.webapi.dto.activity.AddActivityDto;
 import kdg.be.com.integration4.webapi.dto.activity.UpdateActivityDto;
+import kdg.be.com.integration4.webapi.dto.activity.VerifyDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -53,6 +55,7 @@ public class ActivityApiController {
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<ActivityDto> updateActivity(@PathVariable Long id,
                                                       @RequestBody @Valid UpdateActivityDto dto) {
         Activity updatedActivity = activityService.updateActivity(
@@ -68,5 +71,12 @@ public class ActivityApiController {
         );
 
         return ResponseEntity.ok(ActivityDto.fromActivity(updatedActivity));
+    }
+
+    @PatchMapping("/{id}/verify")
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN', 'SUPER_ADMIN')")
+    public ResponseEntity<Void> verifyActivity(@PathVariable Long id, @RequestBody @Valid VerifyDto dto) {
+        activityService.updateVerified(id, dto.verified());
+        return ResponseEntity.ok().build();
     }
 }

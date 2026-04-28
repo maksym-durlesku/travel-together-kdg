@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 
 <head>
     <th:block th:insert="~{fragments/heading :: heading('Activity Details')}"/>
@@ -76,7 +76,7 @@
 
             <div class="detail-row">
                 <span class="detail-label">Verified</span>
-                <span th:text="${activity.verified}"></span>
+                <span th:text="${activity.verified} ? Yes : No"></span>
             </div>
 
             <!-- MAP -->
@@ -93,7 +93,7 @@
         </div>
     </div>
 
-    <div class="card update-activity-card shadow-sm" th:if="${activity.canModify}">
+    <div class="card update-activity-card shadow-sm" th:if="${activity.canModify or #authorization.expression('hasRole(''MODERATOR'')')}">
         <div class="card-header">
             Update Activity
         </div>
@@ -102,7 +102,7 @@
             <form id="update-activity-form"
                   th:attr="data-activity-id=${activity.id}">
 
-                <div class="mb-3">
+                <div class="mb-3" sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
                     <label class="form-label">Title</label>
                     <input type="text"
                            name="title"
@@ -111,7 +111,7 @@
                            required>
                 </div>
 
-                <div class="mb-3">
+                <div class="mb-3" sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
                     <label class="form-label">Description</label>
                     <textarea name="description"
                               class="form-control"
@@ -120,7 +120,7 @@
                               th:text="${activity.description}"></textarea>
                 </div>
 
-                <div class="col-12">
+                <div class="col-12" sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
                     <label class="form-label fw-semibold">Location</label>
 
                     <input type="text"
@@ -139,7 +139,7 @@
                          style="z-index: 1000;"></div>
                 </div>
 
-                <div class="row mt-3">
+                <div class="row mt-3" sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
                     <div class="col-md-6">
                         <label class="form-label">Start Time</label>
                         <input type="datetime-local"
@@ -172,8 +172,15 @@
                 </div>
 
                 <button type="submit"
-                        class="btn btn-primary mt-3">
+                        class="btn btn-primary mt-3"
+                        sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
                     Update Activity
+                </button>
+
+                <button type="button" id="verify-btn" class="btn btn-primary mt-3"
+                        th:attr="data-id=${activity.id}"
+                        sec:authorize="hasRole('MODERATOR') and !hasAnyRole('SUPER_ADMIN', 'ADMIN')">
+                    Update Verification
                 </button>
 
                 <div id="update-activity-status"

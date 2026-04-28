@@ -69,7 +69,7 @@ public class UserService {
         User applicationUser = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found."));
 
-        return applicationUser.getUserRole() == UserRole.SUPER_ADMIN;
+        return applicationUser.getUserRole() == UserRole.SUPER_ADMIN || applicationUser.getUserRole() == UserRole.ADMIN || applicationUser.getUserRole() == UserRole.MODERATOR;
     }
 
     @PreAuthorize("@userService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")

@@ -36,7 +36,7 @@ public class    SecurityConfig {
                                 "/images/**",
                                 "/webjars/**"
                         ).permitAll()
-                        .requestMatchers("/admin/**").hasRole("SUPER_ADMIN")
+                        .requestMatchers("/api/admin/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MODERATOR")
                         .anyRequest().authenticated()
                 )
                 .addFilterAfter(bannedUserFilter, UsernamePasswordAuthenticationFilter.class)

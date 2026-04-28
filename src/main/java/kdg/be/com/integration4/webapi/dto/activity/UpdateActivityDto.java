@@ -32,6 +32,5 @@ public record UpdateActivityDto(
         @NotNull(message = "End time is required")
         LocalDateTime endTime,
 
-        @NotNull(message = "Verified flag is required")
         Boolean verified
 ) {}

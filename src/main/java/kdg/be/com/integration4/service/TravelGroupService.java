@@ -175,8 +175,9 @@ public class TravelGroupService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found."));
 
         if (applicationUser.getUserRole() == UserRole.SUPER_ADMIN ||
-                applicationUser.getUserRole() == UserRole.ADMIN ||
-                applicationUser.getUserRole() == UserRole.MODERATOR) {
+                applicationUser.getUserRole() == UserRole.ADMIN
+//                || applicationUser.getUserRole() == UserRole.MODERATOR
+        ) {
             return true;
         }
 

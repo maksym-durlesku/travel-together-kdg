@@ -76,7 +76,7 @@ public class ActivityService {
     }
 
     @Transactional
-    @PreAuthorize("@activityService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, #activityId)")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     public Activity updateActivity(Long activityId,
                                    String title,
                                    String description,
@@ -97,6 +97,18 @@ public class ActivityService {
         activity.setLocationLabel(locationLabel);
         activity.setStartTime(startTime);
         activity.setEndTime(endTime);
+        activity.setVerified(verified);
+
+        return activityRepository.save(activity);
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN', 'SUPER_ADMIN')")
+    public Activity updateVerified(Long activityId, boolean verified) {
+
+        Activity activity = activityRepository.findById(activityId)
+                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+
         activity.setVerified(verified);
 
         return activityRepository.save(activity);
