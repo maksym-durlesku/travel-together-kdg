@@ -44,10 +44,28 @@ public interface TravelGroupMemberRepository extends JpaRepository<TravelGroupMe
             from TravelGroupMember m
             join fetch m.user u
             join fetch m.travelGroup tg
+            left join fetch tg.activity a
+            left join fetch tg.route
+            left join fetch m.route
+            where u.id <> :userId
+              and tg.id in (
+                    select myMembership.travelGroup.id
+                    from TravelGroupMember myMembership
+                    where myMembership.user.id = :userId
+              )
+            order by tg.id asc
+            """)
+    List<TravelGroupMember> findMembersFromGroupsJoinedByUser(Long userId);
+
+    @Query("""
+            select distinct m
+            from TravelGroupMember m
+            join fetch m.user u
+            join fetch m.travelGroup tg
             join fetch tg.activity a
             left join fetch tg.route
             left join fetch m.route
-            where u.id = :userId
+            where m.user.id = :userId
               and a.startTime > :now
             order by a.startTime asc
             """)

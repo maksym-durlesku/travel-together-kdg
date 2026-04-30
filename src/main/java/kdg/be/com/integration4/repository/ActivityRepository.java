@@ -37,4 +37,14 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
         order by a.startTime asc
     """)
     List<Activity> findUpcomingCreatedByUserId(Long userId, LocalDateTime now);
+
+    @Query("""
+        select a
+        from Activity a
+        left join fetch a.creator
+        where a.creator.id in :userIds
+          and a.startTime > :now
+        order by a.startTime asc
+    """)
+    List<Activity> findUpcomingCreatedByUserIds(List<Long> userIds, LocalDateTime now);
 }

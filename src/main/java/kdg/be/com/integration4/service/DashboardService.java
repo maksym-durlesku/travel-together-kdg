@@ -16,11 +16,8 @@ import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,38 +45,11 @@ public class DashboardService {
     public DashboardViewModel getDashboardForUser(User currentUser) {
         LocalDateTime now = LocalDateTime.now();
 
-        System.out.println("========== DASHBOARD DEBUG ==========");
-        System.out.println("Current user id: " + currentUser.getId());
-        System.out.println("Current user email: " + currentUser.getEmail());
-        System.out.println("Current server time: " + now);
-
-        List<TravelGroupMember> allMemberships =
-                travelGroupMemberRepository.findAllByUserIdWithTravelGroup(currentUser.getId());
-
-        System.out.println("All memberships for current user: " + allMemberships.size());
-
-        for (TravelGroupMember membership : allMemberships) {
-            TravelGroup group = membership.getTravelGroup();
-            System.out.println("Group id: " + group.getId());
-
-            if (group.getActivity() == null) {
-                System.out.println("Activity: NULL");
-            } else {
-                System.out.println("Activity id: " + group.getActivity().getId());
-                System.out.println("Activity title: " + group.getActivity().getTitle());
-                System.out.println("Activity start: " + group.getActivity().getStartTime());
-            }
-        }
-
         List<TravelGroupMember> currentUserUpcomingMemberships =
                 travelGroupMemberRepository.findUpcomingByUserId(currentUser.getId(), now);
 
         List<Activity> currentUserCreatedUpcomingActivities =
                 activityRepository.findUpcomingCreatedByUserId(currentUser.getId(), now);
-
-        System.out.println("Upcoming memberships found: " + currentUserUpcomingMemberships.size());
-        System.out.println("Upcoming created activities found: " + currentUserCreatedUpcomingActivities.size());
-        System.out.println("=====================================");
 
         List<Friend> acceptedFriendRelationships = friendRepository.findFriends(currentUser);
 
@@ -95,8 +65,23 @@ public class DashboardService {
                 ? List.of()
                 : travelGroupMemberRepository.findUpcomingByUserIds(acceptedFriendIds, now);
 
-        List<TravelGroupMember> otherUsersUpcomingMemberships =
-                travelGroupMemberRepository.findUpcomingForOtherUsers(currentUser.getId(), now);
+        List<Activity> friendCreatedUpcomingActivities = acceptedFriendIds.isEmpty()
+                ? List.of()
+                : activityRepository.findUpcomingCreatedByUserIds(acceptedFriendIds, now);
+
+        List<TravelGroupMember> sameGroupMembers =
+                travelGroupMemberRepository.findMembersFromGroupsJoinedByUser(currentUser.getId());
+
+        System.out.println("========== DASHBOARD DEBUG ==========");
+        System.out.println("Current user id: " + currentUser.getId());
+        System.out.println("Current user email: " + currentUser.getEmail());
+        System.out.println("Current user upcoming memberships: " + currentUserUpcomingMemberships.size());
+        System.out.println("Current user created upcoming activities: " + currentUserCreatedUpcomingActivities.size());
+        System.out.println("Accepted friends: " + acceptedFriends.size());
+        System.out.println("Friend upcoming memberships: " + friendUpcomingMemberships.size());
+        System.out.println("Friend created upcoming activities: " + friendCreatedUpcomingActivities.size());
+        System.out.println("Same group members found: " + sameGroupMembers.size());
+        System.out.println("=====================================");
 
         List<UpcomingActivityViewModel> upcomingActivities =
                 buildUpcomingActivities(
@@ -105,15 +90,16 @@ public class DashboardService {
                 );
 
         List<SuggestedTravelFriendViewModel> suggestedTravelFriends =
-                buildSuggestedTravelFriends(
+                buildSuggestedTravelFriendsFromJoinedGroups(
                         currentUser,
-                        currentUserUpcomingMemberships,
-                        otherUsersUpcomingMemberships,
-                        acceptedFriendIds
+                        sameGroupMembers
                 );
 
         List<FriendActivityViewModel> friendActivities =
-                buildFriendActivities(friendUpcomingMemberships);
+                buildFriendActivities(
+                        friendUpcomingMemberships,
+                        friendCreatedUpcomingActivities
+                );
 
         return new DashboardViewModel(
                 getFullName(currentUser),
@@ -128,7 +114,9 @@ public class DashboardService {
         Map<Long, UpcomingActivityViewModel> activitiesById = new LinkedHashMap<>();
 
         joinedMemberships.stream()
-                .sorted(Comparator.comparing(member -> member.getTravelGroup().getActivity().getStartTime()))
+                .filter(member -> member.getTravelGroup() != null)
+                .filter(member -> member.getTravelGroup().getActivity() != null)
+                .sorted(Comparator.comparing(member -> safeDate(member.getTravelGroup().getActivity().getStartTime())))
                 .forEach(member -> {
                     TravelGroup travelGroup = member.getTravelGroup();
                     Activity activity = travelGroup.getActivity();
@@ -147,7 +135,8 @@ public class DashboardService {
                 });
 
         createdActivities.stream()
-                .sorted(Comparator.comparing(Activity::getStartTime))
+                .filter(activity -> activity.getId() != null)
+                .sorted(Comparator.comparing(activity -> safeDate(activity.getStartTime())))
                 .forEach(activity -> activitiesById.putIfAbsent(
                         activity.getId(),
                         new UpcomingActivityViewModel(
@@ -162,168 +151,126 @@ public class DashboardService {
 
         return activitiesById.values()
                 .stream()
-                .sorted(Comparator.comparing(UpcomingActivityViewModel::startTime))
+                .sorted(Comparator.comparing(activity -> safeDate(activity.startTime())))
                 .limit(MAX_UPCOMING_ACTIVITIES)
                 .toList();
     }
 
-    private List<SuggestedTravelFriendViewModel> buildSuggestedTravelFriends(User currentUser,
-                                                                             List<TravelGroupMember> currentUserMemberships,
-                                                                             List<TravelGroupMember> otherUserMemberships,
-                                                                             List<Long> acceptedFriendIds) {
-        Map<Long, SuggestedCandidate> bestCandidateByUserId = new HashMap<>();
-        HashSet<Long> friendIdSet = new HashSet<>(acceptedFriendIds);
+    private List<SuggestedTravelFriendViewModel> buildSuggestedTravelFriendsFromJoinedGroups(
+            User currentUser,
+            List<TravelGroupMember> sameGroupMembers
+    ) {
+        Map<Long, SuggestedTravelFriendViewModel> suggestionsByUserId = new LinkedHashMap<>();
 
-        for (TravelGroupMember otherMembership : otherUserMemberships) {
-            User otherUser = otherMembership.getUser();
+        for (TravelGroupMember member : sameGroupMembers) {
+            User suggestedUser = member.getUser();
 
-            if (otherUser == null || otherUser.getId() == null) {
+            if (suggestedUser == null || suggestedUser.getId() == null) {
                 continue;
             }
 
-            if (otherUser.getId().equals(currentUser.getId())) {
+            if (suggestedUser.getId().equals(currentUser.getId())) {
                 continue;
             }
 
-            if (friendIdSet.contains(otherUser.getId())) {
+            boolean relationshipAlreadyExists =
+                    friendRepository.findBetweenUsers(currentUser, suggestedUser).isPresent();
+
+            if (relationshipAlreadyExists) {
                 continue;
             }
 
-            SuggestedCandidate bestForThisMembership =
-                    calculateBestCandidateForMembership(currentUserMemberships, otherMembership);
+            TravelGroup travelGroup = member.getTravelGroup();
 
-            if (bestForThisMembership == null || bestForThisMembership.matchScore() <= 0) {
+            if (travelGroup == null) {
                 continue;
             }
 
-            SuggestedCandidate existing = bestCandidateByUserId.get(otherUser.getId());
+            Activity activity = travelGroup.getActivity();
 
-            if (existing == null || bestForThisMembership.matchScore() > existing.matchScore()) {
-                bestCandidateByUserId.put(otherUser.getId(), bestForThisMembership);
-            }
-        }
+            Long activityId = activity == null ? null : activity.getId();
+            String activityTitle = activity == null ? "Travel group" : activity.getTitle();
 
-        return bestCandidateByUserId.values()
-                .stream()
-                .sorted(Comparator.comparingInt(SuggestedCandidate::matchScore).reversed())
-                .limit(MAX_SUGGESTED_FRIENDS)
-                .map(candidate -> {
-                    TravelGroupMember member = candidate.otherMembership();
-                    User suggestedUser = member.getUser();
-                    TravelGroup travelGroup = member.getTravelGroup();
-                    Activity activity = travelGroup.getActivity();
-
-                    return new SuggestedTravelFriendViewModel(
+            suggestionsByUserId.putIfAbsent(
+                    suggestedUser.getId(),
+                    new SuggestedTravelFriendViewModel(
                             suggestedUser.getId(),
                             getFullName(suggestedUser),
                             suggestedUser.getEmail(),
-                            activity.getId(),
-                            activity.getTitle(),
+                            activityId,
+                            activityTitle,
                             travelGroup.getId(),
                             formatTransportType(travelGroup),
-                            candidate.matchScore(),
-                            candidate.reason()
-                    );
-                })
+                            100,
+                            "same travel group"
+                    )
+            );
+        }
+
+        return suggestionsByUserId.values()
+                .stream()
+                .limit(MAX_SUGGESTED_FRIENDS)
                 .toList();
     }
 
-    private SuggestedCandidate calculateBestCandidateForMembership(List<TravelGroupMember> currentUserMemberships,
-                                                                   TravelGroupMember otherMembership) {
-        SuggestedCandidate bestCandidate = null;
+    private List<FriendActivityViewModel> buildFriendActivities(List<TravelGroupMember> memberships,
+                                                                List<Activity> createdActivities) {
+        Map<String, FriendActivityViewModel> activitiesByKey = new LinkedHashMap<>();
 
-        for (TravelGroupMember currentMembership : currentUserMemberships) {
-            SuggestedCandidate candidate = calculateCandidate(currentMembership, otherMembership);
-
-            if (candidate.matchScore() <= 0) {
-                continue;
-            }
-
-            if (bestCandidate == null || candidate.matchScore() > bestCandidate.matchScore()) {
-                bestCandidate = candidate;
-            }
-        }
-
-        return bestCandidate;
-    }
-
-    private SuggestedCandidate calculateCandidate(TravelGroupMember currentMembership,
-                                                  TravelGroupMember otherMembership) {
-        TravelGroup currentTravelGroup = currentMembership.getTravelGroup();
-        TravelGroup otherTravelGroup = otherMembership.getTravelGroup();
-
-        Activity currentActivity = currentTravelGroup.getActivity();
-        Activity otherActivity = otherTravelGroup.getActivity();
-
-        int score = 0;
-        StringBuilder reason = new StringBuilder();
-
-        if (currentActivity.getId().equals(otherActivity.getId())) {
-            score += 50;
-            reason.append("same activity");
-        }
-
-        if (currentTravelGroup.getTransportType() != null
-                && currentTravelGroup.getTransportType().equals(otherTravelGroup.getTransportType())) {
-            score += 25;
-            appendReason(reason, "same transport choice");
-        }
-
-        if (currentActivity.getStartTime() != null && otherActivity.getStartTime() != null) {
-            long hoursDifference = Math.abs(Duration.between(
-                    currentActivity.getStartTime(),
-                    otherActivity.getStartTime()
-            ).toHours());
-
-            if (hoursDifference <= 2) {
-                score += 15;
-                appendReason(reason, "similar timing");
-            } else if (hoursDifference <= 24) {
-                score += 5;
-                appendReason(reason, "same day timing");
-            }
-        }
-
-        Route currentRoute = getBestRoute(currentMembership);
-        Route otherRoute = getBestRoute(otherMembership);
-
-        Double distanceBetweenStartPoints = calculateDistanceBetweenStartPoints(currentRoute, otherRoute);
-
-        if (distanceBetweenStartPoints != null) {
-            if (distanceBetweenStartPoints <= 2) {
-                score += 20;
-                appendReason(reason, "nearby starting point");
-            } else if (distanceBetweenStartPoints <= 10) {
-                score += 10;
-                appendReason(reason, "similar route area");
-            }
-        }
-
-        if (reason.isEmpty()) {
-            reason.append("similar travel plans");
-        }
-
-        return new SuggestedCandidate(otherMembership, score, reason.toString());
-    }
-
-    private List<FriendActivityViewModel> buildFriendActivities(List<TravelGroupMember> memberships) {
-        return memberships.stream()
-                .map(member -> {
+        memberships.stream()
+                .filter(member -> member.getUser() != null)
+                .filter(member -> member.getTravelGroup() != null)
+                .filter(member -> member.getTravelGroup().getActivity() != null)
+                .sorted(Comparator.comparing(member -> safeDate(member.getTravelGroup().getActivity().getStartTime())))
+                .forEach(member -> {
                     User friend = member.getUser();
                     TravelGroup travelGroup = member.getTravelGroup();
                     Activity activity = travelGroup.getActivity();
 
-                    return new FriendActivityViewModel(
-                            friend.getId(),
-                            getFullName(friend),
-                            activity.getId(),
-                            activity.getTitle(),
-                            travelGroup.getId(),
-                            formatTransportType(travelGroup),
-                            activity.getStartTime(),
-                            getActivityLocation(activity)
+                    String key = friend.getId() + "-" + activity.getId();
+
+                    activitiesByKey.putIfAbsent(
+                            key,
+                            new FriendActivityViewModel(
+                                    friend.getId(),
+                                    getFullName(friend),
+                                    activity.getId(),
+                                    activity.getTitle(),
+                                    travelGroup.getId(),
+                                    formatTransportType(travelGroup),
+                                    activity.getStartTime(),
+                                    getActivityLocation(activity)
+                            )
                     );
-                })
+                });
+
+        createdActivities.stream()
+                .filter(activity -> activity.getCreator() != null)
+                .filter(activity -> activity.getCreator().getId() != null)
+                .sorted(Comparator.comparing(activity -> safeDate(activity.getStartTime())))
+                .forEach(activity -> {
+                    User friend = activity.getCreator();
+
+                    String key = friend.getId() + "-" + activity.getId();
+
+                    activitiesByKey.putIfAbsent(
+                            key,
+                            new FriendActivityViewModel(
+                                    friend.getId(),
+                                    getFullName(friend),
+                                    activity.getId(),
+                                    activity.getTitle(),
+                                    null,
+                                    "created activity",
+                                    activity.getStartTime(),
+                                    getActivityLocation(activity)
+                            )
+                    );
+                });
+
+        return activitiesByKey.values()
+                .stream()
+                .sorted(Comparator.comparing(activity -> safeDate(activity.startTime())))
                 .limit(MAX_FRIEND_ACTIVITIES)
                 .toList();
     }
@@ -358,7 +305,7 @@ public class DashboardService {
     }
 
     private String formatTransportType(TravelGroup travelGroup) {
-        if (travelGroup.getTransportType() == null) {
+        if (travelGroup == null || travelGroup.getTransportType() == null) {
             return "Unknown";
         }
 
@@ -368,65 +315,7 @@ public class DashboardService {
                 .toLowerCase();
     }
 
-    private Route getBestRoute(TravelGroupMember member) {
-        if (member.getRoute() != null) {
-            return member.getRoute();
-        }
-
-        if (member.getTravelGroup() != null) {
-            return member.getTravelGroup().getRoute();
-        }
-
-        return null;
-    }
-
-    private Double calculateDistanceBetweenStartPoints(Route firstRoute, Route secondRoute) {
-        if (firstRoute == null || secondRoute == null) {
-            return null;
-        }
-
-        if (firstRoute.getFromLat() == null || firstRoute.getFromLon() == null
-                || secondRoute.getFromLat() == null || secondRoute.getFromLon() == null) {
-            return null;
-        }
-
-        return haversineDistanceKm(
-                firstRoute.getFromLat(),
-                firstRoute.getFromLon(),
-                secondRoute.getFromLat(),
-                secondRoute.getFromLon()
-        );
-    }
-
-    private double haversineDistanceKm(double lat1, double lon1, double lat2, double lon2) {
-        final int earthRadiusKm = 6371;
-
-        double latDistance = Math.toRadians(lat2 - lat1);
-        double lonDistance = Math.toRadians(lon2 - lon1);
-
-        double a = Math.sin(latDistance / 2) * Math.sin(latDistance / 2)
-                + Math.cos(Math.toRadians(lat1))
-                * Math.cos(Math.toRadians(lat2))
-                * Math.sin(lonDistance / 2)
-                * Math.sin(lonDistance / 2);
-
-        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-        return earthRadiusKm * c;
-    }
-
-    private void appendReason(StringBuilder reason, String newReason) {
-        if (!reason.isEmpty()) {
-            reason.append(", ");
-        }
-
-        reason.append(newReason);
-    }
-
-    private record SuggestedCandidate(
-            TravelGroupMember otherMembership,
-            int matchScore,
-            String reason
-    ) {
+    private LocalDateTime safeDate(LocalDateTime dateTime) {
+        return dateTime == null ? LocalDateTime.MAX : dateTime;
     }
 }
