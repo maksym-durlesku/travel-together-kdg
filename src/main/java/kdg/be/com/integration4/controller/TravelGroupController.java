@@ -33,10 +33,31 @@ public class TravelGroupController {
     }
 
     @GetMapping
-    public String getAllTravelGroups(Model model) {
+    public String getAllTravelGroups(@RequestParam(required = false) String search,
+                                     @RequestParam(defaultValue = "ALL") String transportType,
+                                     @RequestParam(defaultValue = "false") boolean mine,
+                                     @RequestParam(defaultValue = "false") boolean joined,
+                                     Model model) {
+
         Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
-        model.addAttribute("groups", travelGroupService.getAllTravelGroups());
+
+        List<TravelGroup> groups = travelGroupService.getFilteredTravelGroups(
+                search,
+                transportType,
+                mine,
+                joined,
+                currentUserId
+        );
+
+        model.addAttribute("groups", groups);
         model.addAttribute("currentUserId", currentUserId);
+
+        model.addAttribute("search", search == null ? "" : search);
+        model.addAttribute("transportTypeFilter", transportType);
+        model.addAttribute("mine", mine);
+        model.addAttribute("joined", joined);
+        model.addAttribute("transportTypes", TransportType.values());
+
         return "travel-groups/travel-groups";
     }
 
@@ -72,8 +93,7 @@ public class TravelGroupController {
             model.addAttribute("messages", messageService.getMessages(id));
         }
 
-        model.addAttribute("currentUserId",
-                authenticatedUserService.getCurrentCustomUser().getUserId());
+        model.addAttribute("currentUserId", currentUserId);
 
         return "travel-groups/travel-group-details";
     }

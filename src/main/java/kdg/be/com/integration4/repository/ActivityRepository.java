@@ -5,11 +5,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-public interface
-ActivityRepository extends JpaRepository<Activity, Long> {
+public interface ActivityRepository extends JpaRepository<Activity, Long> {
 
     @Query("""
         select a
@@ -22,9 +22,19 @@ ActivityRepository extends JpaRepository<Activity, Long> {
     void deleteAllByCreator_Id(Long creatorId);
 
     @Query("""
-    select a
-    from Activity a
-    where a.creator.id = :userId
-""")
+        select a
+        from Activity a
+        where a.creator.id = :userId
+    """)
     List<Activity> findAllByCreatorId(Long userId);
+
+    @Query("""
+        select a
+        from Activity a
+        left join fetch a.creator
+        where a.creator.id = :userId
+          and a.startTime > :now
+        order by a.startTime asc
+    """)
+    List<Activity> findUpcomingCreatedByUserId(Long userId, LocalDateTime now);
 }

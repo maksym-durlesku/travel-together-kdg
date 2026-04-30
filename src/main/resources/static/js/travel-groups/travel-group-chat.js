@@ -6,6 +6,19 @@ const messagesContainer = document.querySelector('#messages');
 const groupId = form?.getAttribute('data-group-id');
 const currentUserId = Number(messagesContainer?.getAttribute('data-current-user-id'));
 
+function scrollMessagesToBottom() {
+    if (!messagesContainer) {
+        return;
+    }
+
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function removeEmptyMessage() {
+    const emptyMessage = messagesContainer?.querySelector('.chat-empty');
+    emptyMessage?.remove();
+}
+
 function renderMessage(message) {
     const isOwn = message.senderId === currentUserId;
 
@@ -30,7 +43,10 @@ function renderMessage(message) {
     meta.className = 'message-meta';
 
     const date = new Date(message.sentAt);
-    meta.textContent = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    meta.textContent = date.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
 
     bubble.appendChild(text);
     bubble.appendChild(meta);
@@ -39,11 +55,16 @@ function renderMessage(message) {
     return wrapper;
 }
 
+window.addEventListener('load', scrollMessagesToBottom);
+
 form?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const content = input.value.trim();
-    if (!content) return;
+
+    if (!content) {
+        return;
+    }
 
     const response = await fetch(`/api/travel-groups/${groupId}/messages`, {
         method: 'POST',
@@ -57,8 +78,14 @@ form?.addEventListener('submit', async (e) => {
     if (response.ok) {
         const message = await response.json();
         const messageElement = renderMessage(message);
+
+        removeEmptyMessage();
         messagesContainer.appendChild(messageElement);
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        scrollMessagesToBottom();
+
         input.value = "";
+        input.focus();
+    } else {
+        alert('Could not send message.');
     }
 });

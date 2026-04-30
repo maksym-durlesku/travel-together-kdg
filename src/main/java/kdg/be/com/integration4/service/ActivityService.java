@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -39,6 +40,78 @@ public class ActivityService {
 
     public List<Activity> getAllActivities() {
         return activityRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Activity> getFilteredActivities(String search,
+                                                String verification,
+                                                String time,
+                                                boolean mine,
+                                                Long currentUserId) {
+        LocalDateTime now = LocalDateTime.now();
+
+        String cleanSearch = search == null ? "" : search.trim().toLowerCase();
+
+        String verificationFilter = verification == null || verification.isBlank()
+                ? "ALL"
+                : verification.toUpperCase();
+
+        String timeFilter = time == null || time.isBlank()
+                ? "ALL"
+                : time.toUpperCase();
+
+        return activityRepository.findAll()
+                .stream()
+                .filter(activity -> matchesSearch(activity, cleanSearch))
+                .filter(activity -> matchesVerification(activity, verificationFilter))
+                .filter(activity -> matchesTime(activity, timeFilter, now))
+                .filter(activity -> matchesCreator(activity, mine, currentUserId))
+                .sorted(Comparator.comparing(Activity::getStartTime))
+                .toList();
+    }
+
+    private boolean matchesSearch(Activity activity, String search) {
+        if (search == null || search.isBlank()) {
+            return true;
+        }
+
+        return containsIgnoreCase(activity.getTitle(), search)
+                || containsIgnoreCase(activity.getDescription(), search)
+                || containsIgnoreCase(activity.getLocationLabel(), search);
+    }
+
+    private boolean matchesVerification(Activity activity, String verificationFilter) {
+        return switch (verificationFilter) {
+            case "VERIFIED" -> activity.isVerified();
+            case "UNVERIFIED" -> !activity.isVerified();
+            default -> true;
+        };
+    }
+
+    private boolean matchesTime(Activity activity, String timeFilter, LocalDateTime now) {
+        if (activity.getStartTime() == null) {
+            return false;
+        }
+
+        return switch (timeFilter) {
+            case "UPCOMING" -> activity.getStartTime().isAfter(now);
+            case "PAST" -> !activity.getStartTime().isAfter(now);
+            default -> true;
+        };
+    }
+
+    private boolean matchesCreator(Activity activity, boolean mine, Long currentUserId) {
+        if (!mine) {
+            return true;
+        }
+
+        return activity.getCreator() != null
+                && activity.getCreator().getId() != null
+                && activity.getCreator().getId().equals(currentUserId);
+    }
+
+    private boolean containsIgnoreCase(String value, String search) {
+        return value != null && value.toLowerCase().contains(search);
     }
 
     @Transactional

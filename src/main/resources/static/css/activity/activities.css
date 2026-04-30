@@ -6,8 +6,17 @@
     letter-spacing: -0.5px;
 }
 
+.activity-filter-card {
+    border-radius: 1rem;
+}
+
+.activity-filter-card .form-label {
+    font-size: 0.9rem;
+}
+
 .activity-card {
     transition: all 0.2s ease;
+    border-radius: 1rem;
 }
 
 .activity-card:hover {
@@ -38,4 +47,10 @@
 .activities-page .btn-outline-danger:hover {
     background-color: #dc3545;
     color: white;
+}
+
+@media (max-width: 767px) {
+    .activity-filter-card .btn {
+        width: 100%;
+    }
 }

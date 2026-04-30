@@ -73,11 +73,12 @@ public class FriendController {
         List<Friend> incoming = friendService.getIncomingRequests();
         List<Friend> outgoing = friendService.getOutgoingRequests();
 
+        User currentUser = userService.getCurrentUser();
+
         model.addAttribute("friends", friends);
         model.addAttribute("incomingRequests", incoming);
         model.addAttribute("outgoingRequests", outgoing);
-
-        model.addAttribute("currentUserId", userService.getCurrentUser().getId());
+        model.addAttribute("currentUserId", currentUser.getId());
 
         return "friends/friends";
     }

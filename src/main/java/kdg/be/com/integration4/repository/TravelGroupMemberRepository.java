@@ -5,6 +5,7 @@ import kdg.be.com.integration4.domain.TravelGroupMember.TravelGroupMemberId;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,6 +38,48 @@ public interface TravelGroupMemberRepository extends JpaRepository<TravelGroupMe
             where m.user.id = :userId
             """)
     List<TravelGroupMember> findAllByUserIdWithTravelGroup(Long userId);
+
+    @Query("""
+            select distinct m
+            from TravelGroupMember m
+            join fetch m.user u
+            join fetch m.travelGroup tg
+            join fetch tg.activity a
+            left join fetch tg.route
+            left join fetch m.route
+            where u.id = :userId
+              and a.startTime > :now
+            order by a.startTime asc
+            """)
+    List<TravelGroupMember> findUpcomingByUserId(Long userId, LocalDateTime now);
+
+    @Query("""
+            select distinct m
+            from TravelGroupMember m
+            join fetch m.user u
+            join fetch m.travelGroup tg
+            join fetch tg.activity a
+            left join fetch tg.route
+            left join fetch m.route
+            where u.id <> :userId
+              and a.startTime > :now
+            order by a.startTime asc
+            """)
+    List<TravelGroupMember> findUpcomingForOtherUsers(Long userId, LocalDateTime now);
+
+    @Query("""
+            select distinct m
+            from TravelGroupMember m
+            join fetch m.user u
+            join fetch m.travelGroup tg
+            join fetch tg.activity a
+            left join fetch tg.route
+            left join fetch m.route
+            where u.id in :userIds
+              and a.startTime > :now
+            order by a.startTime asc
+            """)
+    List<TravelGroupMember> findUpcomingByUserIds(List<Long> userIds, LocalDateTime now);
 
     void deleteAllByTravelGroup_Id(Long travelGroupId);
 

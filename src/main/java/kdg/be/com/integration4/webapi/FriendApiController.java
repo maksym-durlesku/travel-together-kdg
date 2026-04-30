@@ -33,4 +33,10 @@ public class FriendApiController {
 
         return ResponseEntity.ok("OUTGOING");
     }
+
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<Void> removeFriend(@PathVariable Long userId) {
+        friendService.removeFriend(userId);
+        return ResponseEntity.noContent().build();
+    }
 }

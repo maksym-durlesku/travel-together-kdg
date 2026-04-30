@@ -3,11 +3,14 @@ package kdg.be.com.integration4.controller;
 import kdg.be.com.integration4.controller.mapper.ActivityDetailsMapper;
 import kdg.be.com.integration4.controller.viewmodel.ActivityDetailsViewModel;
 import kdg.be.com.integration4.domain.Activity;
+import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.service.ActivityService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("/activities")
@@ -26,8 +29,29 @@ public class ActivityController {
     }
 
     @GetMapping
-    public String getAllActivities(Model model) {
-        model.addAttribute("activities", activityService.getAllActivities());
+    public String getAllActivities(@RequestParam(required = false) String search,
+                                   @RequestParam(defaultValue = "ALL") String verification,
+                                   @RequestParam(defaultValue = "ALL") String time,
+                                   @RequestParam(defaultValue = "false") boolean mine,
+                                   Model model) {
+
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        List<Activity> activities = activityService.getFilteredActivities(
+                search,
+                verification,
+                time,
+                mine,
+                currentUser.getId()
+        );
+
+        model.addAttribute("activities", activities);
+
+        model.addAttribute("search", search == null ? "" : search);
+        model.addAttribute("verification", verification);
+        model.addAttribute("time", time);
+        model.addAttribute("mine", mine);
+
         return "activity/activities";
     }
 

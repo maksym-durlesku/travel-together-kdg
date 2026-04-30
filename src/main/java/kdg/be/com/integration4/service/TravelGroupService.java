@@ -1,17 +1,26 @@
 package kdg.be.com.integration4.service;
 
-import kdg.be.com.integration4.domain.*;
+import kdg.be.com.integration4.domain.Activity;
+import kdg.be.com.integration4.domain.Route;
+import kdg.be.com.integration4.domain.TravelGroup;
+import kdg.be.com.integration4.domain.TravelGroupMember;
+import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.domain.enums.UserRole;
-import kdg.be.com.integration4.repository.*;
+import kdg.be.com.integration4.repository.ActivityRepository;
+import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
+import kdg.be.com.integration4.repository.TravelGroupMessageRepository;
+import kdg.be.com.integration4.repository.TravelGroupRepository;
+import kdg.be.com.integration4.repository.UserRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
-import kdg.be.com.integration4.webapi.dto.users.MemberDto;
 import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupMembershipDto;
+import kdg.be.com.integration4.webapi.dto.users.MemberDto;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -45,6 +54,80 @@ public class TravelGroupService {
     @Transactional(readOnly = true)
     public List<TravelGroup> getAllTravelGroups() {
         return travelGroupRepository.findAllWithActivity();
+    }
+
+    @Transactional(readOnly = true)
+    public List<TravelGroup> getFilteredTravelGroups(String search,
+                                                     String transportType,
+                                                     boolean mine,
+                                                     boolean joined,
+                                                     Long currentUserId) {
+        String cleanSearch = search == null ? "" : search.trim().toLowerCase();
+
+        String transportFilter = transportType == null || transportType.isBlank()
+                ? "ALL"
+                : transportType.toUpperCase();
+
+        return travelGroupRepository.findAllWithActivity()
+                .stream()
+                .filter(group -> matchesSearch(group, cleanSearch))
+                .filter(group -> matchesTransportType(group, transportFilter))
+                .filter(group -> matchesCreator(group, mine, currentUserId))
+                .filter(group -> matchesJoined(group, joined, currentUserId))
+                .sorted(Comparator.comparing(
+                        group -> group.getActivity() != null && group.getActivity().getStartTime() != null
+                                ? group.getActivity().getStartTime()
+                                : LocalDateTime.MAX
+                ))
+                .toList();
+    }
+
+    private boolean matchesSearch(TravelGroup group, String search) {
+        if (search == null || search.isBlank()) {
+            return true;
+        }
+
+        Activity activity = group.getActivity();
+
+        return containsIgnoreCase(group.getTransportType() == null ? null : group.getTransportType().name(), search)
+                || containsIgnoreCase(activity == null ? null : activity.getTitle(), search)
+                || containsIgnoreCase(activity == null ? null : activity.getDescription(), search)
+                || containsIgnoreCase(activity == null ? null : activity.getLocationLabel(), search);
+    }
+
+    private boolean matchesTransportType(TravelGroup group, String transportFilter) {
+        if (transportFilter == null || transportFilter.equals("ALL")) {
+            return true;
+        }
+
+        return group.getTransportType() != null
+                && group.getTransportType().name().equals(transportFilter);
+    }
+
+    private boolean matchesCreator(TravelGroup group, boolean mine, Long currentUserId) {
+        if (!mine) {
+            return true;
+        }
+
+        return group.getCreator() != null
+                && group.getCreator().getId() != null
+                && group.getCreator().getId().equals(currentUserId);
+    }
+
+    private boolean matchesJoined(TravelGroup group, boolean joined, Long currentUserId) {
+        if (!joined) {
+            return true;
+        }
+
+        if (group.getId() == null || currentUserId == null) {
+            return false;
+        }
+
+        return travelGroupMemberRepository.isUserInGroup(currentUserId, group.getId());
+    }
+
+    private boolean containsIgnoreCase(String value, String search) {
+        return value != null && value.toLowerCase().contains(search);
     }
 
     @Transactional(readOnly = true)
@@ -82,7 +165,23 @@ public class TravelGroupService {
         travelGroup.setCreator(creator);
         travelGroup.setCreatedAt(LocalDateTime.now());
 
-        return travelGroupRepository.save(travelGroup);
+        TravelGroup savedTravelGroup = travelGroupRepository.save(travelGroup);
+
+        boolean alreadyMember = travelGroupMemberRepository.isUserInGroup(
+                creator.getId(),
+                savedTravelGroup.getId()
+        );
+
+        if (!alreadyMember) {
+            TravelGroupMember creatorMember = new TravelGroupMember();
+            creatorMember.setUser(creator);
+            creatorMember.setTravelGroup(savedTravelGroup);
+            creatorMember.setRoute(route);
+
+            travelGroupMemberRepository.save(creatorMember);
+        }
+
+        return savedTravelGroup;
     }
 
     @Transactional
@@ -112,6 +211,7 @@ public class TravelGroupService {
             member.setUser(currentUser);
             member.setTravelGroup(travelGroup);
             member.setRoute(travelGroup.getRoute());
+
             travelGroupMemberRepository.save(member);
         }
 
@@ -123,7 +223,7 @@ public class TravelGroupService {
                 members.stream()
                         .map(m -> new MemberDto(
                                 m.getUser().getId(),
-                                m.getUser().getFirstName() + " " + m.getUser().getLastName()
+                                getFullName(m.getUser())
                         ))
                         .toList()
         );
@@ -133,10 +233,11 @@ public class TravelGroupService {
     public TravelGroupMembershipDto leaveTravelGroup(Long travelGroupId) {
         User currentUser = authenticatedUserService.getCurrentUser();
 
-        if (travelGroupMemberRepository
-                .isUserInGroup(currentUser.getId(), travelGroupId)) {
-            travelGroupMemberRepository
-                    .deleteByUser_IdAndTravelGroup_Id(currentUser.getId(), travelGroupId);
+        if (travelGroupMemberRepository.isUserInGroup(currentUser.getId(), travelGroupId)) {
+            travelGroupMemberRepository.deleteByUser_IdAndTravelGroup_Id(
+                    currentUser.getId(),
+                    travelGroupId
+            );
         }
 
         List<TravelGroupMember> members = getMembers(travelGroupId);
@@ -147,7 +248,7 @@ public class TravelGroupService {
                 members.stream()
                         .map(m -> new MemberDto(
                                 m.getUser().getId(),
-                                m.getUser().getFirstName() + " " + m.getUser().getLastName()
+                                getFullName(m.getUser())
                         ))
                         .toList()
         );
@@ -166,6 +267,7 @@ public class TravelGroupService {
         return travelGroupMemberRepository.findAllByTravelGroupIdWithUser(travelGroupId);
     }
 
+    @Transactional(readOnly = true)
     public List<TravelGroup> getTravelGroupsByTransportType(TransportType transportType) {
         return travelGroupRepository.findByTransportType(transportType);
     }
@@ -175,9 +277,7 @@ public class TravelGroupService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found."));
 
         if (applicationUser.getUserRole() == UserRole.SUPER_ADMIN ||
-                applicationUser.getUserRole() == UserRole.ADMIN
-//                || applicationUser.getUserRole() == UserRole.MODERATOR
-        ) {
+                applicationUser.getUserRole() == UserRole.ADMIN) {
             return true;
         }
 
@@ -191,5 +291,18 @@ public class TravelGroupService {
     @Transactional(readOnly = true)
     public List<TravelGroup> getGroupsCreatedByUser(Long userId) {
         return travelGroupRepository.findAllByCreatorIdWithDetails(userId);
+    }
+
+    private String getFullName(User user) {
+        String firstName = user.getFirstName() == null ? "" : user.getFirstName();
+        String lastName = user.getLastName() == null ? "" : user.getLastName();
+
+        String fullName = (firstName + " " + lastName).trim();
+
+        if (fullName.isBlank()) {
+            return user.getEmail() == null ? "Unknown user" : user.getEmail();
+        }
+
+        return fullName;
     }
 }
