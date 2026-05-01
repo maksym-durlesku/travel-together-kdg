@@ -63,6 +63,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const activityId = updateActivityForm.dataset.activityId;
             const status = document.querySelector('#update-activity-status');
+            const isAdmin = updateActivityForm.dataset.isAdmin === 'true';
+            const endpoint = isAdmin
+                ? `/api/activities/${activityId}`
+                : `/api/activities/${activityId}/own`;
 
             const title = document.querySelector('input[name="title"]')?.value ?? '';
             const description = document.querySelector('textarea[name="description"]')?.value ?? '';
@@ -97,7 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
             try {
                 status.textContent = "Saving...";
 
-                const response = await fetch(`/api/activities/${activityId}`, {
+                const response = await fetch(endpoint, {
                     method: "PATCH",
                     headers: {
                         "Content-Type": "application/json",

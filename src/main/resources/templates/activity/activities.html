@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 <head>
     <th:block th:insert="~{fragments/heading :: heading('Activities')}"/>
 
@@ -157,7 +157,7 @@
 
                     <button type="button"
                             class="btn btn-outline-danger w-100 delete-activity-button"
-                            th:if="${@activityService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, activity.id)}"
+                            th:if="${@activityService.canDelete(activity.id)}"
                             th:attr="data-activity-id=${activity.id}">
                         Delete
                     </button>

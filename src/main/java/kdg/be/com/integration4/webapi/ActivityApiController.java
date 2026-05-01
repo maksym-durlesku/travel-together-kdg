@@ -47,7 +47,7 @@ public class ActivityApiController {
         try {
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(ActivityDto.fromActivity(
-                            activityService.createActivity(dto.title(), dto.description(), dto.location().getLatitude(), dto.location().getLongitude(), dto.location().getLabel(), dto.startTime(), dto.endTime(), dto.verified(), dto.startTime())));
+                            activityService.createActivity(dto.title(), dto.description(), dto.location().getLatitude(), dto.location().getLongitude(), dto.location().getLabel(), dto.startTime(), dto.endTime(), dto.verified())));
         } catch (Exception e) {
             e.printStackTrace();
             throw e;
@@ -78,5 +78,21 @@ public class ActivityApiController {
     public ResponseEntity<Void> verifyActivity(@PathVariable Long id, @RequestBody @Valid VerifyDto dto) {
         activityService.updateVerified(id, dto.verified());
         return ResponseEntity.ok().build();
+    }
+
+    @PatchMapping("/{id}/own")
+    public ResponseEntity<ActivityDto> updateOwnActivity(@PathVariable Long id,
+                                                         @RequestBody @Valid UpdateActivityDto dto) {
+        Activity updatedActivity = activityService.updateOwnActivity(
+                id,
+                dto.title(),
+                dto.description(),
+                dto.location().getLatitude(),
+                dto.location().getLongitude(),
+                dto.location().getLabel(),
+                dto.startTime(),
+                dto.endTime()
+        );
+        return ResponseEntity.ok(ActivityDto.fromActivity(updatedActivity));
     }
 }

@@ -3,17 +3,13 @@
 
 <head>
     <th:block th:insert="~{fragments/heading :: heading('Activity Details')}"/>
-
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <link rel="stylesheet" th:href="@{/css/general/styles.css}">
     <link rel="stylesheet" th:href="@{/css/fragments/navbar.css}">
     <link rel="stylesheet" th:href="@{/css/activity/activity-details.css}">
     <link rel="stylesheet" th:href="@{/css/fragments/footer.css}">
-
     <script type="module" th:src="@{/js/activity/activity-details.js}"></script>
     <script th:src="@{/js/activity/location-search.js}" defer></script>
-
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
@@ -29,57 +25,42 @@
     </a>
 
     <div class="card activity-details-card shadow-sm mb-4">
-        <div class="card-header">
-            Activity Details
-        </div>
-
+        <div class="card-header">Activity Details</div>
         <div class="card-body">
 
             <h2 class="activity-title" th:text="${activity.title}"></h2>
-
             <p class="text-muted" th:text="${activity.description}"></p>
-
             <hr>
 
             <div class="detail-row">
                 <span class="detail-label">Start</span>
                 <span th:text="${activity.startTimeDisplay}"></span>
             </div>
-
             <div class="detail-row">
                 <span class="detail-label">End</span>
                 <span th:text="${activity.endTimeDisplay}"></span>
             </div>
-
             <div class="detail-row">
                 <span class="detail-label">Created At</span>
                 <span th:text="${activity.createdAtDisplay}"></span>
             </div>
-
             <div class="detail-row">
                 <span class="detail-label">Location</span>
                 <span th:text="${activity.locationDisplay}"></span>
             </div>
-
             <div class="detail-row">
                 <span class="detail-label">Creator</span>
-
                 <a th:if="${activity.creatorId != null}"
                    th:href="@{/profile/{id}(id=${activity.creatorId})}"
-                   th:text="${activity.creatorDisplay}">
-                </a>
-
+                   th:text="${activity.creatorDisplay}"></a>
                 <span th:if="${activity.creatorId == null}"
-                      th:text="${activity.creatorDisplay}">
-                </span>
+                      th:text="${activity.creatorDisplay}"></span>
             </div>
-
             <div class="detail-row">
                 <span class="detail-label">Verified</span>
                 <span th:text="${activity.verified} ? Yes : No"></span>
             </div>
 
-            <!-- MAP -->
             <div class="card shadow-sm mt-4">
                 <div class="card-header">Location Map</div>
                 <div class="card-body p-0">
@@ -93,102 +74,98 @@
         </div>
     </div>
 
-    <div class="card update-activity-card shadow-sm" th:if="${activity.canModify or #authorization.expression('hasRole(''MODERATOR'')')}">
-        <div class="card-header">
-            Update Activity
-        </div>
+    <!--
+        canEdit  = ADMIN, SUPER_ADMIN, or USER who owns the activity
+        canVerify = ADMIN, SUPER_ADMIN, MODERATOR
+    -->
+    <th:block th:with="
+    isAdmin=${#authorization.expression('hasAnyRole(''SUPER_ADMIN'',''ADMIN'')')},
+    isModerator=${#authorization.expression('hasRole(''MODERATOR'')')},
+    isOwner=${activity.canModify},
+    canEdit=${isAdmin or isOwner},
+    canVerify=${isAdmin or isModerator}">
 
-        <div class="card-body">
-            <form id="update-activity-form"
-                  th:attr="data-activity-id=${activity.id}">
+        <div class="card update-activity-card shadow-sm"
+             th:if="${canEdit or canVerify}">
+            <div class="card-header">Update Activity</div>
+            <div class="card-body">
+                <form id="update-activity-form"
+                      th:attr="data-activity-id=${activity.id},
+               data-is-admin=${#authorization.expression('hasAnyRole(''SUPER_ADMIN'',''ADMIN'')')}">
 
-                <div class="mb-3" sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
-                    <label class="form-label">Title</label>
-                    <input type="text"
-                           name="title"
-                           class="form-control"
-                           th:value="${activity.title}"
-                           required>
-                </div>
+                    <!-- Title, description, location, times: ADMIN/SUPER_ADMIN or owner USER -->
+                    <th:block th:if="${canEdit}">
 
-                <div class="mb-3" sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
-                    <label class="form-label">Description</label>
-                    <textarea name="description"
-                              class="form-control"
-                              rows="3"
-                              required
-                              th:text="${activity.description}"></textarea>
-                </div>
+                        <div class="mb-3">
+                            <label class="form-label">Title</label>
+                            <input type="text" name="title" class="form-control"
+                                   th:value="${activity.title}" required>
+                        </div>
 
-                <div class="col-12" sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
-                    <label class="form-label fw-semibold">Location</label>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea name="description" class="form-control"
+                                      rows="3" required
+                                      th:text="${activity.description}"></textarea>
+                        </div>
 
-                    <input type="text"
-                           id="location"
-                           name="location"
-                           class="form-control"
-                           placeholder="Enter location"
-                           th:value="${activity.locationLabel}"
-                           required>
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-semibold">Location</label>
+                            <input type="text" id="location" name="location"
+                                   class="form-control" placeholder="Enter location"
+                                   th:value="${activity.locationLabel}" required>
+                            <input type="hidden" id="lat" name="lat" th:value="${locationX}">
+                            <input type="hidden" id="lon" name="lon" th:value="${locationY}">
+                            <div id="locationSuggestions"
+                                 class="list-group position-absolute"
+                                 style="z-index: 1000;"></div>
+                        </div>
 
-                    <input type="hidden" id="lat" name="lat" th:value="${locationX}">
-                    <input type="hidden" id="lon" name="lon" th:value="${locationY}">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Start Time</label>
+                                <input type="datetime-local" name="startTime"
+                                       class="form-control"
+                                       th:value="${activity.startTimeValue}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">End Time</label>
+                                <input type="datetime-local" name="endTime"
+                                       class="form-control"
+                                       th:value="${activity.endTimeValue}" required>
+                            </div>
+                        </div>
 
-                    <div id="locationSuggestions"
-                         class="list-group position-absolute"
-                         style="z-index: 1000;"></div>
-                </div>
+                    </th:block>
 
-                <div class="row mt-3" sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
-                    <div class="col-md-6">
-                        <label class="form-label">Start Time</label>
-                        <input type="datetime-local"
-                               name="startTime"
-                               class="form-control"
-                               th:value="${activity.startTimeValue}"
-                               required>
+                    <!-- Verified checkbox: ADMIN, SUPER_ADMIN, MODERATOR only -->
+                    <div class="form-check mt-3" th:if="${canVerify}">
+                        <input class="form-check-input" type="checkbox"
+                               name="verified" id="verifiedEdit"
+                               th:checked="${activity.verified}">
+                        <label class="form-check-label" for="verifiedEdit">Verified</label>
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">End Time</label>
-                        <input type="datetime-local"
-                               name="endTime"
-                               class="form-control"
-                               th:value="${activity.endTimeValue}"
-                               required>
-                    </div>
-                </div>
+                    <!-- Submit button: ADMIN/SUPER_ADMIN or owner USER -->
+                    <button type="submit" class="btn btn-primary mt-3"
+                            th:if="${canEdit}">
+                        Update Activity
+                    </button>
 
-                <div class="form-check mt-3">
-                    <input class="form-check-input"
-                           type="checkbox"
-                           name="verified"
-                           id="verifiedEdit"
-                           th:checked="${activity.verified}">
+                    <!-- Verify-only button: MODERATOR only (not ADMIN/SUPER_ADMIN, they use submit above) -->
+                    <button type="button" id="verify-btn" class="btn btn-primary mt-3"
+                            th:attr="data-id=${activity.id}"
+                            th:if="${canVerify and !canEdit}">
+                        Update Verification
+                    </button>
 
-                    <label class="form-check-label" for="verifiedEdit">
-                        Verified
-                    </label>
-                </div>
+                    <div id="update-activity-status" class="mt-2 text-muted"></div>
 
-                <button type="submit"
-                        class="btn btn-primary mt-3"
-                        sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
-                    Update Activity
-                </button>
-
-                <button type="button" id="verify-btn" class="btn btn-primary mt-3"
-                        th:attr="data-id=${activity.id}"
-                        sec:authorize="hasRole('MODERATOR') and !hasAnyRole('SUPER_ADMIN', 'ADMIN')">
-                    Update Verification
-                </button>
-
-                <div id="update-activity-status"
-                     class="mt-2 text-muted"></div>
-
-            </form>
+                </form>
+            </div>
         </div>
-    </div>
+
+    </th:block>
 
 </main>
 

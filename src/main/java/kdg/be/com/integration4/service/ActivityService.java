@@ -128,10 +128,18 @@ public class ActivityService {
                                    String locationLabel,
                                    LocalDateTime startTime,
                                    LocalDateTime endTime,
-                                   boolean verified,
-                                   LocalDateTime createdAt) {
+                                   boolean verified) {
 
         User creator = authenticatedUserService.getCurrentUser();
+
+        boolean finalVerified = false;
+
+        if (creator.getUserRole() == UserRole.ADMIN ||
+                creator.getUserRole() == UserRole.SUPER_ADMIN ||
+                creator.getUserRole() == UserRole.MODERATOR) {
+
+            finalVerified = verified;
+        }
 
         Activity activity = new Activity();
         activity.setTitle(title);
@@ -141,7 +149,7 @@ public class ActivityService {
         activity.setLocationLabel(locationLabel);
         activity.setStartTime(startTime);
         activity.setEndTime(endTime);
-        activity.setVerified(verified);
+        activity.setVerified(finalVerified);
         activity.setCreatedAt(LocalDateTime.now());
         activity.setCreator(creator);
 
@@ -176,6 +184,31 @@ public class ActivityService {
     }
 
     @Transactional
+    @PreAuthorize("@activityService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, #activityId)")
+    public Activity updateOwnActivity(Long activityId,
+                                      String title,
+                                      String description,
+                                      double latitude,
+                                      double longitude,
+                                      String locationLabel,
+                                      LocalDateTime startTime,
+                                      LocalDateTime endTime) {
+
+        Activity activity = activityRepository.findById(activityId)
+                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+
+        activity.setTitle(title);
+        activity.setDescription(description);
+        activity.setLatitude(latitude);
+        activity.setLongitude(longitude);
+        activity.setLocationLabel(locationLabel);
+        activity.setStartTime(startTime);
+        activity.setEndTime(endTime);
+
+        return activityRepository.save(activity);
+    }
+
+    @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN', 'SUPER_ADMIN')")
     public Activity updateVerified(Long activityId, boolean verified) {
 
@@ -188,7 +221,7 @@ public class ActivityService {
     }
 
     @Transactional
-    @PreAuthorize("@activityService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, #id)")
+    @PreAuthorize("@activityService.canDelete(#id)")
     public void deleteActivity(Long id) {
         Activity activity = activityRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
@@ -205,24 +238,41 @@ public class ActivityService {
     }
 
     public boolean canModify(Long userId, Long activityId) {
-        User applicationUser = userRepository.findById(userId)
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found."));
 
-        if (applicationUser.getUserRole() == UserRole.SUPER_ADMIN ||
-                applicationUser.getUserRole() == UserRole.ADMIN ||
-                applicationUser.getUserRole() == UserRole.MODERATOR) {
+        // ADMIN & SUPER_ADMIN can edit everything
+        if (user.getUserRole() == UserRole.SUPER_ADMIN ||
+                user.getUserRole() == UserRole.ADMIN) {
+            return true;
+        }
+
+        // MODERATOR & USER → only their own activities
+        Activity activity = activityRepository.findByIdWithCreator(activityId)
+                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+
+        return activity.getCreator() != null &&
+                activity.getCreator().getId().equals(userId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Activity> getActivitiesCreatedByUser(Long userId) {
+        return activityRepository.findAllByCreatorId(userId);
+    }
+
+    public boolean canDelete(Long activityId) {
+        User user = authenticatedUserService.getCurrentUser();
+
+        if (user.getUserRole() == UserRole.ADMIN ||
+                user.getUserRole() == UserRole.SUPER_ADMIN ||
+                user.getUserRole() == UserRole.MODERATOR) {
             return true;
         }
 
         Activity activity = activityRepository.findByIdWithCreator(activityId)
                 .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
 
-        return activity.getCreator() != null
-                && activity.getCreator().getId().equals(userId);
-    }
-
-    @Transactional(readOnly = true)
-    public List<Activity> getActivitiesCreatedByUser(Long userId) {
-        return activityRepository.findAllByCreatorId(userId);
+        return activity.getCreator() != null &&
+                activity.getCreator().getId().equals(user.getId());
     }
 }
