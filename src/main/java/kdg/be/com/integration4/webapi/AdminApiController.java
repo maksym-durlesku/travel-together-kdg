@@ -6,6 +6,8 @@ import kdg.be.com.integration4.service.ReportService;
 import kdg.be.com.integration4.service.UserService;
 import kdg.be.com.integration4.webapi.dto.analytics.AdminAnalyticsDto;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2OverTimeDto;
+import kdg.be.com.integration4.webapi.dto.analytics.Co2PerActivityDto;
+import kdg.be.com.integration4.webapi.dto.analytics.Co2PerUserDto;
 import kdg.be.com.integration4.webapi.dto.users.AdminActionDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -64,5 +66,18 @@ public class AdminApiController {
     public List<Co2OverTimeDto> getCo2OverTime(
             @RequestParam(defaultValue = "MONTHLY") String period) {
         return adminAnalyticsService.getCo2OverTime(period);
+    }
+
+    @GetMapping("/analytics/co2-per-user")
+    public List<Co2PerUserDto> getCo2PerUser() {
+        return adminAnalyticsService.getCo2PerUser(
+                adminAnalyticsService.getAllGroups()
+        );
+    }
+
+    @GetMapping("/analytics/co2-per-activity")
+    public List<Co2PerActivityDto> getCo2PerActivity() {
+        var groups = adminAnalyticsService.getAllGroups();
+        return adminAnalyticsService.getCo2PerActivity(groups);
     }
 }

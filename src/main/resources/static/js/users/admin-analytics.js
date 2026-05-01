@@ -6,6 +6,11 @@ function formatEnum(value) {
     return value.toLowerCase().replaceAll("_", " ").replace(/\b\w/g, c => c.toUpperCase());
 }
 
+window.toggleSection = function (id) {
+    const el = document.getElementById(id);
+    el.classList.toggle("d-none");
+};
+
 function loadAnalytics() {
 
     const period = periodSelect.value;
@@ -50,6 +55,40 @@ function loadAnalytics() {
             `;
         });
 
+    fetch(`/api/admin/analytics/co2-per-activity`)
+        .then(res => res.json())
+        .then(data => {
+            const list = document.getElementById("activity-list");
+            if (!list) return;
+            list.innerHTML = "";
+            data.forEach(item => {
+                const li = document.createElement("li");
+                li.className = "list-group-item d-flex justify-content-between";
+                li.innerHTML = `
+                    <span>${item.activityName}</span>
+                    <strong>${item.totalSavedKg.toFixed(1)} kg</strong>
+                `;
+                list.appendChild(li);
+            });
+        });
+
+    fetch(`/api/admin/analytics/co2-per-user`)
+        .then(res => res.json())
+        .then(data => {
+            const list = document.getElementById("user-list");
+            if (!list) return;
+            list.innerHTML = "";
+            data.forEach(item => {
+                const li = document.createElement("li");
+                li.className = "list-group-item d-flex justify-content-between";
+                li.innerHTML = `
+                    <span>${item.name}</span>
+                    <strong>${item.totalSavedKg.toFixed(1)} kg</strong>
+                `;
+                list.appendChild(li);
+            });
+        });
+
     fetch(`/api/admin/analytics/co2-over-time?period=${period}`)
         .then(res => res.json())
         .then(data => {
@@ -59,7 +98,7 @@ function loadAnalytics() {
             const labels = data.map(d => d.period);
             const baseline = data.map(d => d.baseline);
             const actual = data.map(d => d.actual);
-            const savings = data.map(d => d.baseline - d.actual);
+            const savings = data.map(d => Math.max(0, d.baseline - d.actual));
 
             const ctx = document.getElementById("co2Chart");
 
@@ -103,6 +142,27 @@ function loadAnalytics() {
                     plugins: {
                         legend: {
                             position: 'top'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const index = context.dataIndex;
+                                    const d = data[index];
+                                    return [
+                                        `${context.dataset.label}: ${context.raw.toFixed(1)} kg`,
+                                        `Events: ${d.eventsCount}`,
+                                        `Users: ${d.usersCount}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'CO₂ (kg)'
+                            }
                         }
                     }
                 }

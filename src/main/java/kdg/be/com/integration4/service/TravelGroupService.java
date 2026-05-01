@@ -41,7 +41,6 @@ public class TravelGroupService {
                               UserRepository userRepository,
                               TravelGroupMessageRepository travelGroupMessageRepository,
                               RouteService routeService) {
-
         this.travelGroupRepository = travelGroupRepository;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.authenticatedUserService = authenticatedUserService;
@@ -83,31 +82,25 @@ public class TravelGroupService {
     }
 
     private boolean matchesSearch(TravelGroup group, String search) {
-        if (search == null || search.isBlank()) {
-            return true;
-        }
+        if (search == null || search.isBlank()) return true;
 
         Activity activity = group.getActivity();
 
-        return containsIgnoreCase(group.getTransportType() == null ? null : group.getTransportType().name(), search)
-                || containsIgnoreCase(activity == null ? null : activity.getTitle(), search)
-                || containsIgnoreCase(activity == null ? null : activity.getDescription(), search)
-                || containsIgnoreCase(activity == null ? null : activity.getLocationLabel(), search);
+        return containsIgnoreCase(group.getTransportType() != null ? group.getTransportType().name() : null, search)
+                || containsIgnoreCase(activity != null ? activity.getTitle() : null, search)
+                || containsIgnoreCase(activity != null ? activity.getDescription() : null, search)
+                || containsIgnoreCase(activity != null ? activity.getLocationLabel() : null, search);
     }
 
     private boolean matchesTransportType(TravelGroup group, String transportFilter) {
-        if (transportFilter == null || transportFilter.equals("ALL")) {
-            return true;
-        }
+        if (transportFilter == null || transportFilter.equals("ALL")) return true;
 
         return group.getTransportType() != null
                 && group.getTransportType().name().equals(transportFilter);
     }
 
     private boolean matchesCreator(TravelGroup group, boolean mine, Long currentUserId) {
-        if (!mine) {
-            return true;
-        }
+        if (!mine) return true;
 
         return group.getCreator() != null
                 && group.getCreator().getId() != null
@@ -115,13 +108,9 @@ public class TravelGroupService {
     }
 
     private boolean matchesJoined(TravelGroup group, boolean joined, Long currentUserId) {
-        if (!joined) {
-            return true;
-        }
+        if (!joined) return true;
 
-        if (group.getId() == null || currentUserId == null) {
-            return false;
-        }
+        if (group.getId() == null || currentUserId == null) return false;
 
         return travelGroupMemberRepository.isUserInGroup(currentUserId, group.getId());
     }
@@ -137,12 +126,11 @@ public class TravelGroupService {
     }
 
     @Transactional
-    public TravelGroup createTravelGroup(
-            TransportType transportType,
-            Long activityId,
-            Double fromLat,
-            Double fromLon
-    ) {
+    public TravelGroup createTravelGroup(TransportType transportType,
+                                         Long activityId,
+                                         Double fromLat,
+                                         Double fromLon) {
+
         User creator = authenticatedUserService.getCurrentUser();
 
         Activity activity = activityRepository.findById(activityId)
@@ -167,17 +155,11 @@ public class TravelGroupService {
 
         TravelGroup savedTravelGroup = travelGroupRepository.save(travelGroup);
 
-        boolean alreadyMember = travelGroupMemberRepository.isUserInGroup(
-                creator.getId(),
-                savedTravelGroup.getId()
-        );
-
-        if (!alreadyMember) {
+        if (!travelGroupMemberRepository.isUserInGroup(creator.getId(), savedTravelGroup.getId())) {
             TravelGroupMember creatorMember = new TravelGroupMember();
             creatorMember.setUser(creator);
             creatorMember.setTravelGroup(savedTravelGroup);
             creatorMember.setRoute(route);
-
             travelGroupMemberRepository.save(creatorMember);
         }
 
@@ -203,15 +185,11 @@ public class TravelGroupService {
         TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
                 .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
 
-        boolean alreadyMember = travelGroupMemberRepository
-                .isUserInGroup(currentUser.getId(), travelGroupId);
-
-        if (!alreadyMember) {
+        if (!travelGroupMemberRepository.isUserInGroup(currentUser.getId(), travelGroupId)) {
             TravelGroupMember member = new TravelGroupMember();
             member.setUser(currentUser);
             member.setTravelGroup(travelGroup);
             member.setRoute(travelGroup.getRoute());
-
             travelGroupMemberRepository.save(member);
         }
 
@@ -232,6 +210,9 @@ public class TravelGroupService {
     @Transactional
     public TravelGroupMembershipDto leaveTravelGroup(Long travelGroupId) {
         User currentUser = authenticatedUserService.getCurrentUser();
+
+        TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
+                .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
 
         if (travelGroupMemberRepository.isUserInGroup(currentUser.getId(), travelGroupId)) {
             travelGroupMemberRepository.deleteByUser_IdAndTravelGroup_Id(
@@ -257,9 +238,7 @@ public class TravelGroupService {
     @Transactional(readOnly = true)
     public boolean isCurrentUserMember(Long travelGroupId) {
         User currentUser = authenticatedUserService.getCurrentUser();
-
-        return travelGroupMemberRepository
-                .isUserInGroup(currentUser.getId(), travelGroupId);
+        return travelGroupMemberRepository.isUserInGroup(currentUser.getId(), travelGroupId);
     }
 
     @Transactional(readOnly = true)
@@ -296,7 +275,6 @@ public class TravelGroupService {
     private String getFullName(User user) {
         String firstName = user.getFirstName() == null ? "" : user.getFirstName();
         String lastName = user.getLastName() == null ? "" : user.getLastName();
-
         String fullName = (firstName + " " + lastName).trim();
 
         if (fullName.isBlank()) {

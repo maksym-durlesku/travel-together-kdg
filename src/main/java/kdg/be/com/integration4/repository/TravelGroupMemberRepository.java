@@ -29,15 +29,6 @@ public interface TravelGroupMemberRepository extends JpaRepository<TravelGroupMe
             """)
     List<TravelGroupMember> findAllByTravelGroupIdWithUser(Long travelGroupId);
 
-    @Query("""
-            select m
-            from TravelGroupMember m
-            join fetch m.travelGroup tg
-            left join fetch tg.route
-            left join fetch tg.activity
-            where m.user.id = :userId
-            """)
-    List<TravelGroupMember> findAllByUserIdWithTravelGroup(Long userId);
 
     @Query("""
             select distinct m
@@ -106,4 +97,16 @@ public interface TravelGroupMemberRepository extends JpaRepository<TravelGroupMe
     void deleteAllByUser_Id(Long userId);
 
     void deleteAllByTravelGroup_Creator_Id(Long creatorId);
+
+    int countByTravelGroupId(Long travelGroupId);
+
+    @Query("""
+    select m
+    from TravelGroupMember m
+    join fetch m.travelGroup tg
+    left join fetch tg.route
+    left join fetch tg.activity
+    where m.user.id = :userId
+""")
+    List<TravelGroupMember> findAllByUserIdWithTravelGroup(Long userId);
 }

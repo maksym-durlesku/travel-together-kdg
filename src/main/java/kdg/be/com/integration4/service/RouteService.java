@@ -3,7 +3,6 @@ package kdg.be.com.integration4.service;
 import kdg.be.com.integration4.domain.Route;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.repository.RouteRepository;
-import kdg.be.com.integration4.util.Co2Calculator;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2ResultDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,11 +14,14 @@ public class RouteService {
 
     private final RouteRepository routeRepository;
     private final DistanceService distanceService;
+    private final Co2Service co2Service;
 
     public RouteService(RouteRepository routeRepository,
-                        DistanceService distanceService) {
+                        DistanceService distanceService,
+                        Co2Service co2Service) {
         this.routeRepository = routeRepository;
         this.distanceService = distanceService;
+        this.co2Service = co2Service;
     }
 
     @Transactional
@@ -43,9 +45,9 @@ public class RouteService {
                 fromLat, fromLon, toLat, toLon
         );
 
-        double baseline = Co2Calculator.calculateBaseline(distance, participants);
-        double actual = Co2Calculator.calculateActual(distance, transportType, participants);
-        double savings = Co2Calculator.calculateSavings(baseline, actual);
+        double baseline = co2Service.calculateBaseline(distance, participants);
+        double actual = co2Service.calculateActual(distance, transportType, participants);
+        double savings = co2Service.calculateSavings(baseline, actual);
 
         route.setDistanceKm(distance);
         route.setBaselineEmissionKg(baseline);
@@ -79,5 +81,10 @@ public class RouteService {
                 route.getActualEmissionKg(),
                 route.getSavedEmissionKg()
         );
+    }
+
+    @Transactional
+    public Route save(Route route) {
+        return routeRepository.save(route);
     }
 }

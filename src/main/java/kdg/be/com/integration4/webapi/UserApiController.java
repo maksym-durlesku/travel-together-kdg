@@ -1,7 +1,7 @@
 package kdg.be.com.integration4.webapi;
 
 import kdg.be.com.integration4.domain.User;
-import kdg.be.com.integration4.service.AnalyticsService;
+import kdg.be.com.integration4.service.UserAnalyticsService;
 import kdg.be.com.integration4.service.FriendService;
 import kdg.be.com.integration4.service.UserService;
 import kdg.be.com.integration4.webapi.dto.analytics.UserAnalyticsDto;
@@ -16,9 +16,9 @@ public class UserApiController {
 
     private final UserService userService;
     private final FriendService friendService;
-    private final AnalyticsService analyticsService;
+    private final UserAnalyticsService analyticsService;
 
-    public UserApiController(UserService userService, FriendService friendService, AnalyticsService analyticsService) {
+    public UserApiController(UserService userService, FriendService friendService, UserAnalyticsService analyticsService) {
         this.userService = userService;
         this.friendService = friendService;
         this.analyticsService = analyticsService;

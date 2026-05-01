@@ -6,6 +6,8 @@ import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
 import kdg.be.com.integration4.webapi.dto.analytics.AdminAnalyticsDto;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2OverTimeDto;
+import kdg.be.com.integration4.webapi.dto.analytics.Co2PerActivityDto;
+import kdg.be.com.integration4.webapi.dto.analytics.Co2PerUserDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,7 +35,6 @@ public class AdminAnalyticsService {
 
         groups = groups.stream()
                 .filter(g -> g.getCreatedAt() != null)
-                .filter(g -> getTimeKey(g.getCreatedAt(), period) != null)
                 .toList();
 
         Map<TransportType, Integer> counter = new HashMap<>();
@@ -56,8 +57,9 @@ public class AdminAnalyticsService {
         int totalMembers = 0;
 
         for (TravelGroup g : groups) {
-            totalMembers += memberRepository
-                    .findAllByTravelGroupIdWithUser(g.getId()).size();
+            totalMembers += g.getParticipants() != null
+                    ? g.getParticipants().size()
+                    : 0;
         }
 
         double avgSize = groups.isEmpty() ? 0 : (double) totalMembers / groups.size();
@@ -102,8 +104,9 @@ public class AdminAnalyticsService {
             co2Map.get(key)[1] += (actual != null ? actual : 0.0);
 
             metaMap.get(key)[0] += 1;
-            metaMap.get(key)[1] += memberRepository
-                    .findAllByTravelGroupIdWithUser(g.getId()).size();
+
+            int users = g.getParticipants() != null ? g.getParticipants().size() : 0;
+            metaMap.get(key)[1] += users;
         }
 
         return co2Map.entrySet().stream()
@@ -149,20 +152,103 @@ public class AdminAnalyticsService {
                 .orElse("NONE");
     }
 
+    public String getMostEcoFriendlyActivity(List<TravelGroup> groups) {
+
+        Map<String, Double> map = new HashMap<>();
+
+        for (TravelGroup g : groups) {
+            if (g.getActivity() == null || g.getRoute() == null) continue;
+
+            String name = g.getActivity().getTitle();
+            Double saved = g.getRoute().getSavedEmissionKg();
+
+            map.put(name,
+                    map.getOrDefault(name, 0.0)
+                            + (saved != null ? saved : 0.0)
+            );
+        }
+
+        return map.entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .orElse("NONE");
+    }
+
     public String getPeakTime(List<TravelGroup> groups) {
 
         int daytime = 0;
         int evening = 0;
 
         for (TravelGroup g : groups) {
-            if (g.getCreatedAt() == null) continue;
+            if (g.getActivity() == null || g.getActivity().getStartTime() == null) continue;
 
-            int hour = g.getCreatedAt().getHour();
+            int hour = g.getActivity().getStartTime().getHour();
 
             if (hour < 12) daytime++;
             else evening++;
         }
 
         return daytime > evening ? "DAYTIME" : "EVENING";
+    }
+
+    public List<Co2PerActivityDto> getCo2PerActivity(List<TravelGroup> groups) {
+
+        Map<String, Double> map = new HashMap<>();
+
+        for (TravelGroup g : groups) {
+            if (g.getActivity() == null || g.getRoute() == null) continue;
+
+            String name = g.getActivity().getTitle();
+            Double saved = g.getRoute().getSavedEmissionKg();
+
+            map.put(name,
+                    map.getOrDefault(name, 0.0)
+                            + (saved != null ? saved : 0.0)
+            );
+        }
+
+        return map.entrySet().stream()
+                .map(e -> new Co2PerActivityDto(e.getKey(), e.getValue()))
+                .sorted((a, b) -> Double.compare(b.totalSavedKg(), a.totalSavedKg()))
+                .toList();
+    }
+
+    public List<Co2PerUserDto> getCo2PerUser(List<TravelGroup> groups) {
+
+        Map<Long, Double> map = new HashMap<>();
+        Map<Long, String> names = new HashMap<>();
+
+        for (TravelGroup g : groups) {
+            if (g.getRoute() == null || g.getParticipants() == null || g.getParticipants().isEmpty()) continue;
+
+            Double saved = g.getRoute().getSavedEmissionKg();
+            double totalSaved = saved != null ? saved : 0.0;
+
+            int participantsCount = g.getParticipants().size();
+            double perUser = totalSaved / participantsCount;
+
+            for (var member : g.getParticipants()) {
+
+                Long userId = member.getUser().getId();
+                String name = member.getUser().getFirstName() + " " +
+                        member.getUser().getLastName();
+
+                map.put(userId, map.getOrDefault(userId, 0.0) + perUser);
+                names.putIfAbsent(userId, name);
+            }
+        }
+
+        return map.entrySet().stream()
+                .map(e -> new Co2PerUserDto(
+                        e.getKey(),
+                        names.get(e.getKey()),
+                        e.getValue()
+                ))
+                .sorted((a, b) -> Double.compare(b.totalSavedKg(), a.totalSavedKg()))
+                .toList();
+    }
+
+    public List<TravelGroup> getAllGroups() {
+        return travelGroupRepository.findAllForAnalytics();
     }
 }
