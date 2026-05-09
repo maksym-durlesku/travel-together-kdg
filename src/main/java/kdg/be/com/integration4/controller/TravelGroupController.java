@@ -77,11 +77,16 @@ public class TravelGroupController {
         boolean canModify = travelGroupService.canModify(currentUserId, id);
 
         model.addAttribute("travelGroupId", travelGroup.getId());
+        model.addAttribute("transportType", travelGroup.getTransportType());
+        model.addAttribute("transportTypes", TransportType.values());
         model.addAttribute("transportTypeLabel", formatTransportType(travelGroup.getTransportType()));
         model.addAttribute("createdAtDisplay", travelGroup.getCreatedAt().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
         model.addAttribute("memberCount", members.size());
         model.addAttribute("activityTitle", travelGroup.getActivity() != null ? travelGroup.getActivity().getTitle() : null);
         model.addAttribute("activityId", travelGroup.getActivity() != null ? travelGroup.getActivity().getId() : null);
+        model.addAttribute("activities", activityService.getAllActivities());
+        model.addAttribute("fromLat", travelGroup.getRoute() != null ? travelGroup.getRoute().getFromLat() : null);
+        model.addAttribute("fromLon", travelGroup.getRoute() != null ? travelGroup.getRoute().getFromLon() : null);
         model.addAttribute("members", members);
 
         boolean isMember = travelGroupService.isCurrentUserMember(id);

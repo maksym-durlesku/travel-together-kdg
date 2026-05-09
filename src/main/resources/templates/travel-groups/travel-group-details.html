@@ -12,6 +12,7 @@
     <link rel="stylesheet" th:href="@{/css/fragments/footer.css}">
 
     <script type="module" th:src="@{/js/travel-groups/travel-group-details.js}"></script>
+    <script th:src="@{/js/activity/location-search.js}" defer></script>
 </head>
 
 <body class="travel-group-details-page bg-light">
@@ -42,7 +43,7 @@
 
                     <div class="detail-row">
                         <span class="detail-label">Transport</span>
-                        <span th:text="${transportTypeLabel}"></span>
+                        <span id="travel-group-transport" th:text="${transportTypeLabel}"></span>
                     </div>
 
                     <div class="detail-row">
@@ -55,9 +56,15 @@
                         <span id="member-count" th:text="${memberCount}"></span>
                     </div>
 
+                    <div class="detail-row" th:if="${fromLat != null and fromLon != null}">
+                        <span class="detail-label">From</span>
+                        <span id="travel-group-from"
+                              th:text="${#numbers.formatDecimal(fromLat, 1, 5) + ', ' + #numbers.formatDecimal(fromLon, 1, 5)}"></span>
+                    </div>
+
                     <div class="detail-row" th:if="${activityTitle != null}">
                         <span class="detail-label">Activity</span>
-                        <span th:text="${activityTitle}"></span>
+                        <span id="travel-group-activity" th:text="${activityTitle}"></span>
                     </div>
 
                     <div class="mt-3" th:if="${activityId != null}">
@@ -91,6 +98,71 @@
                         </a>
 
                     </div>
+
+
+                    <th:block th:with="
+                        isAdmin=${#authorization.expression('hasAnyRole(''SUPER_ADMIN'',''ADMIN'')')},
+                        canEdit=${canModify}">
+
+                        <div class="card border-0 shadow-sm mt-4" th:if="${canEdit}">
+                            <div class="card-header bg-white fw-bold">Update Travel Group</div>
+                            <div class="card-body">
+                                <form id="update-travel-group-form"
+                                      class="row g-3"
+                                      th:attr="data-travel-group-id=${travelGroupId},
+                                               data-is-admin=${isAdmin}">
+
+                                    <div class="col-12">
+                                        <label class="form-label">Transport Type</label>
+                                        <select id="transportType" class="form-select" required>
+                                            <option th:each="type : ${transportTypes}"
+                                                    th:value="${type.name()}"
+                                                    th:text="${#strings.replace(type.name(), '_', ' ')}"
+                                                    th:selected="${transportType == type}">
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label">Activity</label>
+                                        <select id="activityId" class="form-select" required>
+                                            <option th:each="activity : ${activities}"
+                                                    th:value="${activity.id}"
+                                                    th:text="${activity.title}"
+                                                    th:selected="${activityId == activity.id}">
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-12 position-relative">
+                                        <label class="form-label">From Location</label>
+                                        <input type="text"
+                                               id="departureLocation"
+                                               class="form-control"
+                                               placeholder="Enter location"
+                                               th:value="${fromLat != null and fromLon != null ? #numbers.formatDecimal(fromLat, 1, 5) + ', ' + #numbers.formatDecimal(fromLon, 1, 5) : ''}"
+                                               required>
+
+                                        <input type="hidden" id="lat" th:value="${fromLat}">
+                                        <input type="hidden" id="lon" th:value="${fromLon}">
+
+                                        <div id="locationSuggestions"
+                                             class="list-group position-absolute"
+                                             style="z-index: 1000;"></div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary">
+                                            Update Travel Group
+                                        </button>
+                                        <div id="update-travel-group-status" class="mt-2 text-muted"></div>
+                                    </div>
+
+                                </form>
+                            </div>
+                        </div>
+
+                    </th:block>
 
                     <hr class="my-4">
 

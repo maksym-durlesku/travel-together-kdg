@@ -166,6 +166,64 @@ public class TravelGroupService {
         return savedTravelGroup;
     }
 
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    public TravelGroup updateTravelGroup(Long travelGroupId,
+                                         TransportType transportType,
+                                         Long activityId,
+                                         Double fromLat,
+                                         Double fromLon) {
+        return updateTravelGroupFields(travelGroupId, transportType, activityId, fromLat, fromLon);
+    }
+
+    @Transactional
+    @PreAuthorize("@travelGroupService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, #travelGroupId)")
+    public TravelGroup updateOwnTravelGroup(Long travelGroupId,
+                                            TransportType transportType,
+                                            Long activityId,
+                                            Double fromLat,
+                                            Double fromLon) {
+        return updateTravelGroupFields(travelGroupId, transportType, activityId, fromLat, fromLon);
+    }
+
+    private TravelGroup updateTravelGroupFields(Long travelGroupId,
+                                                TransportType transportType,
+                                                Long activityId,
+                                                Double fromLat,
+                                                Double fromLon) {
+        if (transportType == null) {
+            throw new IllegalArgumentException("Transport type is required.");
+        }
+
+        Activity activity = activityRepository.findById(activityId)
+                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+
+        TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
+                .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
+
+        Route route = travelGroup.getRoute();
+        if (route == null) {
+            route = new Route();
+        }
+
+        Route savedRoute = routeService.createRoute(
+                route,
+                fromLat,
+                fromLon,
+                activity.getLatitude(),
+                activity.getLongitude(),
+                Math.max(1, travelGroupMemberRepository.countByTravelGroupId(travelGroupId)),
+                transportType
+        );
+
+        travelGroup.setTransportType(transportType);
+        travelGroup.setActivity(activity);
+        travelGroup.setRoute(savedRoute);
+
+        return travelGroupRepository.save(travelGroup);
+    }
+
     @Transactional
     @PreAuthorize("@travelGroupService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, #id)")
     public void deleteTravelGroup(Long id) {

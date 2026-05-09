@@ -34,9 +34,9 @@ public class ProvisioningUserService implements OAuth2UserService<OidcUserReques
         String originalUserId = oidcUser.getSubject();
 
         //comment next 3 rows to disable only kdg account
-        if (!User.isEmailValid(oidcUser.getEmail())) {
-            throw new OAuth2AuthenticationException("Invalid email address: " + oidcUser.getEmail());
-        }
+//        if (!User.isEmailValid(oidcUser.getEmail())) {
+//            throw new OAuth2AuthenticationException("Invalid email address: " + oidcUser.getEmail());
+//        }
 
         User dbUser = userRepository.findByOriginalId(originalUserId)
                 .orElseGet(() -> User.provisionNewUser(originalUserId));
