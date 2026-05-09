@@ -86,3 +86,12 @@ body {
     align-items: center;
     gap: 6px;
 }
+
+#pending-activities-body small {
+    display: block;
+    max-width: 280px;
+}
+
+#pending-activities-body .btn {
+    white-space: nowrap;
+}

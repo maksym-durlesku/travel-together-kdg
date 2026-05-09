@@ -208,6 +208,12 @@ public class ActivityService {
         return activityRepository.save(activity);
     }
 
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN', 'SUPER_ADMIN')")
+    public List<Activity> getPendingVerificationActivities() {
+        return activityRepository.findUnverifiedActivitiesWithCreator();
+    }
+
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN', 'SUPER_ADMIN')")
     public Activity updateVerified(Long activityId, boolean verified) {
@@ -241,13 +247,11 @@ public class ActivityService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found."));
 
-        // ADMIN & SUPER_ADMIN can edit everything
         if (user.getUserRole() == UserRole.SUPER_ADMIN ||
                 user.getUserRole() == UserRole.ADMIN) {
             return true;
         }
 
-        // MODERATOR & USER → only their own activities
         Activity activity = activityRepository.findByIdWithCreator(activityId)
                 .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
 

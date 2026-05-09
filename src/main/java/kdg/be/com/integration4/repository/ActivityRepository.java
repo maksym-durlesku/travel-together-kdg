@@ -47,4 +47,13 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
         order by a.startTime asc
     """)
     List<Activity> findUpcomingCreatedByUserIds(List<Long> userIds, LocalDateTime now);
+
+    @Query("""
+        select a
+        from Activity a
+        left join fetch a.creator
+        where a.verified = false
+        order by a.createdAt asc
+    """)
+    List<Activity> findUnverifiedActivitiesWithCreator();
 }
