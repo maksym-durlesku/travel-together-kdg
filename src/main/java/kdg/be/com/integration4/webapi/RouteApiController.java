@@ -21,6 +21,11 @@ public class RouteApiController {
         return routeService.getCo2ForRoute(id);
     }
 
+    @GetMapping("/{id}")
+    public Route getRoute(@PathVariable Long id) {
+        return routeService.getRouteById(id);
+    }
+
     @PostMapping
     public Co2ResultDto createRoute(@RequestBody CreateRouteDto dto) {
 

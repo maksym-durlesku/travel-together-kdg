@@ -1,5 +1,6 @@
 package kdg.be.com.integration4.controller;
 
+import kdg.be.com.integration4.domain.Route;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.TravelGroupMember;
 import kdg.be.com.integration4.domain.enums.TransportType;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Controller
@@ -26,6 +28,7 @@ public class TravelGroupController {
                                  ActivityService activityService,
                                  AuthenticatedUserService authenticatedUserService,
                                  TravelGroupMessageService messageService) {
+
         this.travelGroupService = travelGroupService;
         this.activityService = activityService;
         this.authenticatedUserService = authenticatedUserService;
@@ -51,7 +54,6 @@ public class TravelGroupController {
 
         model.addAttribute("groups", groups);
         model.addAttribute("currentUserId", currentUserId);
-
         model.addAttribute("search", search == null ? "" : search);
         model.addAttribute("transportTypeFilter", transportType);
         model.addAttribute("mine", mine);
@@ -70,11 +72,44 @@ public class TravelGroupController {
 
     @GetMapping("/{id}")
     public String getTravelGroup(@PathVariable Long id, Model model) {
+
         TravelGroup travelGroup = travelGroupService.getTravelGroupById(id);
         List<TravelGroupMember> members = travelGroupService.getMembers(id);
 
-        Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
-        boolean canModify = travelGroupService.canModify(currentUserId, id);
+        Route route = travelGroup.getRoute();
+
+        if (route != null) {
+
+            model.addAttribute("fromLat", route.getFromLat());
+            model.addAttribute("fromLon", route.getFromLon());
+            model.addAttribute("toLat", route.getToLat());
+            model.addAttribute("toLon", route.getToLon());
+            model.addAttribute("distanceKm", route.getDistanceKm());
+            model.addAttribute("savedEmissionKg", route.getSavedEmissionKg());
+            model.addAttribute("encodedPolyline", route.getEncodedPolyline());
+            model.addAttribute("duration", route.getDuration());
+            model.addAttribute(
+                    "fromLocation",
+                    route.getLocationList() != null
+                            && route.getLocationList().size() > 0
+                            ? route.getLocationList().get(0)
+                            : "Unknown"
+            );
+            model.addAttribute(
+                    "toLocation",
+                    route.getLocationList() != null
+                            && route.getLocationList().size() > 1
+                            ? route.getLocationList().get(1)
+                            : "Unknown"
+            );
+        }
+
+        Long currentUserId = authenticatedUserService
+                .getCurrentCustomUser()
+                .getUserId();
+
+        boolean canModify =
+                travelGroupService.canModify(currentUserId, id);
 
         model.addAttribute("travelGroupId", travelGroup.getId());
         model.addAttribute("transportType", travelGroup.getTransportType());
@@ -88,18 +123,13 @@ public class TravelGroupController {
         model.addAttribute("fromLat", travelGroup.getRoute() != null ? travelGroup.getRoute().getFromLat() : null);
         model.addAttribute("fromLon", travelGroup.getRoute() != null ? travelGroup.getRoute().getFromLon() : null);
         model.addAttribute("members", members);
-
         boolean isMember = travelGroupService.isCurrentUserMember(id);
         model.addAttribute("isMember", isMember);
-
         model.addAttribute("canModify", canModify);
-
         if (isMember) {
             model.addAttribute("messages", messageService.getMessages(id));
         }
-
         model.addAttribute("currentUserId", currentUserId);
-
         return "travel-groups/travel-group-details";
     }
 
@@ -110,7 +140,6 @@ public class TravelGroupController {
         if (!isMember) {
             return "redirect:/travel-groups/" + id;
         }
-
         model.addAttribute("travelGroupId", id);
         model.addAttribute("messages", messageService.getMessages(id));
         model.addAttribute("currentUserId", authenticatedUserService.getCurrentCustomUser().getUserId());

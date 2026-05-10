@@ -105,4 +105,10 @@ public class AdminApiController {
         activityService.updateVerified(id, false);
         return ResponseEntity.ok(new AdminActionDto("unverified"));
     }
+
+    @PostMapping("/users/{id}/unban")
+    public ResponseEntity<AdminActionDto> unbanUser(@PathVariable Long id) {
+        reportService.unbanUser(id);
+        return ResponseEntity.ok(new AdminActionDto("unbanned"));
+    }
 }

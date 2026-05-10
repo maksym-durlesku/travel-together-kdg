@@ -79,4 +79,11 @@ public class UserManagementController {
 
         return "redirect:/admin/users";
     }
+
+    @PostMapping("/{id}/unban")
+    @PreAuthorize("@userService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
+    public String unbanUser(@PathVariable Long id) {
+        reportService.unbanUser(id);
+        return "redirect:/admin/users";
+    }
 }
