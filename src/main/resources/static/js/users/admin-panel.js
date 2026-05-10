@@ -15,6 +15,7 @@ function showToast(message, isError = false) {
 
 document.querySelectorAll('.save-role-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
+
         const userId = btn.getAttribute('data-id');
         const select = document.querySelector(`#role-${userId}`);
         const role = select.value;
@@ -38,6 +39,7 @@ document.querySelectorAll('.save-role-btn').forEach(btn => {
 
 document.querySelectorAll('.delete-user-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
+
         const userId = btn.getAttribute('data-id');
 
         const response = await fetch(`/api/admin/users/${userId}`, {
@@ -48,9 +50,12 @@ document.querySelectorAll('.delete-user-btn').forEach(btn => {
         });
 
         if (response.status === 204) {
+
             document.querySelector(`#user-${userId}`).remove();
             showToast("User deleted");
+
         } else {
+
             showToast("Error deleting user", true);
         }
     });
@@ -58,6 +63,7 @@ document.querySelectorAll('.delete-user-btn').forEach(btn => {
 
 document.querySelectorAll('.update-report-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
+
         const reportId = btn.getAttribute('data-id');
         const select = document.querySelector(`#status-${reportId}`);
         const status = select.value;
@@ -81,6 +87,7 @@ document.querySelectorAll('.update-report-btn').forEach(btn => {
 
 document.querySelectorAll('.ban-user-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
+
         const reportId = btn.getAttribute('data-id');
 
         const response = await fetch(`/api/admin/reports/${reportId}/ban`, {
@@ -91,9 +98,97 @@ document.querySelectorAll('.ban-user-btn').forEach(btn => {
         });
 
         if (!response.ok) {
+
             showToast("Error banning user", true);
+
         } else {
+
             showToast("User banned");
+
+            const reportRow = btn.closest('tr');
+
+            const reportedUserLink =
+                reportRow.querySelector('td:nth-child(2) a');
+
+            const profileUrl =
+                reportedUserLink.getAttribute('href');
+
+            const userId =
+                profileUrl.split('/').pop();
+
+            const userRow =
+                document.querySelector(`#user-${userId}`);
+
+            if (userRow) {
+
+                const statusCell =
+                    userRow.querySelector('td:nth-child(4)');
+
+                statusCell.innerHTML = `
+                    <span class="badge bg-danger">
+                        Banned
+                    </span>
+                `;
+
+                const actionsCell =
+                    userRow.querySelector('.action-group .d-flex.gap-2:last-child');
+
+                if (!actionsCell.querySelector('.unban-user-btn')) {
+
+                    actionsCell.insertAdjacentHTML(
+                        'beforeend',
+                        `
+                        <button type="button"
+                                class="btn btn-sm btn-outline-success unban-user-btn"
+                                data-id="${userId}">
+                            Unban
+                        </button>
+                        `
+                    );
+                }
+            }
         }
     });
+});
+
+document.addEventListener('click', async (e) => {
+
+    const btn = e.target.closest('.unban-user-btn');
+
+    if (!btn) return;
+
+    const userId = btn.getAttribute('data-id');
+
+    const response = await fetch(`/api/admin/users/${userId}/unban`, {
+        method: 'POST',
+        headers: {
+            [csrfHeaderName]: csrfToken
+        }
+    });
+
+    if (!response.ok) {
+
+        showToast("Error unbanning user", true);
+
+    } else {
+
+        showToast("User unbanned");
+
+        const userRow =
+            document.querySelector(`#user-${userId}`);
+
+        if (userRow) {
+
+            const statusCell =
+                userRow.querySelector('td:nth-child(4)');
+
+            statusCell.innerHTML = `
+                <span class="badge bg-success">
+                    Active
+                </span>
+            `;
+        }
+
+        btn.remove();
+    }
 });

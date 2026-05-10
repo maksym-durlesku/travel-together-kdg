@@ -88,4 +88,13 @@ public class ReportService {
 
         report.setReportStatus(ReportStatus.CLOSED);
     }
+
+    @Transactional
+    public void unbanUser(Long userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        user.setBanned(false);
+    }
 }

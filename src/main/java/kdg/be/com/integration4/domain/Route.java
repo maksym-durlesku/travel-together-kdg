@@ -45,6 +45,12 @@ public class Route {
     @Column(name = "to_lon")
     private Double toLon;
 
+    @Column(columnDefinition = "TEXT")
+    private String encodedPolyline;
+
+    @Column(name = "duration")
+    private String duration;
+
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "route_times", joinColumns = @JoinColumn(name = "route_id"))
     @Column(name = "time_value")
