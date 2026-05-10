@@ -8,6 +8,7 @@ import kdg.be.com.integration4.webapi.dto.googlemaps.RouteResponseDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -47,7 +48,6 @@ public class RouteService {
         }
 
         try {
-
             String mode = switch (transportType) {
                 case WALK -> "walking";
                 case CYCLE -> "bicycling";
@@ -61,11 +61,7 @@ public class RouteService {
                     mode
             );
 
-            double distance = Double.parseDouble(
-                    googleRoute.getDistance()
-                            .replace(" km", "")
-                            .replace(",", ".")
-            );
+            double distance = parseDistanceKm(googleRoute.getDistance());
 
             double baseline = co2Service.calculateBaseline(distance, participants);
 
@@ -89,34 +85,60 @@ public class RouteService {
             route.setToLat(toLat);
             route.setToLon(toLon);
 
-            route.setEncodedPolyline(
-                    googleRoute.getPolyline()
-            );
+            route.setEncodedPolyline(googleRoute.getPolyline());
+            route.setDuration(googleRoute.getDuration());
 
-            route.setDuration(
-                    googleRoute.getDuration()
-            );
+            setTransportTypeList(route, transportType);
 
-            route.setTransportTypeList(
-                    List.of(transportType)
-            );
-
-            route.setLocationList(
-                    List.of(
-                            googleRoute.getStartAddress(),
-                            googleRoute.getEndAddress()
-                    )
+            setLocationList(
+                    route,
+                    googleRoute.getStartAddress(),
+                    googleRoute.getEndAddress()
             );
 
             return routeRepository.save(route);
 
         } catch (Exception e) {
-
             throw new RuntimeException(
                     "Failed to create Google Maps route",
                     e
             );
         }
+    }
+
+    private double parseDistanceKm(String distanceText) {
+        if (distanceText == null || distanceText.isBlank()) {
+            return 0.0;
+        }
+
+        return Double.parseDouble(
+                distanceText
+                        .replace(" km", "")
+                        .replace("km", "")
+                        .replace(",", ".")
+                        .trim()
+        );
+    }
+
+    private void setTransportTypeList(Route route, TransportType transportType) {
+        if (route.getTransportTypeList() == null) {
+            route.setTransportTypeList(new ArrayList<>());
+        } else {
+            route.getTransportTypeList().clear();
+        }
+
+        route.getTransportTypeList().add(transportType);
+    }
+
+    private void setLocationList(Route route, String startAddress, String endAddress) {
+        if (route.getLocationList() == null) {
+            route.setLocationList(new ArrayList<>());
+        } else {
+            route.getLocationList().clear();
+        }
+
+        route.getLocationList().add(startAddress != null ? startAddress : "");
+        route.getLocationList().add(endAddress != null ? endAddress : "");
     }
 
     @Transactional(readOnly = true)
@@ -126,7 +148,13 @@ public class RouteService {
                 .orElseThrow(() ->
                         new RuntimeException("Route not found"));
 
-        route.getLocationList().size();
+        if (route.getLocationList() != null) {
+            route.getLocationList().size();
+        }
+
+        if (route.getTransportTypeList() != null) {
+            route.getTransportTypeList().size();
+        }
 
         return route;
     }
@@ -164,7 +192,9 @@ public class RouteService {
             return;
         }
 
-        double distance = route.getDistanceKm();
+        double distance = route.getDistanceKm() != null
+                ? route.getDistanceKm()
+                : 0.0;
 
         double baseline = co2Service.calculateBaseline(
                 distance,
@@ -191,7 +221,6 @@ public class RouteService {
 
     @Transactional
     public Route save(Route route) {
-
         return routeRepository.save(route);
     }
 }
