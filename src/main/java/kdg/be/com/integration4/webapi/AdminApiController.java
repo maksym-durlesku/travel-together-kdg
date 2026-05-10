@@ -1,9 +1,11 @@
 package kdg.be.com.integration4.webapi;
 
 import kdg.be.com.integration4.domain.enums.UserRole;
+import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.service.AdminAnalyticsService;
 import kdg.be.com.integration4.service.ReportService;
 import kdg.be.com.integration4.service.UserService;
+import kdg.be.com.integration4.webapi.dto.activity.ModeratorActivityDto;
 import kdg.be.com.integration4.webapi.dto.analytics.AdminAnalyticsDto;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2OverTimeDto;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2PerActivityDto;
@@ -21,13 +23,16 @@ public class AdminApiController {
     private final UserService userService;
     private final ReportService reportService;
     private final AdminAnalyticsService adminAnalyticsService;
+    private final ActivityService activityService;
 
     public AdminApiController(UserService userService,
                               ReportService reportService,
-                              AdminAnalyticsService adminAnalyticsService) {
+                              AdminAnalyticsService adminAnalyticsService,
+                              ActivityService activityService) {
         this.userService = userService;
         this.reportService = reportService;
         this.adminAnalyticsService = adminAnalyticsService;
+        this.activityService = activityService;
     }
 
     @PatchMapping("/users/{id}/role")
@@ -79,6 +84,26 @@ public class AdminApiController {
     public List<Co2PerActivityDto> getCo2PerActivity() {
         var groups = adminAnalyticsService.getAllGroups();
         return adminAnalyticsService.getCo2PerActivity(groups);
+    }
+
+    @GetMapping("/activities/pending")
+    public List<ModeratorActivityDto> getPendingActivities() {
+        return activityService.getPendingVerificationActivities()
+                .stream()
+                .map(ModeratorActivityDto::fromActivity)
+                .toList();
+    }
+
+    @PatchMapping("/activities/{id}/verify")
+    public ResponseEntity<AdminActionDto> verifyActivity(@PathVariable Long id) {
+        activityService.updateVerified(id, true);
+        return ResponseEntity.ok(new AdminActionDto("verified"));
+    }
+
+    @PatchMapping("/activities/{id}/unverify")
+    public ResponseEntity<AdminActionDto> unverifyActivity(@PathVariable Long id) {
+        activityService.updateVerified(id, false);
+        return ResponseEntity.ok(new AdminActionDto("unverified"));
     }
 
     @PostMapping("/users/{id}/unban")

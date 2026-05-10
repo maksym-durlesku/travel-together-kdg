@@ -1,22 +1,22 @@
 import { csrfHeaderName, csrfToken } from "../csrf.js";
 
-const joinButton =
-    document.querySelector('#join-travel-group-btn');
+const joinButton = document.querySelector('#join-travel-group-btn');
+const leaveButton = document.querySelector('#leave-travel-group-btn');
+const deleteButton = document.querySelector('#delete-travel-group-btn');
+const memberCount = document.querySelector('#member-count');
+const membersList = document.querySelector('#members-list');
+const openChatButton = document.querySelector('#open-chat-btn');
+const updateTravelGroupForm = document.querySelector('#update-travel-group-form');
 
-const leaveButton =
-    document.querySelector('#leave-travel-group-btn');
+function formatTransportType(type) {
+    if (!type) return '';
 
-const deleteButton =
-    document.querySelector('#delete-travel-group-btn');
-
-const memberCount =
-    document.querySelector('#member-count');
-
-const membersList =
-    document.querySelector('#members-list');
-
-const openChatButton =
-    document.querySelector('#open-chat-btn');
+    return type
+        .toLowerCase()
+        .split('_')
+        .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(' ');
+}
 
 joinButton?.addEventListener('click', async () => {
 
@@ -50,9 +50,7 @@ joinButton?.addEventListener('click', async () => {
             ).join('');
 
         joinButton.classList.add('d-none');
-
         leaveButton.classList.remove('d-none');
-
         openChatButton.classList.remove('d-none');
 
     } else {
@@ -93,9 +91,7 @@ leaveButton?.addEventListener('click', async () => {
             ).join('');
 
         leaveButton.classList.add('d-none');
-
         joinButton.classList.remove('d-none');
-
         openChatButton.classList.add('d-none');
 
     } else {
@@ -138,6 +134,161 @@ deleteButton?.addEventListener('click', async () => {
     } else {
 
         alert('Could not delete the travel group.');
+    }
+});
+
+updateTravelGroupForm?.addEventListener('submit', async (event) => {
+
+    event.preventDefault();
+
+    const travelGroupId =
+        updateTravelGroupForm.dataset.travelGroupId;
+
+    const isAdmin =
+        updateTravelGroupForm.dataset.isAdmin === 'true';
+
+    const endpoint = isAdmin
+        ? `/api/travel-groups/${travelGroupId}`
+        : `/api/travel-groups/${travelGroupId}/own`;
+
+    const status =
+        document.querySelector('#update-travel-group-status');
+
+    const transportType =
+        document.querySelector('#transportType')?.value ?? '';
+
+    const activitySelect =
+        document.querySelector('#activityId');
+
+    const activityId =
+        activitySelect?.value ?? '';
+
+    const fromLat =
+        parseFloat(document.querySelector('#lat')?.value);
+
+    const fromLon =
+        parseFloat(document.querySelector('#lon')?.value);
+
+    if (
+        !transportType ||
+        !activityId ||
+        !isFinite(fromLat) ||
+        !isFinite(fromLon)
+    ) {
+
+        status.textContent =
+            'Please select a valid transport, activity, and location.';
+
+        alert(
+            'Please select a valid transport, activity, and location.'
+        );
+
+        return;
+    }
+
+    const jsonObj = {
+        transportType,
+        activityId: Number(activityId),
+        fromLat,
+        fromLon
+    };
+
+    try {
+
+        status.textContent =
+            'Saving...';
+
+        const response = await fetch(
+            endpoint,
+            {
+                method: 'PATCH',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    [csrfHeaderName]: csrfToken
+                },
+                body: JSON.stringify(jsonObj)
+            }
+        );
+
+        if (response.ok) {
+
+            const updated =
+                await response.json();
+
+            status.textContent =
+                'Travel group updated successfully.';
+
+            const transportEl =
+                document.querySelector('#travel-group-transport');
+
+            const activityEl =
+                document.querySelector('#travel-group-activity');
+
+            const fromEl =
+                document.querySelector('#travel-group-from');
+
+            if (transportEl) {
+                transportEl.textContent =
+                    formatTransportType(updated.transportType);
+            }
+
+            if (activityEl && activitySelect) {
+                activityEl.textContent =
+                    activitySelect.options[
+                        activitySelect.selectedIndex
+                        ].text;
+            }
+
+            if (fromEl) {
+                fromEl.textContent =
+                    `${fromLat.toFixed(5)}, ${fromLon.toFixed(5)}`;
+            }
+
+        } else if (response.status === 400) {
+
+            status.textContent =
+                'Validation failed.';
+
+            alert('Validation failed.');
+
+        } else if (response.status === 403) {
+
+            status.textContent =
+                'Forbidden.';
+
+            alert(
+                'You are not allowed to update this travel group.'
+            );
+
+        } else if (response.status === 404) {
+
+            status.textContent =
+                'Travel group not found.';
+
+            alert('Travel group not found.');
+
+        } else {
+
+            const errorText =
+                await response.text();
+
+            console.error(errorText);
+
+            status.textContent =
+                'Unexpected error.';
+
+            alert('Unexpected error.');
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+            'Network error.';
+
+        alert('Network error.');
     }
 });
 

@@ -42,9 +42,7 @@ public class TravelGroupController {
                                      @RequestParam(defaultValue = "false") boolean joined,
                                      Model model) {
 
-        Long currentUserId = authenticatedUserService
-                .getCurrentCustomUser()
-                .getUserId();
+        Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
 
         List<TravelGroup> groups = travelGroupService.getFilteredTravelGroups(
                 search,
@@ -67,10 +65,8 @@ public class TravelGroupController {
 
     @GetMapping("/create")
     public String showCreateTravelGroupPage(Model model) {
-
         model.addAttribute("activities", activityService.getAllActivities());
         model.addAttribute("transportType", TransportType.values());
-
         return "travel-groups/travel-group-create";
     }
 
@@ -78,9 +74,7 @@ public class TravelGroupController {
     public String getTravelGroup(@PathVariable Long id, Model model) {
 
         TravelGroup travelGroup = travelGroupService.getTravelGroupById(id);
-
-        List<TravelGroupMember> members =
-                travelGroupService.getMembers(id);
+        List<TravelGroupMember> members = travelGroupService.getMembers(id);
 
         Route route = travelGroup.getRoute();
 
@@ -118,28 +112,16 @@ public class TravelGroupController {
                 travelGroupService.canModify(currentUserId, id);
 
         model.addAttribute("travelGroupId", travelGroup.getId());
-        model.addAttribute(
-                "transportTypeLabel",
-                formatTransportType(travelGroup.getTransportType())
-        );
-        model.addAttribute(
-                "createdAtDisplay",
-                travelGroup.getCreatedAt()
-                        .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
-        );
+        model.addAttribute("transportType", travelGroup.getTransportType());
+        model.addAttribute("transportTypes", TransportType.values());
+        model.addAttribute("transportTypeLabel", formatTransportType(travelGroup.getTransportType()));
+        model.addAttribute("createdAtDisplay", travelGroup.getCreatedAt().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
         model.addAttribute("memberCount", members.size());
-        model.addAttribute(
-                "activityTitle",
-                travelGroup.getActivity() != null
-                        ? travelGroup.getActivity().getTitle()
-                        : null
-        );
-        model.addAttribute(
-                "activityId",
-                travelGroup.getActivity() != null
-                        ? travelGroup.getActivity().getId()
-                        : null
-        );
+        model.addAttribute("activityTitle", travelGroup.getActivity() != null ? travelGroup.getActivity().getTitle() : null);
+        model.addAttribute("activityId", travelGroup.getActivity() != null ? travelGroup.getActivity().getId() : null);
+        model.addAttribute("activities", activityService.getAllActivities());
+        model.addAttribute("fromLat", travelGroup.getRoute() != null ? travelGroup.getRoute().getFromLat() : null);
+        model.addAttribute("fromLon", travelGroup.getRoute() != null ? travelGroup.getRoute().getFromLon() : null);
         model.addAttribute("members", members);
         boolean isMember = travelGroupService.isCurrentUserMember(id);
         model.addAttribute("isMember", isMember);
@@ -152,9 +134,7 @@ public class TravelGroupController {
     }
 
     @GetMapping("/{id}/chat")
-    public String getTravelGroupChat(@PathVariable Long id,
-                                     Model model) {
-
+    public String getTravelGroupChat(@PathVariable Long id, Model model) {
         boolean isMember = travelGroupService.isCurrentUserMember(id);
 
         if (!isMember) {
@@ -162,21 +142,13 @@ public class TravelGroupController {
         }
         model.addAttribute("travelGroupId", id);
         model.addAttribute("messages", messageService.getMessages(id));
-
-        model.addAttribute("currentUserId", authenticatedUserService
-                        .getCurrentCustomUser()
-                        .getUserId()
-        );
+        model.addAttribute("currentUserId", authenticatedUserService.getCurrentCustomUser().getUserId());
 
         return "travel-groups/travel-group-chat";
     }
 
     private String formatTransportType(TransportType transportType) {
-
-        if (transportType == null) {
-            return "";
-        }
-
+        if (transportType == null) return "";
         return switch (transportType) {
             case WALK -> "Walk";
             case CYCLE -> "Cycle";

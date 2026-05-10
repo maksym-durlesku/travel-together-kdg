@@ -25,7 +25,55 @@
 
     <div class="mb-5">
         <h1 class="fw-bold">Admin Panel</h1>
-        <p class="text-muted mb-0">Manage users and reports</p>
+        <p class="text-muted mb-0">Manage users, reports, activity verification, and analytics</p>
+    </div>
+
+    <div class="card admin-panel-card mb-5" sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN', 'MODERATOR')">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="mb-1 fw-bold">Activity Verification</h5>
+                    <small class="text-muted">Review activities submitted by users before they are marked as verified.</small>
+                </div>
+
+                <button type="button"
+                        id="refresh-pending-activities-btn"
+                        class="btn btn-sm btn-outline-primary">
+                    Refresh
+                </button>
+            </div>
+
+            <div id="pending-activities-empty" class="text-muted d-none">
+                There are no activities waiting for verification.
+            </div>
+
+            <div id="pending-activities-error" class="text-danger d-none">
+                Could not load pending activities.
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle admin-table mb-0">
+                    <thead>
+                    <tr>
+                        <th>Activity</th>
+                        <th>Creator</th>
+                        <th>Location</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="pending-activities-body">
+                    <tr>
+                        <td colspan="6" class="text-muted">Loading pending activities...</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
     </div>
 
     <div class="card admin-panel-card mb-5"
