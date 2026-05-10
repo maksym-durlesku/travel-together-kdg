@@ -121,8 +121,17 @@ public class TravelGroupService {
 
     @Transactional(readOnly = true)
     public TravelGroup getTravelGroupById(Long id) {
-        return travelGroupRepository.findByIdWithDetails(id)
-                .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
+
+        TravelGroup group = travelGroupRepository.findByIdWithDetails(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Travel group not found."));
+
+        if (group.getRoute() != null) {
+            group.getRoute().getLocationList().size();
+            group.getRoute().getTransportTypeList().size();
+            group.getRoute().getTimeList().size();
+        }
+        return group;
     }
 
     @Transactional
@@ -180,20 +189,36 @@ public class TravelGroupService {
 
     @Transactional
     public TravelGroupMembershipDto joinTravelGroup(Long travelGroupId) {
+
         User currentUser = authenticatedUserService.getCurrentUser();
 
-        TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
-                .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
+        TravelGroup travelGroup =
+                travelGroupRepository.findByIdWithDetails(travelGroupId)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException("Travel group not found."));
 
-        if (!travelGroupMemberRepository.isUserInGroup(currentUser.getId(), travelGroupId)) {
-            TravelGroupMember member = new TravelGroupMember();
+        if (!travelGroupMemberRepository.isUserInGroup(
+                currentUser.getId(),
+                travelGroupId
+        )) {
+
+            TravelGroupMember member =
+                    new TravelGroupMember();
+
             member.setUser(currentUser);
             member.setTravelGroup(travelGroup);
             member.setRoute(travelGroup.getRoute());
+
             travelGroupMemberRepository.save(member);
         }
 
-        List<TravelGroupMember> members = getMembers(travelGroupId);
+        List<TravelGroupMember> members =
+                getMembers(travelGroupId);
+
+        routeService.recalculateRouteEmissions(
+                travelGroup.getRoute(),
+                members.size()
+        );
 
         return new TravelGroupMembershipDto(
                 true,
@@ -209,19 +234,33 @@ public class TravelGroupService {
 
     @Transactional
     public TravelGroupMembershipDto leaveTravelGroup(Long travelGroupId) {
-        User currentUser = authenticatedUserService.getCurrentUser();
 
-        TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
-                .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
+        User currentUser =
+                authenticatedUserService.getCurrentUser();
 
-        if (travelGroupMemberRepository.isUserInGroup(currentUser.getId(), travelGroupId)) {
+        TravelGroup travelGroup =
+                travelGroupRepository.findByIdWithDetails(travelGroupId)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException("Travel group not found."));
+
+        if (travelGroupMemberRepository.isUserInGroup(
+                currentUser.getId(),
+                travelGroupId
+        )) {
+
             travelGroupMemberRepository.deleteByUser_IdAndTravelGroup_Id(
                     currentUser.getId(),
                     travelGroupId
             );
         }
 
-        List<TravelGroupMember> members = getMembers(travelGroupId);
+        List<TravelGroupMember> members =
+                getMembers(travelGroupId);
+
+        routeService.recalculateRouteEmissions(
+                travelGroup.getRoute(),
+                members.size()
+        );
 
         return new TravelGroupMembershipDto(
                 false,
@@ -273,8 +312,11 @@ public class TravelGroupService {
     }
 
     private String getFullName(User user) {
+
         String firstName = user.getFirstName() == null ? "" : user.getFirstName();
+
         String lastName = user.getLastName() == null ? "" : user.getLastName();
+
         String fullName = (firstName + " " + lastName).trim();
 
         if (fullName.isBlank()) {

@@ -72,16 +72,6 @@ public class DashboardService {
         List<TravelGroupMember> sameGroupMembers =
                 travelGroupMemberRepository.findMembersFromGroupsJoinedByUser(currentUser.getId());
 
-        System.out.println("========== DASHBOARD DEBUG ==========");
-        System.out.println("Current user id: " + currentUser.getId());
-        System.out.println("Current user email: " + currentUser.getEmail());
-        System.out.println("Current user upcoming memberships: " + currentUserUpcomingMemberships.size());
-        System.out.println("Current user created upcoming activities: " + currentUserCreatedUpcomingActivities.size());
-        System.out.println("Accepted friends: " + acceptedFriends.size());
-        System.out.println("Friend upcoming memberships: " + friendUpcomingMemberships.size());
-        System.out.println("Friend created upcoming activities: " + friendCreatedUpcomingActivities.size());
-        System.out.println("Same group members found: " + sameGroupMembers.size());
-        System.out.println("=====================================");
 
         List<UpcomingActivityViewModel> upcomingActivities =
                 buildUpcomingActivities(
