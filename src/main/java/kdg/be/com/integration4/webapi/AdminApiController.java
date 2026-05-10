@@ -80,4 +80,10 @@ public class AdminApiController {
         var groups = adminAnalyticsService.getAllGroups();
         return adminAnalyticsService.getCo2PerActivity(groups);
     }
+
+    @PostMapping("/users/{id}/unban")
+    public ResponseEntity<AdminActionDto> unbanUser(@PathVariable Long id) {
+        reportService.unbanUser(id);
+        return ResponseEntity.ok(new AdminActionDto("unbanned"));
+    }
 }
