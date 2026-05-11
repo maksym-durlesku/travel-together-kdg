@@ -95,3 +95,43 @@ body {
 #pending-activities-body .btn {
     white-space: nowrap;
 }
+.section-title-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.section-title-link:hover h5 {
+    color: #0d6efd;
+    text-decoration: underline;
+}
+.section-title-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.section-title-link:hover h5 {
+    color: #0d6efd;
+    text-decoration: underline;
+}
+
+.report-reason {
+    max-width: 320px;
+    white-space: normal;
+}
+
+@media (max-width: 992px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .action-group {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}

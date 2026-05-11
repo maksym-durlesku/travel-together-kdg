@@ -1,5 +1,11 @@
 const container = document.getElementById("admin-analytics");
 const periodSelect = document.getElementById("periodSelect");
+const chartViewSelect = document.getElementById("chartViewSelect");
+
+let mainChart;
+let activitySavedChart;
+let userSavedChart;
+let latestOverTimeData = [];
 
 function formatEnum(value) {
     if (!value) return "-";
@@ -8,169 +14,293 @@ function formatEnum(value) {
 
 window.toggleSection = function (id) {
     const el = document.getElementById(id);
+    if (!el) return;
     el.classList.toggle("d-none");
 };
 
-function loadAnalytics() {
+function getListLimit(listElement) {
+    const limit = listElement?.dataset?.limit;
+    return limit ? `?limit=${limit}` : '';
+}
 
-    const period = periodSelect.value;
+function destroyChart(chart) {
+    if (chart) {
+        chart.destroy();
+    }
+}
 
-    fetch(`/api/admin/analytics?period=${period}`)
-        .then(res => res.json())
-        .then(data => {
-            container.innerHTML = `
-            <div class="stats-grid">
+function renderStats(data) {
+    if (!container) return;
 
-                <div class="stat-card">
-                    <div class="stat-label">Most Popular</div>
-                    <div class="stat-value">${formatEnum(data.mostPopularTransport)}</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">Least Popular</div>
-                    <div class="stat-value">${formatEnum(data.leastPopularTransport)}</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">Avg Group Size</div>
-                    <div class="stat-value">${data.averageGroupSize.toFixed(1)}</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">CO₂ Saved</div>
-                    <div class="stat-value">${data.totalCo2Saved.toFixed(1)} kg</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">Top Activity</div>
-                    <div class="stat-value">${data.mostPopularActivity}</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">Peak Time</div>
-                    <div class="stat-value">${formatEnum(data.peakTime)}</div>
-                </div>
-
+    container.innerHTML = `
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Most Popular Transport</div>
+                <div class="stat-value">${formatEnum(data.mostPopularTransport)}</div>
             </div>
-            `;
-        });
 
-    fetch(`/api/admin/analytics/co2-per-activity`)
-        .then(res => res.json())
-        .then(data => {
-            const list = document.getElementById("activity-list");
-            if (!list) return;
-            list.innerHTML = "";
-            data.forEach(item => {
-                const li = document.createElement("li");
-                li.className = "list-group-item d-flex justify-content-between";
-                li.innerHTML = `
-                    <span>${item.activityName}</span>
-                    <strong>${item.totalSavedKg.toFixed(1)} kg</strong>
-                `;
-                list.appendChild(li);
-            });
-        });
+            <div class="stat-card">
+                <div class="stat-label">Least Popular Transport</div>
+                <div class="stat-value">${formatEnum(data.leastPopularTransport)}</div>
+            </div>
 
-    fetch(`/api/admin/analytics/co2-per-user`)
-        .then(res => res.json())
-        .then(data => {
-            const list = document.getElementById("user-list");
-            if (!list) return;
-            list.innerHTML = "";
-            data.forEach(item => {
-                const li = document.createElement("li");
-                li.className = "list-group-item d-flex justify-content-between";
-                li.innerHTML = `
-                    <span>${item.name}</span>
-                    <strong>${item.totalSavedKg.toFixed(1)} kg</strong>
-                `;
-                list.appendChild(li);
-            });
-        });
+            <div class="stat-card">
+                <div class="stat-label">Average Group Size</div>
+                <div class="stat-value">${Number(data.averageGroupSize).toFixed(1)}</div>
+            </div>
 
-    fetch(`/api/admin/analytics/co2-over-time?period=${period}`)
-        .then(res => res.json())
-        .then(data => {
+            <div class="stat-card">
+                <div class="stat-label">Total CO₂ Saved</div>
+                <div class="stat-value">${Number(data.totalCo2Saved).toFixed(1)} kg</div>
+            </div>
 
-            if (!data.length) return;
+            <div class="stat-card">
+                <div class="stat-label">Top Activity</div>
+                <div class="stat-value">${data.mostPopularActivity ?? "NONE"}</div>
+            </div>
 
-            const labels = data.map(d => d.period);
-            const baseline = data.map(d => d.baseline);
-            const actual = data.map(d => d.actual);
-            const savings = data.map(d => Math.max(0, d.baseline - d.actual));
+            <div class="stat-card">
+                <div class="stat-label">Peak Time</div>
+                <div class="stat-value">${formatEnum(data.peakTime)}</div>
+            </div>
+        </div>
+    `;
+}
 
-            const ctx = document.getElementById("co2Chart");
+function renderList(listElement, data, labelAccessor) {
+    if (!listElement) return;
 
-            if (window.chart) {
-                window.chart.destroy();
+    listElement.innerHTML = "";
+
+    if (!data.length) {
+        listElement.innerHTML = `<li class="list-group-item text-muted">No data available.</li>`;
+        return;
+    }
+
+    data.forEach(item => {
+        const li = document.createElement("li");
+        li.className = "list-group-item d-flex justify-content-between gap-3";
+        li.innerHTML = `
+            <span>${labelAccessor(item)}</span>
+            <strong>${Number(item.totalSavedKg).toFixed(1)} kg</strong>
+        `;
+        listElement.appendChild(li);
+    });
+}
+
+function renderMainChart() {
+    const ctx = document.getElementById("co2Chart");
+    if (!ctx || !latestOverTimeData.length) return;
+
+    destroyChart(mainChart);
+
+    const labels = latestOverTimeData.map(d => d.period);
+    const baseline = latestOverTimeData.map(d => d.baseline);
+    const actual = latestOverTimeData.map(d => d.actual);
+    const savings = latestOverTimeData.map(d => Math.max(0, d.baseline - d.actual));
+    const events = latestOverTimeData.map(d => d.eventsCount);
+    const users = latestOverTimeData.map(d => d.usersCount);
+
+    const selectedView = chartViewSelect?.value ?? "emissions";
+
+    let type = "line";
+    let datasets;
+    let yTitle;
+
+    if (selectedView === "saved") {
+        type = "bar";
+        yTitle = "CO₂ saved (kg)";
+        datasets = [
+            {
+                label: "Saved",
+                data: savings
             }
+        ];
+    } else if (selectedView === "events") {
+        type = "bar";
+        yTitle = "Travel groups";
+        datasets = [
+            {
+                label: "Travel Groups",
+                data: events
+            }
+        ];
+    } else if (selectedView === "users") {
+        type = "bar";
+        yTitle = "Participants";
+        datasets = [
+            {
+                label: "Participants",
+                data: users
+            }
+        ];
+    } else {
+        yTitle = "CO₂ (kg)";
+        datasets = [
+            {
+                label: "Baseline",
+                data: baseline,
+                tension: 0.4,
+                fill: false
+            },
+            {
+                label: "Actual",
+                data: actual,
+                tension: 0.4,
+                fill: false
+            },
+            {
+                label: "Saved",
+                data: savings,
+                tension: 0.4,
+                fill: false
+            }
+        ];
+    }
 
-            window.chart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels,
-                    datasets: [
-                        {
-                            label: 'Baseline',
-                            data: baseline,
-                            borderColor: '#ef4444',
-                            backgroundColor: 'rgba(239,68,68,0.12)',
-                            tension: 0.4,
-                            fill: true
-                        },
-                        {
-                            label: 'Actual',
-                            data: actual,
-                            borderColor: '#22c55e',
-                            backgroundColor: 'rgba(34,197,94,0.12)',
-                            tension: 0.4,
-                            fill: true
-                        },
-                        {
-                            label: 'Saved',
-                            data: savings,
-                            borderColor: '#3b82f6',
-                            backgroundColor: 'rgba(59,130,246,0.12)',
-                            tension: 0.4,
-                            fill: true
-                        }
-                    ]
+    mainChart = new Chart(ctx, {
+        type,
+        data: {
+            labels,
+            datasets
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: "top"
                 },
-                options: {
-                    responsive: true,
-                    plugins: {
-                        legend: {
-                            position: 'top'
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const index = context.dataIndex;
-                                    const d = data[index];
-                                    return [
-                                        `${context.dataset.label}: ${context.raw.toFixed(1)} kg`,
-                                        `Events: ${d.eventsCount}`,
-                                        `Users: ${d.usersCount}`
-                                    ];
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            title: {
-                                display: true,
-                                text: 'CO₂ (kg)'
-                            }
+                tooltip: {
+                    callbacks: {
+                        afterBody: function (context) {
+                            const index = context[0].dataIndex;
+                            const d = latestOverTimeData[index];
+
+                            return [
+                                `Travel groups: ${d.eventsCount}`,
+                                `Participants: ${d.usersCount}`
+                            ];
                         }
                     }
                 }
-            });
-
-        });
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: yTitle
+                    }
+                }
+            }
+        }
+    });
 }
 
-periodSelect.addEventListener("change", loadAnalytics);
+function renderRankingCharts(users, activities) {
+    const activityCtx = document.getElementById("activitySavedChart");
+    const userCtx = document.getElementById("userSavedChart");
+
+    if (activityCtx) {
+        destroyChart(activitySavedChart);
+
+        const topActivities = activities.slice(0, 10).reverse();
+
+        activitySavedChart = new Chart(activityCtx, {
+            type: "bar",
+            data: {
+                labels: topActivities.map(item => item.activityName),
+                datasets: [
+                    {
+                        label: "CO₂ saved",
+                        data: topActivities.map(item => item.totalSavedKg)
+                    }
+                ]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "kg"
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    if (userCtx) {
+        destroyChart(userSavedChart);
+
+        const topUsers = users.slice(0, 10).reverse();
+
+        userSavedChart = new Chart(userCtx, {
+            type: "bar",
+            data: {
+                labels: topUsers.map(item => item.name),
+                datasets: [
+                    {
+                        label: "CO₂ saved",
+                        data: topUsers.map(item => item.totalSavedKg)
+                    }
+                ]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "kg"
+                        }
+                    }
+                }
+            }
+        });
+    }
+}
+
+async function loadAnalytics() {
+    if (!container || !periodSelect) return;
+
+    const period = periodSelect.value;
+
+    const [summaryResponse, activityResponse, userResponse, overTimeResponse] = await Promise.all([
+        fetch(`/api/admin/analytics?period=${period}`),
+        fetch(`/api/admin/analytics/co2-per-activity${getListLimit(document.getElementById("activity-list"))}`),
+        fetch(`/api/admin/analytics/co2-per-user${getListLimit(document.getElementById("user-list"))}`),
+        fetch(`/api/admin/analytics/co2-over-time?period=${period}`)
+    ]);
+
+    const summary = await summaryResponse.json();
+    const activities = await activityResponse.json();
+    const users = await userResponse.json();
+    latestOverTimeData = await overTimeResponse.json();
+
+    renderStats(summary);
+    renderList(document.getElementById("activity-list"), activities, item => item.activityName);
+    renderList(document.getElementById("user-list"), users, item => item.name);
+    renderMainChart();
+    renderRankingCharts(users, activities);
+}
+
+periodSelect?.addEventListener("change", loadAnalytics);
+chartViewSelect?.addEventListener("change", renderMainChart);
 
 loadAnalytics();
