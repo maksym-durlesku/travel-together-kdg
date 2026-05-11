@@ -33,18 +33,7 @@ public class UserManagementController {
 
     @GetMapping("/users")
     @PreAuthorize("@userService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
-    public String getAdminPanel(Model model) {
-        List<User> allUsers = userService.getAllUsers();
-        List<Report> allReports = reportService.getAllReports();
-
-        model.addAttribute("users", limitList(allUsers, ADMIN_PANEL_PREVIEW_LIMIT));
-        model.addAttribute("reports", limitList(allReports, ADMIN_PANEL_PREVIEW_LIMIT));
-        model.addAttribute("totalUsers", allUsers.size());
-        model.addAttribute("totalReports", allReports.size());
-        model.addAttribute("previewLimit", ADMIN_PANEL_PREVIEW_LIMIT);
-
-        addCommonAdminAttributes(model);
-
+    public String getAdminPanel() {
         return "users/admin-panel";
     }
 
