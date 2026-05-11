@@ -61,37 +61,48 @@ public class AdminApiController {
         return ResponseEntity.ok(new AdminActionDto("banned"));
     }
 
+    @PostMapping("/users/{id}/unban")
+    public ResponseEntity<AdminActionDto> unbanUser(@PathVariable Long id) {
+        reportService.unbanUser(id);
+        return ResponseEntity.ok(new AdminActionDto("unbanned"));
+    }
+
     @GetMapping("/analytics")
-    public AdminAnalyticsDto getAnalytics(
-            @RequestParam(defaultValue = "MONTHLY") String period) {
+    public AdminAnalyticsDto getAnalytics(@RequestParam(defaultValue = "MONTHLY") String period) {
         return adminAnalyticsService.getAnalytics(period);
     }
 
     @GetMapping("/analytics/co2-over-time")
-    public List<Co2OverTimeDto> getCo2OverTime(
-            @RequestParam(defaultValue = "MONTHLY") String period) {
+    public List<Co2OverTimeDto> getCo2OverTime(@RequestParam(defaultValue = "MONTHLY") String period) {
         return adminAnalyticsService.getCo2OverTime(period);
     }
 
     @GetMapping("/analytics/co2-per-user")
-    public List<Co2PerUserDto> getCo2PerUser() {
-        return adminAnalyticsService.getCo2PerUser(
+    public List<Co2PerUserDto> getCo2PerUser(@RequestParam(required = false) Integer limit) {
+        List<Co2PerUserDto> users = adminAnalyticsService.getCo2PerUser(
                 adminAnalyticsService.getAllGroups()
         );
+
+        return limitList(users, limit);
     }
 
     @GetMapping("/analytics/co2-per-activity")
-    public List<Co2PerActivityDto> getCo2PerActivity() {
-        var groups = adminAnalyticsService.getAllGroups();
-        return adminAnalyticsService.getCo2PerActivity(groups);
+    public List<Co2PerActivityDto> getCo2PerActivity(@RequestParam(required = false) Integer limit) {
+        List<Co2PerActivityDto> activities = adminAnalyticsService.getCo2PerActivity(
+                adminAnalyticsService.getAllGroups()
+        );
+
+        return limitList(activities, limit);
     }
 
     @GetMapping("/activities/pending")
-    public List<ModeratorActivityDto> getPendingActivities() {
-        return activityService.getPendingVerificationActivities()
+    public List<ModeratorActivityDto> getPendingActivities(@RequestParam(required = false) Integer limit) {
+        List<ModeratorActivityDto> activities = activityService.getPendingVerificationActivities()
                 .stream()
                 .map(ModeratorActivityDto::fromActivity)
                 .toList();
+
+        return limitList(activities, limit);
     }
 
     @PatchMapping("/activities/{id}/verify")
@@ -106,9 +117,11 @@ public class AdminApiController {
         return ResponseEntity.ok(new AdminActionDto("unverified"));
     }
 
-    @PostMapping("/users/{id}/unban")
-    public ResponseEntity<AdminActionDto> unbanUser(@PathVariable Long id) {
-        reportService.unbanUser(id);
-        return ResponseEntity.ok(new AdminActionDto("unbanned"));
+    private <T> List<T> limitList(List<T> items, Integer limit) {
+        if (limit == null || limit <= 0 || items.size() <= limit) {
+            return items;
+        }
+
+        return items.subList(0, limit);
     }
 }
