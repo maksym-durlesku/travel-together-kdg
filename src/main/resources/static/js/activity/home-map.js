@@ -43,7 +43,9 @@ async function loadActivities() {
 }
 
 async function initHomeMap() {
+
     const mapElement = document.getElementById("homeMap");
+
     if (!mapElement || typeof L === "undefined") {
         return;
     }
@@ -56,17 +58,26 @@ async function initHomeMap() {
     }).addTo(map);
 
     try {
+
         const activities = await loadActivities();
+
         const markerBounds = [];
+
+        const activityList = document.getElementById("activityList");
+
         const arrowIcon = createArrowIcon();
 
         activities.forEach(activity => {
+
             const lat = activity.latitude;
             const lng = activity.longitude;
 
-            const marker = L.marker([lat, lng], { icon: arrowIcon }).addTo(map);
+            const marker = L.marker([lat, lng], {
+                icon: arrowIcon
+            }).addTo(map);
 
             const date = new Date(activity.startTime);
+
             const startTime = !activity.startTime
                 ? "Unknown time"
                 : Number.isNaN(date.getTime())
@@ -78,7 +89,8 @@ async function initHomeMap() {
                 : "Unknown location";
 
             const verifiedBadge = activity.verified
-                ? `<span style="
+                ? `
+                    <span style="
                         display:inline-block;
                         background:#198754;
                         color:white;
@@ -86,31 +98,83 @@ async function initHomeMap() {
                         padding:2px 6px;
                         border-radius:6px;
                         margin-left:6px;
-                    ">Verified</span>`
+                    ">
+                        Verified
+                    </span>
+                  `
                 : "";
 
             marker.bindPopup(`
                 <div style="min-width:170px">
+
                     <strong>
                         ${escapeHtml(activity.title || "Activity")}
                         ${verifiedBadge}
-                    </strong><br>
-                    <span>${escapeHtml(locationText)}</span><br>
-                    <small>${escapeHtml(startTime)}</small><br>
-                    <a href="/activities/${encodeURIComponent(activity.id)}">View activity</a>
+                    </strong>
+
+                    <br>
+
+                    <span>
+                        ${escapeHtml(locationText)}
+                    </span>
+
+                    <br>
+
+                    <small>
+                        ${escapeHtml(startTime)}
+                    </small>
+
+                    <br>
+
+                    <a href="/activities/${encodeURIComponent(activity.id)}">
+                        View activity
+                    </a>
+
                 </div>
             `);
+
+            const card = document.createElement("div");
+
+            card.className = "activity-card";
+
+            card.innerHTML = `
+                <div class="activity-card-title">
+                    ${escapeHtml(activity.title || "Activity")}
+                </div>
+
+                <div class="activity-card-location">
+                    ${escapeHtml(locationText)}
+                </div>
+
+                <div class="activity-card-time">
+                    ${escapeHtml(startTime)}
+                </div>
+            `;
+
+            card.addEventListener("click", () => {
+
+                map.flyTo([lat, lng], 14, {
+                    duration: 1.2
+                });
+
+                marker.openPopup();
+            });
+
+            activityList.appendChild(card);
 
             markerBounds.push([lat, lng]);
         });
 
         if (markerBounds.length > 0) {
+
             map.fitBounds(markerBounds, {
                 padding: [30, 30],
                 maxZoom: 15
             });
         }
+
     } catch (error) {
+
         console.error("Failed to render activities on map:", error);
     }
 }

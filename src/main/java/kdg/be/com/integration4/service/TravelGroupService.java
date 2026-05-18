@@ -5,6 +5,7 @@ import kdg.be.com.integration4.domain.Route;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.TravelGroupMember;
 import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.repository.ActivityRepository;
@@ -33,6 +34,7 @@ public class TravelGroupService {
     private final UserRepository userRepository;
     private final TravelGroupMessageRepository travelGroupMessageRepository;
     private final RouteService routeService;
+    private final NotificationService notificationService;
 
     public TravelGroupService(TravelGroupRepository travelGroupRepository,
                               TravelGroupMemberRepository travelGroupMemberRepository,
@@ -40,7 +42,8 @@ public class TravelGroupService {
                               ActivityRepository activityRepository,
                               UserRepository userRepository,
                               TravelGroupMessageRepository travelGroupMessageRepository,
-                              RouteService routeService) {
+                              RouteService routeService,
+                              NotificationService notificationService) {
         this.travelGroupRepository = travelGroupRepository;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.authenticatedUserService = authenticatedUserService;
@@ -48,6 +51,7 @@ public class TravelGroupService {
         this.userRepository = userRepository;
         this.travelGroupMessageRepository = travelGroupMessageRepository;
         this.routeService = routeService;
+        this.notificationService = notificationService;
     }
 
     @Transactional(readOnly = true)
@@ -121,8 +125,18 @@ public class TravelGroupService {
 
     @Transactional(readOnly = true)
     public TravelGroup getTravelGroupById(Long id) {
-        return travelGroupRepository.findByIdWithDetails(id)
-                .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
+
+        TravelGroup group = travelGroupRepository.findByIdWithDetails(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Travel group not found."));
+
+        if (group.getRoute() != null) {
+            group.getRoute().getLocationList().size();
+            group.getRoute().getTransportTypeList().size();
+            group.getRoute().getTimeList().size();
+        }
+
+        return group;
     }
 
     @Transactional
@@ -155,11 +169,16 @@ public class TravelGroupService {
 
         TravelGroup savedTravelGroup = travelGroupRepository.save(travelGroup);
 
-        if (!travelGroupMemberRepository.isUserInGroup(creator.getId(), savedTravelGroup.getId())) {
+        if (!travelGroupMemberRepository.isUserInGroup(
+                creator.getId(),
+                savedTravelGroup.getId()
+        )) {
+
             TravelGroupMember creatorMember = new TravelGroupMember();
             creatorMember.setUser(creator);
             creatorMember.setTravelGroup(savedTravelGroup);
             creatorMember.setRoute(route);
+
             travelGroupMemberRepository.save(creatorMember);
         }
 
@@ -167,8 +186,85 @@ public class TravelGroupService {
     }
 
     @Transactional
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    public TravelGroup updateTravelGroup(Long travelGroupId,
+                                         TransportType transportType,
+                                         Long activityId,
+                                         Double fromLat,
+                                         Double fromLon) {
+
+        return updateTravelGroupFields(
+                travelGroupId,
+                transportType,
+                activityId,
+                fromLat,
+                fromLon
+        );
+    }
+
+    @Transactional
+    @PreAuthorize("@travelGroupService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, #travelGroupId)")
+    public TravelGroup updateOwnTravelGroup(Long travelGroupId,
+                                            TransportType transportType,
+                                            Long activityId,
+                                            Double fromLat,
+                                            Double fromLon) {
+
+        return updateTravelGroupFields(
+                travelGroupId,
+                transportType,
+                activityId,
+                fromLat,
+                fromLon
+        );
+    }
+
+    private TravelGroup updateTravelGroupFields(Long travelGroupId,
+                                                TransportType transportType,
+                                                Long activityId,
+                                                Double fromLat,
+                                                Double fromLon) {
+
+        if (transportType == null) {
+            throw new IllegalArgumentException("Transport type is required.");
+        }
+
+        Activity activity = activityRepository.findById(activityId)
+                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+
+        TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
+                .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
+
+        Route route = travelGroup.getRoute();
+
+        if (route == null) {
+            route = new Route();
+        }
+
+        Route savedRoute = routeService.createRoute(
+                route,
+                fromLat,
+                fromLon,
+                activity.getLatitude(),
+                activity.getLongitude(),
+                Math.max(
+                        1,
+                        travelGroupMemberRepository.countByTravelGroupId(travelGroupId)
+                ),
+                transportType
+        );
+
+        travelGroup.setTransportType(transportType);
+        travelGroup.setActivity(activity);
+        travelGroup.setRoute(savedRoute);
+
+        return travelGroupRepository.save(travelGroup);
+    }
+
+    @Transactional
     @PreAuthorize("@travelGroupService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, #id)")
     public void deleteTravelGroup(Long id) {
+
         if (!travelGroupRepository.existsById(id)) {
             throw new IllegalArgumentException("Travel group not found.");
         }
@@ -180,28 +276,49 @@ public class TravelGroupService {
 
     @Transactional
     public TravelGroupMembershipDto joinTravelGroup(Long travelGroupId) {
+
         User currentUser = authenticatedUserService.getCurrentUser();
 
-        TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
-                .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
+        TravelGroup travelGroup =
+                travelGroupRepository.findByIdWithDetails(travelGroupId)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException("Travel group not found."));
 
-        if (!travelGroupMemberRepository.isUserInGroup(currentUser.getId(), travelGroupId)) {
+        if (!travelGroupMemberRepository.isUserInGroup(
+                currentUser.getId(),
+                travelGroupId
+        )) {
+
             TravelGroupMember member = new TravelGroupMember();
             member.setUser(currentUser);
             member.setTravelGroup(travelGroup);
             member.setRoute(travelGroup.getRoute());
+
             travelGroupMemberRepository.save(member);
+
+            notifyGroupMembers(
+                    travelGroup,
+                    currentUser,
+                    getFullName(currentUser) + " joined " + getGroupName(travelGroup) + ".",
+                    NotificationType.MESSAGE
+            );
         }
 
-        List<TravelGroupMember> members = getMembers(travelGroupId);
+        List<TravelGroupMember> members =
+                getMembers(travelGroupId);
+
+        routeService.recalculateRouteEmissions(
+                travelGroup.getRoute(),
+                members.size()
+        );
 
         return new TravelGroupMembershipDto(
                 true,
                 members.size(),
                 members.stream()
-                        .map(m -> new MemberDto(
-                                m.getUser().getId(),
-                                getFullName(m.getUser())
+                        .map(member -> new MemberDto(
+                                member.getUser().getId(),
+                                getFullName(member.getUser())
                         ))
                         .toList()
         );
@@ -209,27 +326,45 @@ public class TravelGroupService {
 
     @Transactional
     public TravelGroupMembershipDto leaveTravelGroup(Long travelGroupId) {
+
         User currentUser = authenticatedUserService.getCurrentUser();
 
         TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
                 .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
 
-        if (travelGroupMemberRepository.isUserInGroup(currentUser.getId(), travelGroupId)) {
+        if (travelGroupMemberRepository.isUserInGroup(
+                currentUser.getId(),
+                travelGroupId
+        )) {
+
             travelGroupMemberRepository.deleteByUser_IdAndTravelGroup_Id(
                     currentUser.getId(),
                     travelGroupId
             );
+
+            notifyGroupMembers(
+                    travelGroup,
+                    currentUser,
+                    getFullName(currentUser) + " left " + getGroupName(travelGroup) + ".",
+                    NotificationType.MESSAGE
+            );
         }
 
-        List<TravelGroupMember> members = getMembers(travelGroupId);
+        List<TravelGroupMember> members =
+                getMembers(travelGroupId);
+
+        routeService.recalculateRouteEmissions(
+                travelGroup.getRoute(),
+                members.size()
+        );
 
         return new TravelGroupMembershipDto(
                 false,
                 members.size(),
                 members.stream()
-                        .map(m -> new MemberDto(
-                                m.getUser().getId(),
-                                getFullName(m.getUser())
+                        .map(member -> new MemberDto(
+                                member.getUser().getId(),
+                                getFullName(member.getUser())
                         ))
                         .toList()
         );
@@ -237,8 +372,13 @@ public class TravelGroupService {
 
     @Transactional(readOnly = true)
     public boolean isCurrentUserMember(Long travelGroupId) {
+
         User currentUser = authenticatedUserService.getCurrentUser();
-        return travelGroupMemberRepository.isUserInGroup(currentUser.getId(), travelGroupId);
+
+        return travelGroupMemberRepository.isUserInGroup(
+                currentUser.getId(),
+                travelGroupId
+        );
     }
 
     @Transactional(readOnly = true)
@@ -252,6 +392,7 @@ public class TravelGroupService {
     }
 
     public boolean canModify(Long userId, Long travelGroupId) {
+
         User applicationUser = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found."));
 
@@ -272,13 +413,77 @@ public class TravelGroupService {
         return travelGroupRepository.findAllByCreatorIdWithDetails(userId);
     }
 
+    private void notifyGroupMembers(TravelGroup travelGroup,
+                                    User actor,
+                                    String content,
+                                    NotificationType type) {
+
+        String link = "/travel-groups/" + travelGroup.getId();
+
+        travelGroupMemberRepository.findAllByTravelGroupIdWithUser(
+                        travelGroup.getId()
+                )
+                .stream()
+                .map(TravelGroupMember::getUser)
+                .filter(user -> user != null && user.getId() != null)
+                .filter(user ->
+                        actor == null
+                                || actor.getId() == null
+                                || !user.getId().equals(actor.getId())
+                )
+                .forEach(user -> notificationService.createNotification(
+                        user,
+                        content,
+                        type,
+                        link
+                ));
+
+        if (travelGroup.getCreator() != null
+                && travelGroup.getCreator().getId() != null
+                && actor != null
+                && actor.getId() != null
+                && !travelGroup.getCreator().getId().equals(actor.getId())
+                && !travelGroupMemberRepository.isUserInGroup(
+                travelGroup.getCreator().getId(),
+                travelGroup.getId()
+        )) {
+
+            notificationService.createNotification(
+                    travelGroup.getCreator(),
+                    content,
+                    type,
+                    link
+            );
+        }
+    }
+
+    private String getGroupName(TravelGroup travelGroup) {
+
+        if (travelGroup.getActivity() != null
+                && travelGroup.getActivity().getTitle() != null
+                && !travelGroup.getActivity().getTitle().isBlank()) {
+
+            return travelGroup.getActivity().getTitle();
+        }
+
+        return "travel group #" + travelGroup.getId();
+    }
+
     private String getFullName(User user) {
-        String firstName = user.getFirstName() == null ? "" : user.getFirstName();
-        String lastName = user.getLastName() == null ? "" : user.getLastName();
-        String fullName = (firstName + " " + lastName).trim();
+
+        String firstName =
+                user.getFirstName() == null ? "" : user.getFirstName();
+
+        String lastName =
+                user.getLastName() == null ? "" : user.getLastName();
+
+        String fullName =
+                (firstName + " " + lastName).trim();
 
         if (fullName.isBlank()) {
-            return user.getEmail() == null ? "Unknown user" : user.getEmail();
+            return user.getEmail() == null
+                    ? "Unknown user"
+                    : user.getEmail();
         }
 
         return fullName;

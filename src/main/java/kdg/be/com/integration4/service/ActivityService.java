@@ -4,6 +4,7 @@ import kdg.be.com.integration4.domain.Activity;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.UserRole;
+import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.repository.*;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -23,19 +24,22 @@ public class ActivityService {
     private final TravelGroupMessageRepository travelGroupMessageRepository;
     private final AuthenticatedUserService authenticatedUserService;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public ActivityService(ActivityRepository activityRepository,
                            TravelGroupRepository travelGroupRepository,
                            TravelGroupMemberRepository travelGroupMemberRepository,
                            TravelGroupMessageRepository travelGroupMessageRepository,
                            AuthenticatedUserService authenticatedUserService,
-                           UserRepository userRepository) {
+                           UserRepository userRepository,
+                           NotificationService notificationService) {
         this.activityRepository = activityRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.travelGroupMessageRepository = travelGroupMessageRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     public List<Activity> getAllActivities() {
@@ -171,6 +175,8 @@ public class ActivityService {
         Activity activity = activityRepository.findById(activityId)
                 .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
 
+        boolean wasVerified = activity.isVerified();
+
         activity.setTitle(title);
         activity.setDescription(description);
         activity.setLatitude(latitude);
@@ -180,7 +186,11 @@ public class ActivityService {
         activity.setEndTime(endTime);
         activity.setVerified(verified);
 
-        return activityRepository.save(activity);
+        Activity savedActivity = activityRepository.save(activity);
+
+        notifyCreatorIfActivityWasVerified(savedActivity, wasVerified, verified);
+
+        return savedActivity;
     }
 
     @Transactional
@@ -208,16 +218,27 @@ public class ActivityService {
         return activityRepository.save(activity);
     }
 
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN', 'SUPER_ADMIN')")
+    public List<Activity> getPendingVerificationActivities() {
+        return activityRepository.findUnverifiedActivitiesWithCreator();
+    }
+
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN', 'SUPER_ADMIN')")
     public Activity updateVerified(Long activityId, boolean verified) {
 
-        Activity activity = activityRepository.findById(activityId)
+        Activity activity = activityRepository.findByIdWithCreator(activityId)
                 .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
 
+        boolean wasVerified = activity.isVerified();
         activity.setVerified(verified);
 
-        return activityRepository.save(activity);
+        Activity savedActivity = activityRepository.save(activity);
+
+        notifyCreatorIfActivityWasVerified(savedActivity, wasVerified, verified);
+
+        return savedActivity;
     }
 
     @Transactional
@@ -241,13 +262,11 @@ public class ActivityService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found."));
 
-        // ADMIN & SUPER_ADMIN can edit everything
         if (user.getUserRole() == UserRole.SUPER_ADMIN ||
                 user.getUserRole() == UserRole.ADMIN) {
             return true;
         }
 
-        // MODERATOR & USER → only their own activities
         Activity activity = activityRepository.findByIdWithCreator(activityId)
                 .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
 
@@ -274,5 +293,20 @@ public class ActivityService {
 
         return activity.getCreator() != null &&
                 activity.getCreator().getId().equals(user.getId());
+    }
+
+    private void notifyCreatorIfActivityWasVerified(Activity activity,
+                                                    boolean wasVerified,
+                                                    boolean isVerifiedNow) {
+        if (wasVerified || !isVerifiedNow || activity.getCreator() == null) {
+            return;
+        }
+
+        notificationService.createNotification(
+                activity.getCreator(),
+                "Your activity \"" + activity.getTitle() + "\" was verified.",
+                NotificationType.MESSAGE,
+                "/activities/" + activity.getId()
+        );
     }
 }

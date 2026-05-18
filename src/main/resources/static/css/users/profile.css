@@ -76,3 +76,31 @@
     transform: none;
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
 }
+.analytics-stat-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px;
+    height: 100%;
+}
+
+.analytics-label {
+    font-size: 0.75rem;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 6px;
+}
+
+.analytics-value {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.chart-container {
+    background: #ffffff;
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+}

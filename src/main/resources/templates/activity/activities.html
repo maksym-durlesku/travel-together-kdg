@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+
 <head>
     <th:block th:insert="~{fragments/heading :: heading('Activities')}"/>
 
@@ -12,6 +13,7 @@
 
     <script type="module" th:src="@{/js/activity/activities.js}"></script>
 </head>
+
 <body class="activities-page bg-light">
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -19,102 +21,186 @@
 <main class="container py-5">
 
     <div class="activities-hero d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+
         <div>
             <h1 class="fw-bold mb-1">Activities</h1>
-            <p class="text-muted mb-0">Browse all planned activities and manage them easily.</p>
+
+            <p class="text-muted mb-0">
+                Browse all planned activities and manage them easily.
+            </p>
         </div>
 
         <div class="d-flex flex-wrap gap-2">
-            <a th:href="@{/activities/map}" class="btn btn-primary btn-lg shadow-sm">
+
+            <a th:href="@{/activities/map}"
+               class="btn btn-primary btn-lg shadow-sm">
                 View on Map
             </a>
 
-            <a th:href="@{/activities/create}" class="btn btn-primary btn-lg shadow-sm">
+            <a th:href="@{/activities/create}"
+               class="btn btn-primary btn-lg shadow-sm">
                 Create Activity
             </a>
+
         </div>
+
     </div>
 
-    <form th:action="@{/activities}"
+    <form id="activity-filter-form"
+          th:action="@{/activities}"
           method="get"
           class="card border-0 shadow-sm activity-filter-card mb-4">
 
         <div class="card-body p-4">
+
             <div class="row g-3 align-items-end">
 
                 <div class="col-md-4">
-                    <label for="search" class="form-label fw-semibold">Search</label>
+
+                    <label for="search"
+                           class="form-label fw-semibold">
+                        Search
+                    </label>
+
                     <input type="text"
                            id="search"
                            name="search"
                            class="form-control"
                            placeholder="Title, description, or location"
                            th:value="${search}">
+
                 </div>
 
                 <div class="col-md-2">
-                    <label for="verification" class="form-label fw-semibold">Verification</label>
-                    <select id="verification" name="verification" class="form-select">
-                        <option value="ALL" th:selected="${verification == 'ALL'}">All</option>
-                        <option value="VERIFIED" th:selected="${verification == 'VERIFIED'}">Verified</option>
-                        <option value="UNVERIFIED" th:selected="${verification == 'UNVERIFIED'}">Unverified</option>
+
+                    <label for="verification"
+                           class="form-label fw-semibold">
+                        Verification
+                    </label>
+
+                    <select id="verification"
+                            name="verification"
+                            class="form-select">
+
+                        <option value="ALL"
+                                th:selected="${verification == 'ALL'}">
+                            All
+                        </option>
+
+                        <option value="VERIFIED"
+                                th:selected="${verification == 'VERIFIED'}">
+                            Verified
+                        </option>
+
+                        <option value="UNVERIFIED"
+                                th:selected="${verification == 'UNVERIFIED'}">
+                            Unverified
+                        </option>
+
                     </select>
+
                 </div>
 
                 <div class="col-md-2">
-                    <label for="time" class="form-label fw-semibold">Time</label>
-                    <select id="time" name="time" class="form-select">
-                        <option value="ALL" th:selected="${time == 'ALL'}">All</option>
-                        <option value="UPCOMING" th:selected="${time == 'UPCOMING'}">Upcoming</option>
-                        <option value="PAST" th:selected="${time == 'PAST'}">Past</option>
+
+                    <label for="time"
+                           class="form-label fw-semibold">
+                        Time
+                    </label>
+
+                    <select id="time"
+                            name="time"
+                            class="form-select">
+
+                        <option value="ALL"
+                                th:selected="${time == 'ALL'}">
+                            All
+                        </option>
+
+                        <option value="UPCOMING"
+                                th:selected="${time == 'UPCOMING'}">
+                            Upcoming
+                        </option>
+
+                        <option value="PAST"
+                                th:selected="${time == 'PAST'}">
+                            Past
+                        </option>
+
                     </select>
+
                 </div>
 
                 <div class="col-md-2">
+
                     <div class="form-check mt-4">
+
                         <input class="form-check-input"
                                type="checkbox"
                                id="mine"
                                name="mine"
                                value="true"
                                th:checked="${mine}">
-                        <label class="form-check-label fw-semibold" for="mine">
+
+                        <label class="form-check-label fw-semibold"
+                               for="mine">
                             Created by me
                         </label>
+
                     </div>
+
                 </div>
 
                 <div class="col-md-2 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary w-100">
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
                         Filter
                     </button>
 
-                    <a th:href="@{/activities}" class="btn btn-outline-secondary w-100">
+                    <a th:href="@{/activities}"
+                       class="btn btn-outline-secondary w-100">
                         Reset
                     </a>
+
                 </div>
 
             </div>
+
         </div>
+
     </form>
 
     <div class="mb-3">
+
         <span class="text-muted small">
+
             Results:
-            <span th:text="${activities == null ? 0 : activities.size()}">0</span>
+
+            <span id="activities-count"
+                  th:text="${activities == null ? 0 : activities.size()}">
+                0
+            </span>
+
         </span>
+
     </div>
 
-    <div class="row g-4" th:if="${activities != null and !activities.isEmpty()}">
+    <div id="activities-container"
+         class="row g-4">
+
         <div class="col-md-6 col-xl-4"
              th:each="activity : ${activities}"
              th:id="'activity-' + ${activity.id}">
 
             <div class="card activity-card h-100 border-0 shadow-sm">
+
                 <div class="card-body p-4">
 
                     <div class="d-flex justify-content-between align-items-start mb-3">
-                        <h5 class="card-title fw-bold mb-0" th:text="${activity.title}">
+
+                        <h5 class="card-title fw-bold mb-0"
+                            th:text="${activity.title}">
                             Activity title
                         </h5>
 
@@ -123,33 +209,50 @@
                               th:text="${activity.verified} ? 'Verified' : 'Not verified'">
                             Verified
                         </span>
+
                     </div>
 
-                    <p class="card-text text-muted mb-4" th:text="${activity.description}">
+                    <p class="card-text text-muted mb-4"
+                       th:text="${activity.description}">
                         Activity description
                     </p>
 
                     <div class="activity-meta small">
 
-                        <div class="mb-2" th:if="${activity.locationLabel != null}">
+                        <div class="mb-2"
+                             th:if="${activity.locationLabel != null}">
+
                             <span class="fw-semibold">Location:</span>
-                            <span th:text="${activity.locationLabel}"></span>
+
+                            <span th:text="${activity.locationLabel}">
+                            </span>
+
                         </div>
 
                         <div class="mb-2">
+
                             <span class="fw-semibold">Start:</span>
-                            <span th:text="${#temporals.format(activity.startTime, 'dd/MM/yyyy HH:mm')}"></span>
+
+                            <span th:text="${#temporals.format(activity.startTime, 'dd/MM/yyyy HH:mm')}">
+                            </span>
+
                         </div>
 
                         <div class="mb-2">
+
                             <span class="fw-semibold">End:</span>
-                            <span th:text="${#temporals.format(activity.endTime, 'dd/MM/yyyy HH:mm')}"></span>
+
+                            <span th:text="${#temporals.format(activity.endTime, 'dd/MM/yyyy HH:mm')}">
+                            </span>
+
                         </div>
 
                     </div>
+
                 </div>
 
                 <div class="card-footer bg-white border-0 pt-0 pb-4 px-4 d-flex gap-2">
+
                     <a class="btn btn-outline-primary w-100"
                        th:href="@{/activities/{id}(id=${activity.id})}">
                         View
@@ -161,15 +264,23 @@
                             th:attr="data-activity-id=${activity.id}">
                         Delete
                     </button>
+
                 </div>
+
             </div>
+
         </div>
+
     </div>
 
-    <div th:if="${activities == null or activities.isEmpty()}"
-         class="alert alert-secondary border-0 shadow-sm mt-4">
+    <div id="empty-activities"
+         class="alert alert-secondary border-0 shadow-sm mt-4"
+         th:classappend="${activities != null and !activities.isEmpty()} ? ' d-none' : ''">
+
         No activities found.
+
     </div>
+
 </main>
 
 <div th:replace="~{fragments/footer :: footer}"></div>

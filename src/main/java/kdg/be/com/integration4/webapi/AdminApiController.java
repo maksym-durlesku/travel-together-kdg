@@ -1,9 +1,11 @@
 package kdg.be.com.integration4.webapi;
 
 import kdg.be.com.integration4.domain.enums.UserRole;
+import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.service.AdminAnalyticsService;
 import kdg.be.com.integration4.service.ReportService;
 import kdg.be.com.integration4.service.UserService;
+import kdg.be.com.integration4.webapi.dto.activity.ModeratorActivityDto;
 import kdg.be.com.integration4.webapi.dto.analytics.AdminAnalyticsDto;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2OverTimeDto;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2PerActivityDto;
@@ -21,13 +23,16 @@ public class AdminApiController {
     private final UserService userService;
     private final ReportService reportService;
     private final AdminAnalyticsService adminAnalyticsService;
+    private final ActivityService activityService;
 
     public AdminApiController(UserService userService,
                               ReportService reportService,
-                              AdminAnalyticsService adminAnalyticsService) {
+                              AdminAnalyticsService adminAnalyticsService,
+                              ActivityService activityService) {
         this.userService = userService;
         this.reportService = reportService;
         this.adminAnalyticsService = adminAnalyticsService;
+        this.activityService = activityService;
     }
 
     @PatchMapping("/users/{id}/role")
@@ -56,28 +61,67 @@ public class AdminApiController {
         return ResponseEntity.ok(new AdminActionDto("banned"));
     }
 
+    @PostMapping("/users/{id}/unban")
+    public ResponseEntity<AdminActionDto> unbanUser(@PathVariable Long id) {
+        reportService.unbanUser(id);
+        return ResponseEntity.ok(new AdminActionDto("unbanned"));
+    }
+
     @GetMapping("/analytics")
-    public AdminAnalyticsDto getAnalytics(
-            @RequestParam(defaultValue = "MONTHLY") String period) {
+    public AdminAnalyticsDto getAnalytics(@RequestParam(defaultValue = "MONTHLY") String period) {
         return adminAnalyticsService.getAnalytics(period);
     }
 
     @GetMapping("/analytics/co2-over-time")
-    public List<Co2OverTimeDto> getCo2OverTime(
-            @RequestParam(defaultValue = "MONTHLY") String period) {
+    public List<Co2OverTimeDto> getCo2OverTime(@RequestParam(defaultValue = "MONTHLY") String period) {
         return adminAnalyticsService.getCo2OverTime(period);
     }
 
     @GetMapping("/analytics/co2-per-user")
-    public List<Co2PerUserDto> getCo2PerUser() {
-        return adminAnalyticsService.getCo2PerUser(
+    public List<Co2PerUserDto> getCo2PerUser(@RequestParam(required = false) Integer limit) {
+        List<Co2PerUserDto> users = adminAnalyticsService.getCo2PerUser(
                 adminAnalyticsService.getAllGroups()
         );
+
+        return limitList(users, limit);
     }
 
     @GetMapping("/analytics/co2-per-activity")
-    public List<Co2PerActivityDto> getCo2PerActivity() {
-        var groups = adminAnalyticsService.getAllGroups();
-        return adminAnalyticsService.getCo2PerActivity(groups);
+    public List<Co2PerActivityDto> getCo2PerActivity(@RequestParam(required = false) Integer limit) {
+        List<Co2PerActivityDto> activities = adminAnalyticsService.getCo2PerActivity(
+                adminAnalyticsService.getAllGroups()
+        );
+
+        return limitList(activities, limit);
+    }
+
+    @GetMapping("/activities/pending")
+    public List<ModeratorActivityDto> getPendingActivities(@RequestParam(required = false) Integer limit) {
+        List<ModeratorActivityDto> activities = activityService.getPendingVerificationActivities()
+                .stream()
+                .map(ModeratorActivityDto::fromActivity)
+                .toList();
+
+        return limitList(activities, limit);
+    }
+
+    @PatchMapping("/activities/{id}/verify")
+    public ResponseEntity<AdminActionDto> verifyActivity(@PathVariable Long id) {
+        activityService.updateVerified(id, true);
+        return ResponseEntity.ok(new AdminActionDto("verified"));
+    }
+
+    @PatchMapping("/activities/{id}/unverify")
+    public ResponseEntity<AdminActionDto> unverifyActivity(@PathVariable Long id) {
+        activityService.updateVerified(id, false);
+        return ResponseEntity.ok(new AdminActionDto("unverified"));
+    }
+
+    private <T> List<T> limitList(List<T> items, Integer limit) {
+        if (limit == null || limit <= 0 || items.size() <= limit) {
+            return items;
+        }
+
+        return items.subList(0, limit);
     }
 }

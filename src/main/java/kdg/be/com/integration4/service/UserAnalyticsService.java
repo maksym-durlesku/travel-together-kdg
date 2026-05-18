@@ -4,7 +4,11 @@ import kdg.be.com.integration4.repository.RouteRepository;
 import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
 import kdg.be.com.integration4.webapi.dto.analytics.UserAnalyticsDto;
+import kdg.be.com.integration4.webapi.dto.analytics.UserCo2ChartDto;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class UserAnalyticsService {
@@ -30,6 +34,7 @@ public class UserAnalyticsService {
         int joinedTrips = memberships.size();
 
         double totalSaved = 0.0;
+        List<UserCo2ChartDto> co2Chart = new ArrayList<>();
 
         for (var member : memberships) {
 
@@ -52,8 +57,21 @@ public class UserAnalyticsService {
             double perUser = participants > 0 ? total / participants : 0.0;
 
             totalSaved += perUser;
+
+            String groupName = "Travel Group #" + group.getId();
+
+            if (group.getActivity() != null && group.getActivity().getTitle() != null) {
+                groupName = group.getActivity().getTitle();
+            }
+
+            co2Chart.add(new UserCo2ChartDto(groupName, perUser));
         }
 
-        return new UserAnalyticsDto(createdTrips, joinedTrips, totalSaved);
+        return new UserAnalyticsDto(
+                createdTrips,
+                joinedTrips,
+                totalSaved,
+                co2Chart
+        );
     }
 }

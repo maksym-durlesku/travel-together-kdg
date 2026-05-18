@@ -15,7 +15,7 @@ spring:
 
         registration:
           google:
-#            only for kdg accounts
+##            only for kdg accounts
             client-id: 161594429906-tijq06p5kg1v9khjk2lbeqsluuh33pv3.apps.googleusercontent.com
 #            GOOGLE_CLIENT_SECRET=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
 

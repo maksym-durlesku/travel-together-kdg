@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.w3.org/1999/xhtml">
+
 <head>
     <th:block th:insert="~{fragments/heading :: heading('Admin Panel')}"/>
 
@@ -9,10 +12,8 @@
     <link rel="stylesheet" th:href="@{/css/fragments/navbar.css}">
     <link rel="stylesheet" th:href="@{/css/fragments/footer.css}">
     <link rel="stylesheet" th:href="@{/css/users/admin-panel.css}">
-
-    <script type="module" th:src="@{/js/users/admin-panel.js}"></script>
-    <script type="module" th:src="@{/js/users/admin-analytics.js}"></script>
 </head>
+
 <body class="bg-light">
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -21,241 +22,127 @@
 
     <div class="mb-5">
         <h1 class="fw-bold">Admin Panel</h1>
-        <p class="text-muted mb-0">Manage users and reports</p>
+
+        <p class="text-muted mb-0">
+            Manage platform analytics, moderation, users and reports
+        </p>
     </div>
 
-    <div class="card admin-panel-card mb-5" sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
-        <div class="card-body">
+    <div class="row g-4">
 
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div>
-                    <h5 class="fw-bold mb-1">Platform Analytics</h5>
-                    <small class="text-muted">Overview of platform usage</small>
+        <div class="col-md-6"
+             sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
+
+            <a th:href="@{/admin/analytics}"
+               class="text-decoration-none">
+
+                <div class="card admin-dashboard-card h-100 border-0 shadow-sm">
+
+                    <div class="card-body p-4">
+
+                        <h4 class="fw-bold text-dark mb-3">
+                            Platform Analytics
+                        </h4>
+
+                        <p class="text-muted mb-0">
+                            View CO₂ statistics, transport usage,
+                            charts and platform insights.
+                        </p>
+
+                    </div>
+
                 </div>
 
-                <select id="periodSelect" class="form-select form-select-sm w-auto">
-                    <option value="DAILY">Daily</option>
-                    <option value="MONTHLY" selected>Monthly</option>
-                    <option value="QUARTERLY">Quarterly</option>
-                </select>
-            </div>
+            </a>
 
-            <div id="admin-analytics" class="mb-4">
-                <div class="text-muted">Loading analytics...</div>
-            </div>
+        </div>
 
-            <div id="extra-analytics" class="mt-4">
+        <div class="col-md-6"
+             sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN', 'MODERATOR')">
 
-                <div class="card mt-3">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <span class="fw-bold">CO₂ Saved per User</span>
-                        <button class="btn btn-sm btn-outline-primary" onclick="toggleSection('user-list')">
-                            Open
-                        </button>
+            <a th:href="@{/admin/activities/pending}"
+               class="text-decoration-none">
+
+                <div class="card admin-dashboard-card h-100 border-0 shadow-sm">
+
+                    <div class="card-body p-4">
+
+                        <h4 class="fw-bold text-dark mb-3">
+                            Activity Verification
+                        </h4>
+
+                        <p class="text-muted mb-0">
+                            Review and verify pending activities
+                            submitted by users.
+                        </p>
+
                     </div>
-                    <div class="card-body p-0">
-                        <ul id="user-list" class="list-group d-none"></ul>
-                    </div>
+
                 </div>
 
-                <div class="card mt-3">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <span class="fw-bold">CO₂ Saved per Activity</span>
-                        <button class="btn btn-sm btn-outline-primary" onclick="toggleSection('activity-list')">
-                            Open
-                        </button>
+            </a>
+
+        </div>
+
+        <div class="col-md-6"
+             sec:authorize="hasRole('SUPER_ADMIN')">
+
+            <a th:href="@{/admin/users/list}"
+               class="text-decoration-none">
+
+                <div class="card admin-dashboard-card h-100 border-0 shadow-sm">
+
+                    <div class="card-body p-4">
+
+                        <h4 class="fw-bold text-dark mb-3">
+                            Users
+                        </h4>
+
+                        <p class="text-muted mb-0">
+                            Manage users, roles,
+                            bans and permissions.
+                        </p>
+
                     </div>
-                    <div class="card-body p-0">
-                        <ul id="activity-list" class="list-group d-none"></ul>
-                    </div>
+
                 </div>
 
-            </div>
-
-            <div class="chart-container mt-4">
-                <canvas id="co2Chart"></canvas>
-            </div>
-
-            <div class="text-center mt-3">
-                <small class="text-muted">
-                    Baseline = emissions if everyone travels alone by car.
-                    Actual = emissions based on selected transport modes.
-                    Saved = difference between baseline and actual emissions.
-                </small>
-            </div>
+            </a>
 
         </div>
-    </div>
 
-    <div class="card admin-panel-card mb-5" sec:authorize="hasRole('SUPER_ADMIN')">
-        <div class="card-body">
+        <div class="col-md-6">
 
-            <h5 class="mb-3 fw-bold">Users</h5>
+            <a th:href="@{/admin/reports}"
+               class="text-decoration-none">
 
-            <div class="table-responsive">
-                <table class="table align-middle admin-table mb-0">
-                    <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Role</th>
-                        <th>Actions</th>
-                    </tr>
-                    </thead>
+                <div class="card admin-dashboard-card h-100 border-0 shadow-sm">
 
-                    <tbody>
+                    <div class="card-body p-4">
 
-                    <tr th:each="user : ${users}" th:id="'user-' + ${user.id}">
-                        <td>
-                            <a th:href="@{/admin/users/{id}(id=${user.id})}"
-                               th:text="${user.firstName + ' ' + user.lastName}"
-                               class="user-link">
-                            </a>
-                        </td>
+                        <h4 class="fw-bold text-dark mb-3">
+                            Reports
+                        </h4>
 
-                        <td class="text-muted" th:text="${user.email}"></td>
+                        <p class="text-muted mb-0">
+                            Moderate user reports
+                            and platform violations.
+                        </p>
 
-                        <td>
-                            <span class="role-badge"
-                                  th:text="${T(kdg.be.com.integration4.util.FormatUtils).formatEnum(user.userRole)}">
-                            </span>
-                        </td>
+                    </div>
 
-                        <td>
-                            <div class="action-group">
-                                <div class="d-flex gap-2">
-                                    <select th:id="'role-' + ${user.id}"
-                                            class="form-select form-select-sm"
-                                            th:disabled="${user.id == currentUserId}">
-                                        <option th:each="role : ${roles}"
-                                                th:value="${role}"
-                                                th:text="${T(kdg.be.com.integration4.util.FormatUtils).formatEnum(role)}"
-                                                th:selected="${role == user.userRole}">
-                                        </option>
-                                    </select>
+                </div>
 
-                                    <button type="button"
-                                            class="btn btn-sm btn-primary save-role-btn"
-                                            th:attr="data-id=${user.id}"
-                                            th:disabled="${user.id == currentUserId}">
-                                        Save
-                                    </button>
-                                </div>
-
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-danger delete-user-btn"
-                                        th:attr="data-id=${user.id}"
-                                        th:disabled="${user.id == currentUserId}">
-                                    Delete
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-
-                    </tbody>
-                </table>
-            </div>
+            </a>
 
         </div>
-    </div>
 
-    <div class="card admin-panel-card">
-        <div class="card-body">
-
-            <h5 class="mb-3 fw-bold">Reports</h5>
-
-            <div class="table-responsive">
-                <table class="table align-middle admin-table mb-0">
-                    <thead>
-                    <tr>
-                        <th>Reported By</th>
-                        <th>Reported User</th>
-                        <th>Reason</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                    </thead>
-
-                    <tbody>
-
-                    <tr th:each="report : ${reports}">
-                        <td th:text="${report.reportedBy.firstName + ' ' + report.reportedBy.lastName}"></td>
-
-                        <td>
-                            <a th:href="@{/profile/{id}(id=${report.reportedUser.id})}"
-                               th:text="${report.reportedUser.firstName + ' ' + report.reportedUser.lastName}">
-                            </a>
-                        </td>
-
-                        <td th:text="${report.reason}"></td>
-
-                        <td>
-                            <span class="role-badge"
-                                  th:text="${report.reportStatus}">
-                            </span>
-                        </td>
-
-                        <td>
-                            <div class="d-flex flex-column gap-2">
-
-                                <div class="d-flex gap-2">
-                                    <select th:id="'status-' + ${report.id}"
-                                            class="form-select form-select-sm">
-                                        <option value="OPEN" th:selected="${report.reportStatus.name() == 'OPEN'}">OPEN</option>
-                                        <option value="REVIEWING" th:selected="${report.reportStatus.name() == 'REVIEWING'}">REVIEWING</option>
-                                        <option value="CLOSED" th:selected="${report.reportStatus.name() == 'CLOSED'}">CLOSED</option>
-                                    </select>
-
-                                    <button type="button"
-                                            class="btn btn-sm btn-primary update-report-btn"
-                                            th:attr="data-id=${report.id}">
-                                        Update
-                                    </button>
-                                </div>
-
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-danger w-100 ban-user-btn"
-                                        th:attr="data-id=${report.id}">
-                                    Ban User
-                                </button>
-
-                            </div>
-                        </td>
-                    </tr>
-
-                    </tbody>
-                </table>
-            </div>
-
-        </div>
     </div>
 
 </main>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
 
-<div class="toast-container position-fixed bottom-0 end-0 p-3">
-
-    <div id="actionToast"
-         class="toast align-items-center text-white bg-success border-0"
-         role="alert">
-
-        <div class="d-flex">
-            <div id="toastMessage" class="toast-body">
-                Action completed
-            </div>
-
-            <button type="button"
-                    class="btn-close btn-close-white me-2 m-auto"
-                    data-bs-dismiss="toast">
-            </button>
-        </div>
-
-    </div>
-
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>

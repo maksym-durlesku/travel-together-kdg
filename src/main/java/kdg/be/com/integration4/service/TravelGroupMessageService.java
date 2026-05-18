@@ -3,6 +3,7 @@ package kdg.be.com.integration4.service;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.TravelGroupMessage;
 import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
 import kdg.be.com.integration4.repository.TravelGroupMessageRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
@@ -20,15 +21,18 @@ public class TravelGroupMessageService {
     private final TravelGroupRepository travelGroupRepository;
     private final TravelGroupMemberRepository memberRepository;
     private final AuthenticatedUserService authenticatedUserService;
+    private final NotificationService notificationService;
 
     public TravelGroupMessageService(TravelGroupMessageRepository messageRepository,
                                      TravelGroupRepository travelGroupRepository,
                                      AuthenticatedUserService authenticatedUserService,
-                                     TravelGroupMemberRepository memberRepository) {
+                                     TravelGroupMemberRepository memberRepository,
+                                     NotificationService notificationService) {
         this.messageRepository = messageRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.memberRepository = memberRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional(readOnly = true)
@@ -61,7 +65,7 @@ public class TravelGroupMessageService {
             throw new IllegalStateException("Access denied");
         }
 
-        TravelGroup group = travelGroupRepository.findById(groupId)
+        TravelGroup group = travelGroupRepository.findByIdWithDetails(groupId)
                 .orElseThrow(() -> new IllegalArgumentException("Group not found"));
 
         if (content == null || content.isBlank()) {
@@ -71,9 +75,53 @@ public class TravelGroupMessageService {
         TravelGroupMessage message = new TravelGroupMessage();
         message.setTravelGroup(group);
         message.setSender(currentUser);
-        message.setContent(content);
+        message.setContent(content.trim());
         message.setSentAt(LocalDateTime.now());
 
-        return messageRepository.save(message);
+        TravelGroupMessage savedMessage = messageRepository.save(message);
+
+        notifyOtherGroupMembersAboutMessage(group, currentUser);
+
+        return savedMessage;
+    }
+
+    private void notifyOtherGroupMembersAboutMessage(TravelGroup group, User sender) {
+        String senderName = getFullName(sender);
+        String groupName = getGroupName(group);
+        String link = "/travel-groups/" + group.getId() + "/chat";
+
+        memberRepository.findAllByTravelGroupIdWithUser(group.getId())
+                .stream()
+                .map(member -> member.getUser())
+                .filter(user -> user != null && user.getId() != null)
+                .filter(user -> !user.getId().equals(sender.getId()))
+                .forEach(user -> notificationService.createNotification(
+                        user,
+                        senderName + " sent a new message in " + groupName + ".",
+                        NotificationType.MESSAGE,
+                        link
+                ));
+    }
+
+    private String getGroupName(TravelGroup group) {
+        if (group.getActivity() != null
+                && group.getActivity().getTitle() != null
+                && !group.getActivity().getTitle().isBlank()) {
+            return group.getActivity().getTitle();
+        }
+
+        return "travel group #" + group.getId();
+    }
+
+    private String getFullName(User user) {
+        String firstName = user.getFirstName() == null ? "" : user.getFirstName();
+        String lastName = user.getLastName() == null ? "" : user.getLastName();
+        String fullName = (firstName + " " + lastName).trim();
+
+        if (fullName.isBlank()) {
+            return user.getEmail() == null ? "Someone" : user.getEmail();
+        }
+
+        return fullName;
     }
 }

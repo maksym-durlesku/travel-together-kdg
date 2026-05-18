@@ -23,7 +23,7 @@ body {
 
 .stat-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
 }
 
 .stat-label {
@@ -41,17 +41,151 @@ body {
 }
 
 .chart-container {
+    position: relative;
     background: #ffffff;
-    padding: 16px;
-    border-radius: 14px;
+    padding: 18px;
+    border-radius: 16px;
     border: 1px solid #e5e7eb;
 }
 
+.main-chart-container {
+    height: 620px;
+    min-height: 620px;
+}
+
+.main-chart-container canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.ranking-chart-container {
+    height: 360px;
+    min-height: 360px;
+}
+
+.ranking-chart-container canvas {
+    width: 100% !important;
+    height: 300px !important;
+}
+
 .admin-panel-card {
-    border-radius: 16px;
+    border-radius: 20px;
     border: 1px solid #e5e7eb;
     background: #ffffff;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+
+.analytics-collapse-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+    transition: 0.2s ease;
+}
+
+.analytics-collapse-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+}
+
+.analytics-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.analytics-card-header .fw-bold {
+    font-size: 1.05rem;
+    color: #111827;
+}
+
+.analytics-toggle-btn {
+    min-width: 78px;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+.analytics-toggle-btn:hover {
+    transform: translateY(-1px);
+}
+
+.analytics-scroll-list {
+    max-height: 420px;
+    overflow-y: auto;
+    background: #ffffff;
+}
+
+.analytics-scroll-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.analytics-scroll-list::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+}
+
+.analytics-scroll-list::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+.analytics-scroll-list::-webkit-scrollbar-track {
+    background: #f8fafc;
+}
+
+.analytics-scroll-list .list-group-item {
+    border-left: none;
+    border-right: none;
+    border-color: #e5e7eb;
+    padding: 14px 18px;
+    font-size: 0.95rem;
+    color: #1e293b;
+    background: #ffffff;
+    transition: background 0.15s ease;
+}
+
+.analytics-scroll-list .list-group-item:hover {
+    background: #f8fafc;
+}
+
+.analytics-scroll-list .list-group-item:first-child {
+    border-top: none;
+}
+
+.analytics-scroll-list .list-group-item:last-child {
+    border-bottom: none;
+}
+
+.admin-dashboard-card {
+    border-radius: 16px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    min-height: 220px;
+    background: #ffffff;
+}
+
+.admin-dashboard-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08) !important;
+}
+
+.admin-dashboard-card .card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.admin-dashboard-card h4 {
+    font-size: 1.35rem;
+}
+
+.admin-dashboard-card p {
+    line-height: 1.6;
+    font-size: 0.95rem;
 }
 
 .admin-table thead {
@@ -85,4 +219,78 @@ body {
     display: flex;
     align-items: center;
     gap: 6px;
+}
+
+#pending-activities-body small {
+    display: block;
+    max-width: 280px;
+}
+
+#pending-activities-body .btn {
+    white-space: nowrap;
+}
+
+.section-title-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.section-title-link:hover h5 {
+    color: #0d6efd;
+    text-decoration: underline;
+}
+
+.report-reason {
+    max-width: 320px;
+    white-space: normal;
+}
+
+@media (max-width: 992px) {
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .main-chart-container {
+        height: 520px;
+        min-height: 520px;
+    }
+}
+
+@media (max-width: 576px) {
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .action-group {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-dashboard-card {
+        min-height: 180px;
+    }
+
+    .main-chart-container {
+        height: 420px;
+        min-height: 420px;
+    }
+
+    .ranking-chart-container {
+        height: 320px;
+        min-height: 320px;
+    }
+
+    .analytics-scroll-list {
+        max-height: 320px;
+    }
+
+    .analytics-card-header {
+        padding: 16px;
+    }
+
+    .analytics-card-header .fw-bold {
+        font-size: 0.95rem;
+    }
 }
