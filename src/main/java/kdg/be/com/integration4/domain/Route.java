@@ -66,4 +66,8 @@ public class Route {
     @CollectionTable(name = "route_locations", joinColumns = @JoinColumn(name = "route_id"))
     @Column(name = "location_value")
     private List<String> locationList;
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "route_transit_steps", joinColumns = @JoinColumn(name = "route_id"))
+    private List<RouteTransitStep> transitSteps;
 }

@@ -1,10 +1,12 @@
 package kdg.be.com.integration4.service;
 
 import kdg.be.com.integration4.domain.Route;
+import kdg.be.com.integration4.domain.RouteTransitStep;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.repository.RouteRepository;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2ResultDto;
 import kdg.be.com.integration4.webapi.dto.googlemaps.RouteResponseDto;
+import kdg.be.com.integration4.webapi.dto.googlemaps.TransitStepDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -96,6 +98,11 @@ public class RouteService {
                     googleRoute.getEndAddress()
             );
 
+            setTransitSteps(
+                    route,
+                    googleRoute.getTransitSteps()
+            );
+
             return routeRepository.save(route);
 
         } catch (Exception e) {
@@ -107,6 +114,7 @@ public class RouteService {
     }
 
     private double parseDistanceKm(String distanceText) {
+
         if (distanceText == null || distanceText.isBlank()) {
             return 0.0;
         }
@@ -120,7 +128,9 @@ public class RouteService {
         );
     }
 
-    private void setTransportTypeList(Route route, TransportType transportType) {
+    private void setTransportTypeList(Route route,
+                                      TransportType transportType) {
+
         if (route.getTransportTypeList() == null) {
             route.setTransportTypeList(new ArrayList<>());
         } else {
@@ -130,15 +140,55 @@ public class RouteService {
         route.getTransportTypeList().add(transportType);
     }
 
-    private void setLocationList(Route route, String startAddress, String endAddress) {
+    private void setLocationList(Route route,
+                                 String startAddress,
+                                 String endAddress) {
+
         if (route.getLocationList() == null) {
             route.setLocationList(new ArrayList<>());
         } else {
             route.getLocationList().clear();
         }
 
-        route.getLocationList().add(startAddress != null ? startAddress : "");
-        route.getLocationList().add(endAddress != null ? endAddress : "");
+        route.getLocationList().add(
+                startAddress != null ? startAddress : ""
+        );
+
+        route.getLocationList().add(
+                endAddress != null ? endAddress : ""
+        );
+    }
+
+    private void setTransitSteps(Route route,
+                                 List<TransitStepDto> transitDtos) {
+
+        if (route.getTransitSteps() == null) {
+            route.setTransitSteps(new ArrayList<>());
+        } else {
+            route.getTransitSteps().clear();
+        }
+
+        if (transitDtos == null) {
+            return;
+        }
+
+        for (TransitStepDto step : transitDtos) {
+
+            RouteTransitStep transitStep =
+                    new RouteTransitStep(
+                            step.getTravelMode(),
+                            step.getVehicle(),
+                            step.getLine(),
+                            step.getDepartureStop(),
+                            step.getArrivalStop(),
+                            step.getDuration(),
+                            step.getNumStops(),
+                            step.getDepartureTime(),
+                            step.getArrivalTime()
+                    );
+
+            route.getTransitSteps().add(transitStep);
+        }
     }
 
     @Transactional(readOnly = true)
@@ -154,6 +204,10 @@ public class RouteService {
 
         if (route.getTransportTypeList() != null) {
             route.getTransportTypeList().size();
+        }
+
+        if (route.getTransitSteps() != null) {
+            route.getTransitSteps().size();
         }
 
         return route;

@@ -1,79 +1,265 @@
 package kdg.be.com.integration4.service;
 
 import kdg.be.com.integration4.webapi.dto.googlemaps.RouteResponseDto;
+import kdg.be.com.integration4.webapi.dto.googlemaps.TransitStepDto;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Service
 public class GoogleMapsService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(GoogleMapsService.class);
 
     @Value("${google.maps.api-key}")
     private String apiKey;
 
     private final RestTemplate restTemplate;
+    private final ObjectMapper objectMapper;
 
-    public GoogleMapsService() {
+    public GoogleMapsService(ObjectMapper objectMapper) {
+
         this.restTemplate = new RestTemplate();
+        this.objectMapper = objectMapper;
     }
 
     public RouteResponseDto getRoute(String origin,
                                      String destination,
                                      String mode) throws Exception {
 
-        String url = String.format(
-                "https://maps.googleapis.com/maps/api/directions/json?origin=%s&destination=%s&mode=%s&key=%s",
-                origin,
-                destination,
-                mode,
-                apiKey
-        );
+        String url = UriComponentsBuilder
+                .fromUriString("https://maps.googleapis.com/maps/api/directions/json")
+                .queryParam("origin", origin)
+                .queryParam("destination", destination)
+                .queryParam("mode", mode)
+                .queryParam("key", apiKey)
+                .build()
+                .toUriString();
 
-        String response = restTemplate.getForObject(url, String.class);
+        String response =
+                restTemplate.getForObject(url, String.class);
 
-        ObjectMapper mapper = new ObjectMapper();
+        JsonNode root =
+                objectMapper.readTree(response);
 
-        JsonNode root = mapper.readTree(response);
+        String status =
+                root.path("status").asText();
 
-        JsonNode route = root
-                .get("routes")
-                .get(0);
+        if (!"OK".equals(status)) {
+
+            throw new RuntimeException(
+                    "Google Maps API error: " + status
+            );
+        }
+
+        JsonNode routes = root.path("routes");
+
+        if (routes.isEmpty()) {
+            throw new RuntimeException("No routes found");
+        }
+
+        JsonNode route = routes.get(0);
 
         JsonNode leg = route
-                .get("legs")
+                .path("legs")
                 .get(0);
 
         String distance = leg
-                .get("distance")
-                .get("text")
+                .path("distance")
+                .path("text")
                 .asText();
 
         String duration = leg
-                .get("duration")
-                .get("text")
+                .path("duration")
+                .path("text")
                 .asText();
 
         String startAddress = leg
-                .get("start_address")
+                .path("start_address")
                 .asText();
 
         String endAddress = leg
-                .get("end_address")
+                .path("end_address")
                 .asText();
 
         String polyline = route
-                .get("overview_polyline")
-                .get("points")
+                .path("overview_polyline")
+                .path("points")
                 .asText();
+
+        List<TransitStepDto> transitSteps =
+                new ArrayList<>();
+
+        JsonNode steps = leg.path("steps");
+
+        for (JsonNode step : steps) {
+
+            String travelMode =
+                    step.path("travel_mode")
+                            .asText();
+
+            LOGGER.info("Travel mode: {}", travelMode);
+
+            if ("TRANSIT".equals(travelMode)) {
+
+                transitSteps.add(
+                        parseTransitStep(step)
+                );
+            }
+
+            else if ("WALKING".equals(travelMode)) {
+
+                transitSteps.add(
+                        parseWalkingStep(step)
+                );
+            }
+        }
 
         return new RouteResponseDto(
                 distance,
                 duration,
                 startAddress,
                 endAddress,
-                polyline
+                polyline,
+                transitSteps
         );
+    }
+
+    private TransitStepDto parseTransitStep(JsonNode step) {
+
+        JsonNode transit =
+                step.path("transit_details");
+
+        String rawVehicle =
+                transit.path("line")
+                        .path("vehicle")
+                        .path("type")
+                        .asText();
+
+        String vehicle =
+                formatVehicleType(rawVehicle);
+
+        String line =
+                transit.path("line")
+                        .path("short_name")
+                        .asText("");
+
+        String departureStop =
+                transit.path("departure_stop")
+                        .path("name")
+                        .asText();
+
+        String arrivalStop =
+                transit.path("arrival_stop")
+                        .path("name")
+                        .asText();
+
+        String durationText =
+                step.path("duration")
+                        .path("text")
+                        .asText();
+
+        int numStops =
+                transit.path("num_stops")
+                        .asInt(0);
+
+        String departureTime = "";
+
+        if (transit.has("departure_time")) {
+
+            JsonNode departureNode =
+                    transit.path("departure_time");
+
+            departureTime =
+                    departureNode.path("text").asText();
+
+            if (departureTime.isBlank()) {
+                departureTime =
+                        departureNode.path("value").asText();
+            }
+        }
+
+        String arrivalTime = "";
+
+        if (transit.has("arrival_time")) {
+
+            JsonNode arrivalNode =
+                    transit.path("arrival_time");
+
+            arrivalTime =
+                    arrivalNode.path("text").asText();
+
+            if (arrivalTime.isBlank()) {
+                arrivalTime =
+                        arrivalNode.path("value").asText();
+            }
+        }
+
+        LOGGER.info(
+                "Transit step: {} -> {} | {} -> {}",
+                departureStop,
+                arrivalStop,
+                departureTime,
+                arrivalTime
+        );
+
+        return new TransitStepDto(
+                "TRANSIT",
+                vehicle,
+                line,
+                departureStop,
+                arrivalStop,
+                durationText,
+                numStops,
+                departureTime,
+                arrivalTime
+        );
+    }
+
+    private TransitStepDto parseWalkingStep(JsonNode step) {
+
+        String durationText =
+                step.path("duration")
+                        .path("text")
+                        .asText();
+
+        return new TransitStepDto(
+                "WALKING",
+                "WALK",
+                "",
+                "",
+                "",
+                durationText,
+                0,
+                "",
+                ""
+        );
+    }
+
+    private String formatVehicleType(String type) {
+
+        return switch (type) {
+
+            case "HIGH_SPEED_TRAIN" -> "TRAIN";
+            case "HEAVY_RAIL" -> "TRAIN";
+            case "COMMUTER_TRAIN" -> "TRAIN";
+            case "LONG_DISTANCE_TRAIN" -> "TRAIN";
+
+            case "SUBWAY" -> "METRO";
+
+            case "BUS" -> "BUS";
+
+            case "TRAM" -> "TRAM";
+
+            default -> type.replace("_", " ");
+        };
     }
 }
