@@ -27,13 +27,12 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
 
     @Query("""
-    select n
-    from Notification n
-    join fetch n.user
-    where n.user.id = :userId
-      and n.isRead = false
-    order by n.receivedAt desc
-""")
+        select n
+        from Notification n
+        where n.user.id = :userId
+          and n.isRead = false
+        order by n.receivedAt desc
+    """)
     List<Notification> findUnreadByUserId(Long userId);
 
     void deleteAllByUser_Id(Long userId);
