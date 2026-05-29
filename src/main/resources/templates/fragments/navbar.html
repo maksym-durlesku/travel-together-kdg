@@ -67,10 +67,9 @@
                        data-bs-toggle="dropdown">
 
                         Notifications
-                        <span th:if="${unreadCount > 0}"
-                              id="notif-badge"
+                        <span id="notif-badge"
                               class="badge bg-danger ms-1"
-                              th:text="${unreadCount}"></span>
+                              style="display:none;">0</span>
                     </a>
 
                     <ul class="dropdown-menu dropdown-menu-end p-2"
