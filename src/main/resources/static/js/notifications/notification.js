@@ -1,100 +1,111 @@
-const NOTIFICATIONS_API = '/api/notifications';
+const POLL_INTERVAL = 15000; // 15 seconds
 
-async function loadNotifications() {
+
+async function fetchNotifications() {
     try {
-        const response = await fetch(NOTIFICATIONS_API);
-        if (!response.ok) throw new Error('Failed to fetch notifications');
-
-        const notifications = await response.json();
-
+        const res = await fetch('/api/notifications');
+        if (!res.ok) return;
+        const notifications = await res.json();
         renderNotifications(notifications);
         updateNotificationCount(notifications.length);
-
-    } catch (error) {
-        console.error('Error loading notifications:', error);
+        updateUnreadBadge(notifications.filter(n => !n.read).length);
+    } catch (err) {
+        console.error('Failed to fetch notifications:', err);
     }
 }
 
+
 function renderNotifications(notifications) {
-    const container = document.getElementById('notificationList');
-    if (!container) return;
+    const list = document.getElementById('notificationList');
+    if (!list) return;
 
-    container.innerHTML = '';
+    if (notifications.length === 0) {
+        list.innerHTML = `
+            <div class="list-group-item text-center text-muted py-5">
+                No notifications yet.
+            </div>`;
+        return;
+    }
 
-    notifications.forEach(n => {
-        const item = document.createElement('div');
+    list.innerHTML = notifications.map(n => `
+        <div class="list-group-item notification-item d-flex justify-content-between align-items-center ${!n.read ? 'unread' : ''}"
+             onclick="goToNotification(${n.id})">
 
-        item.className =
-            'list-group-item notification-item d-flex justify-content-between align-items-center' +
-            (n.read ? '' : ' unread');
-
-        item.onclick = () => {
-            window.location.href = `/notifications/go/${n.id}`;
-        };
-
-        item.innerHTML = `
             <div>
-                <div class="fw-semibold notification-text">
-                    ${escapeHtml(n.content)}
-                </div>
-                <div class="text-muted small">
-                    ${formatDate(n.receivedAt)}
-                </div>
+                <div class="fw-semibold notification-text">${escapeHtml(n.content)}</div>
+                <div class="text-muted small">${escapeHtml(n.receivedAt)}</div>
             </div>
 
             <div class="d-flex gap-2">
                 ${!n.read ? `
-                    <a href="/notifications/read/${n.id}"
-                       class="btn btn-sm btn-light border"
-                       onclick="event.stopPropagation();">
+                    <button class="btn btn-sm btn-light border read-btn"
+                            onclick="event.stopPropagation(); markAsRead(${n.id})">
                         Read
-                    </a>
-                ` : ''}
+                    </button>` : ''}
 
-                <a href="/notifications/delete/${n.id}"
-                   class="btn btn-sm btn-outline-danger"
-                   onclick="event.stopPropagation();">
+                <button class="btn btn-sm btn-outline-danger delete-btn"
+                        onclick="event.stopPropagation(); deleteNotification(${n.id})">
                     Delete
-                </a>
+                </button>
             </div>
-        `;
-
-        container.appendChild(item);
-    });
+        </div>
+    `).join('');
 }
 
-function updateNotificationCount(count) {
-    const counter = document.querySelector('.card-header .text-muted.small');
-    if (counter) {
-        counter.innerText = `${count} notifications`;
+function updateNotificationCount(total) {
+    const countEl = document.querySelector('.card-header .text-muted.small');
+    if (countEl) countEl.textContent = `${total} notifications`;
+}
+
+function updateUnreadBadge(unreadCount) {
+    // Update navbar badge if you have one — adjust selector to match yours
+    const badge = document.getElementById('notif-badge');
+    if (!badge) return;
+    badge.textContent = unreadCount;
+    badge.style.display = unreadCount > 0 ? 'inline' : 'none';
+}
+
+
+async function goToNotification(id) {
+    // Mark as read via API, then redirect to the link
+    await fetch(`/api/notifications/${id}/read`, { method: 'POST' });
+    window.location.href = `/notifications/go/${id}`;
+}
+
+async function markAsRead(id) {
+    try {
+        const res = await fetch(`/api/notifications/${id}/read`, { method: 'POST' });
+        if (res.ok) await fetchNotifications(); // re-render immediately
+    } catch (err) {
+        console.error('Failed to mark as read:', err);
     }
 }
 
-function formatDate(dateString) {
-    const date = new Date(dateString);
-
-    return date.toLocaleString('en-GB', {
-        day: '2-digit',
-        month: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-    });
+async function markAllAsRead() {
+    try {
+        const res = await fetch('/api/notifications/read-all', { method: 'POST' });
+        if (res.ok) await fetchNotifications();
+    } catch (err) {
+        console.error('Failed to mark all as read:', err);
+    }
 }
 
-// Prevent XSS injection from notification content
-function escapeHtml(text) {
-    if (!text) return '';
-
-    return text
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;')
-        .replaceAll("'", '&#039;');
+async function deleteNotification(id) {
+    try {
+        const res = await fetch(`/api/notifications/${id}`, { method: 'DELETE' });
+        if (res.ok) await fetchNotifications();
+    } catch (err) {
+        console.error('Failed to delete notification:', err);
+    }
 }
 
-// Initial load
-loadNotifications();
 
-// Poll every 5 seconds (simple “live updates”)
-setInterval(loadNotifications, 5000);
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str ?? '';
+    return div.innerHTML;
+}
+
+
+fetchNotifications(); // load immediately on page open
+setInterval(fetchNotifications, POLL_INTERVAL); // then every 15s
