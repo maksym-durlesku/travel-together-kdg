@@ -68,6 +68,7 @@
 
                         Notifications
                         <span th:if="${unreadCount > 0}"
+                              id="notif-badge"
                               class="badge bg-danger ms-1"
                               th:text="${unreadCount}"></span>
                     </a>
@@ -113,4 +114,5 @@
     </div>
 
 </nav>
+<script src="/js/notifications/navbar-notification.js"></script>
 </html>
