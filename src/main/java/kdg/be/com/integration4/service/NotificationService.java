@@ -5,6 +5,8 @@ import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.repository.NotificationRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import kdg.be.com.integration4.webapi.dto.notifications.NotificationDto;
+import kdg.be.com.integration4.webapi.dto.notifications.NotificationMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,11 +18,13 @@ public class NotificationService {
 
     private final NotificationRepository notificationRepository;
     private final AuthenticatedUserService authenticatedUserService;
+    private final NotificationMapper mapper;
 
     public NotificationService(NotificationRepository notificationRepository,
-                               AuthenticatedUserService authenticatedUserService) {
+                               AuthenticatedUserService authenticatedUserService, NotificationMapper mapper) {
         this.notificationRepository = notificationRepository;
         this.authenticatedUserService = authenticatedUserService;
+        this.mapper = mapper;
     }
 
     @Transactional
@@ -51,8 +55,11 @@ public class NotificationService {
     }
 
     @Transactional(readOnly = true)
-    public List<Notification> getUserNotifications(Long userId) {
-        return notificationRepository.findAllByUserId(userId);
+    public List<NotificationDto> getUserNotifications(Long userId) {
+        return notificationRepository.findAllByUserId(userId)
+                .stream()
+                .map(mapper::toNotificationDto)
+                .toList();
     }
 
     @Transactional(readOnly = true)
