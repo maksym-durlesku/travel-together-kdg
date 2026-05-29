@@ -1,10 +1,10 @@
 package kdg.be.com.integration4.controller;
 
-import jakarta.transaction.Transactional;
 import kdg.be.com.integration4.domain.Notification;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.service.NotificationService;
 import kdg.be.com.integration4.service.UserService;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -23,7 +23,7 @@ public class NavbarControllerAdvice {
     }
 
     @ModelAttribute("notificationsTop")
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Notification> notificationsTop() {
         try {
             User user = userService.getCurrentUser();
@@ -34,7 +34,7 @@ public class NavbarControllerAdvice {
     }
 
     @ModelAttribute("unreadCount")
-    @Transactional
+    @Transactional(readOnly = true)
     public long unreadCount() {
         try {
             User user = userService.getCurrentUser();
