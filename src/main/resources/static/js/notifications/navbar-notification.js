@@ -1,4 +1,4 @@
-// /js/fragments/navbar-notifications.js
+// navbar-notification.js
 const POLL_INTERVAL = 15000;
 
 async function pollUnreadCount() {
@@ -15,5 +15,7 @@ async function pollUnreadCount() {
     }
 }
 
-pollUnreadCount();
-setInterval(pollUnreadCount, POLL_INTERVAL);
+document.addEventListener('DOMContentLoaded', () => {
+    pollUnreadCount();
+    setInterval(pollUnreadCount, POLL_INTERVAL);
+});
