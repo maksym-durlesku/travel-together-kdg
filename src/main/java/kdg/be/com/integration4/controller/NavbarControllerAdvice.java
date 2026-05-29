@@ -1,5 +1,6 @@
 package kdg.be.com.integration4.controller;
 
+import jakarta.transaction.Transactional;
 import kdg.be.com.integration4.domain.Notification;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.service.NotificationService;
@@ -22,6 +23,7 @@ public class NavbarControllerAdvice {
     }
 
     @ModelAttribute("notificationsTop")
+    @Transactional
     public List<Notification> notificationsTop() {
         try {
             User user = userService.getCurrentUser();
@@ -32,6 +34,7 @@ public class NavbarControllerAdvice {
     }
 
     @ModelAttribute("unreadCount")
+    @Transactional
     public long unreadCount() {
         try {
             User user = userService.getCurrentUser();
