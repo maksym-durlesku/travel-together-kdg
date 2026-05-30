@@ -4,6 +4,7 @@ import kdg.be.com.integration4.domain.*;
 import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.repository.MessageRepository;
 import kdg.be.com.integration4.repository.NotificationRepository;
+import kdg.be.com.integration4.util.ActiveChatTracker;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,11 +16,13 @@ public class MessageService {
 
     private final MessageRepository messageRepository;
     private final NotificationRepository notificationRepository;
+    private final ActiveChatTracker activeChatTracker;
 
     public MessageService(MessageRepository messageRepository,
-                          NotificationRepository notificationRepository) {
+                          NotificationRepository notificationRepository, ActiveChatTracker activeChatTracker) {
         this.messageRepository = messageRepository;
         this.notificationRepository = notificationRepository;
+        this.activeChatTracker = activeChatTracker;
     }
 
     @Transactional(readOnly = true)
@@ -45,15 +48,17 @@ public class MessageService {
                 ? chat.getUserTwo()
                 : chat.getUserOne();
 
-        Notification notification = new Notification();
-        notification.setUser(receiver);
-        notification.setContent(sender.getFirstName() + " sent you a message");
-        notification.setNotificationType(NotificationType.MESSAGE);
-        notification.setLink("/chats/" + chat.getId());
-        notification.setReceivedAt(LocalDateTime.now());
-        notification.setRead(false);
-
-        notificationRepository.save(notification);
+        // Only notify if the receiver is NOT currently viewing this chat
+        if (!activeChatTracker.isViewingChat(receiver.getId(), chat.getId())) {
+            Notification notification = new Notification();
+            notification.setUser(receiver);
+            notification.setContent(sender.getFirstName() + " sent you a message");
+            notification.setNotificationType(NotificationType.MESSAGE);
+            notification.setLink("/chats/" + chat.getId());
+            notification.setReceivedAt(LocalDateTime.now());
+            notification.setRead(false);
+            notificationRepository.save(notification);
+        }
 
         return message;
     }

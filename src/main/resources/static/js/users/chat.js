@@ -156,3 +156,12 @@ window.addEventListener('load', async () => {
 });
 
 setInterval(loadMessages, 3000);
+
+// Add at the bottom of chat.js
+document.addEventListener('DOMContentLoaded', () => {
+    if (chatId) fetch(`/api/presence/chat/${chatId}`, { method: 'POST' });
+});
+
+window.addEventListener('beforeunload', () => {
+    navigator.sendBeacon('/api/presence/leave');
+});

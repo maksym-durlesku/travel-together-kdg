@@ -8,6 +8,7 @@ import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
 import kdg.be.com.integration4.repository.TravelGroupMessageRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import kdg.be.com.integration4.util.ActiveChatTracker;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,17 +23,20 @@ public class TravelGroupMessageService {
     private final TravelGroupMemberRepository memberRepository;
     private final AuthenticatedUserService authenticatedUserService;
     private final NotificationService notificationService;
+    private final ActiveChatTracker activeChatTracker;
 
     public TravelGroupMessageService(TravelGroupMessageRepository messageRepository,
                                      TravelGroupRepository travelGroupRepository,
                                      AuthenticatedUserService authenticatedUserService,
                                      TravelGroupMemberRepository memberRepository,
-                                     NotificationService notificationService) {
+                                     NotificationService notificationService,
+                                     ActiveChatTracker activeChatTracker) {
         this.messageRepository = messageRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.memberRepository = memberRepository;
         this.notificationService = notificationService;
+        this.activeChatTracker = activeChatTracker;
     }
 
     @Transactional(readOnly = true)
@@ -95,6 +99,7 @@ public class TravelGroupMessageService {
                 .map(member -> member.getUser())
                 .filter(user -> user != null && user.getId() != null)
                 .filter(user -> !user.getId().equals(sender.getId()))
+                .filter(user -> !activeChatTracker.isViewingGroupChat(user.getId(), group.getId())) // ← add this
                 .forEach(user -> notificationService.createNotification(
                         user,
                         senderName + " sent a new message in " + groupName + ".",

@@ -46,8 +46,8 @@
                     </div>
 
                     <div id="chat-messages"
-                         class="chat-messages"
-                         th:attr="data-user-id=${currentUser.id}">
+                          class="chat-messages"
+                          th:attr="data-user-id=${currentUser.id},data-chat-id=${chatId}">
 
                         <div th:if="${messages == null or messages.isEmpty()}"
                              class="chat-empty">

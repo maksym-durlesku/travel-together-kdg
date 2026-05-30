@@ -89,3 +89,12 @@ form?.addEventListener('submit', async (e) => {
         alert('Could not send message.');
     }
 });
+
+// Add at the bottom of travel-group-chat.js
+document.addEventListener('DOMContentLoaded', () => {
+    if (groupId) fetch(`/api/presence/group/${groupId}`, { method: 'POST' });
+});
+
+window.addEventListener('beforeunload', () => {
+    navigator.sendBeacon('/api/presence/leave');
+});

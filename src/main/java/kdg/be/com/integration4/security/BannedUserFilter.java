@@ -9,7 +9,7 @@ import kdg.be.com.integration4.repository.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.  Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
