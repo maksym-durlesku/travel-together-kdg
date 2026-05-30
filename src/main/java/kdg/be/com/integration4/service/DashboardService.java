@@ -87,6 +87,7 @@ public class DashboardService {
 
         List<FriendActivityViewModel> friendActivities =
                 buildFriendActivities(
+                        currentUser,
                         friendUpcomingMemberships,
                         friendCreatedUpcomingActivities
                 );
@@ -203,21 +204,33 @@ public class DashboardService {
                 .toList();
     }
 
-    private List<FriendActivityViewModel> buildFriendActivities(List<TravelGroupMember> memberships,
-                                                                List<Activity> createdActivities) {
-        Map<String, FriendActivityViewModel> activitiesByKey = new LinkedHashMap<>();
+    private List<FriendActivityViewModel> buildFriendActivities(
+            User currentUser,
+            List<TravelGroupMember> memberships,
+            List<Activity> createdActivities
+    ) {
+        Map<String, FriendActivityViewModel> activitiesByKey =
+                new LinkedHashMap<>();
 
         memberships.stream()
                 .filter(member -> member.getUser() != null)
                 .filter(member -> member.getTravelGroup() != null)
                 .filter(member -> member.getTravelGroup().getActivity() != null)
-                .sorted(Comparator.comparing(member -> safeDate(member.getTravelGroup().getActivity().getStartTime())))
+                .sorted(Comparator.comparing(
+                        member -> safeDate(
+                                member.getTravelGroup()
+                                        .getActivity()
+                                        .getStartTime()
+                        )
+                ))
                 .forEach(member -> {
+
                     User friend = member.getUser();
                     TravelGroup travelGroup = member.getTravelGroup();
                     Activity activity = travelGroup.getActivity();
 
-                    String key = friend.getId() + "-" + activity.getId();
+                    String key =
+                            friend.getId() + "-" + activity.getId();
 
                     activitiesByKey.putIfAbsent(
                             key,
@@ -229,7 +242,11 @@ public class DashboardService {
                                     travelGroup.getId(),
                                     formatTransportType(travelGroup),
                                     activity.getStartTime(),
-                                    getActivityLocation(activity)
+                                    getActivityLocation(activity),
+                                    travelGroupMemberRepository.isUserInGroup(
+                                            currentUser.getId(),
+                                            travelGroup.getId()
+                                    )
                             )
                     );
                 });
@@ -237,11 +254,15 @@ public class DashboardService {
         createdActivities.stream()
                 .filter(activity -> activity.getCreator() != null)
                 .filter(activity -> activity.getCreator().getId() != null)
-                .sorted(Comparator.comparing(activity -> safeDate(activity.getStartTime())))
+                .sorted(Comparator.comparing(
+                        activity -> safeDate(activity.getStartTime())
+                ))
                 .forEach(activity -> {
+
                     User friend = activity.getCreator();
 
-                    String key = friend.getId() + "-" + activity.getId();
+                    String key =
+                            friend.getId() + "-" + activity.getId();
 
                     activitiesByKey.putIfAbsent(
                             key,
@@ -253,14 +274,17 @@ public class DashboardService {
                                     null,
                                     "created activity",
                                     activity.getStartTime(),
-                                    getActivityLocation(activity)
+                                    getActivityLocation(activity),
+                                    false
                             )
                     );
                 });
 
         return activitiesByKey.values()
                 .stream()
-                .sorted(Comparator.comparing(activity -> safeDate(activity.startTime())))
+                .sorted(Comparator.comparing(
+                        activity -> safeDate(activity.startTime())
+                ))
                 .limit(MAX_FRIEND_ACTIVITIES)
                 .toList();
     }

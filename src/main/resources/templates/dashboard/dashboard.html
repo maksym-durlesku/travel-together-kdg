@@ -259,6 +259,23 @@
                                th:href="@{/travel-groups/{id}(id=${activity.travelGroupId})}">
                                 View Group
                             </a>
+
+                            <button
+                                    type="button"
+                                    class="btn btn-success btn-sm join-dashboard-group-btn"
+                                    th:if="${activity.travelGroupId != null and !activity.alreadyJoined}"
+                                    th:attr="data-group-id=${activity.travelGroupId}">
+                                I'm Going Too
+                            </button>
+
+                            <button
+                                    type="button"
+                                    class="btn btn-secondary btn-sm"
+                                    disabled
+                                    th:if="${activity.travelGroupId != null and activity.alreadyJoined}">
+                                Joined
+                            </button>
+
                         </div>
 
                     </div>

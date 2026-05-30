@@ -42,3 +42,50 @@ document.addEventListener('click', async (event) => {
         alert('Network error.');
     }
 });
+
+document.addEventListener('click', async (event) => {
+
+    const joinButton =
+        event.target.closest('.join-dashboard-group-btn');
+
+    if (!joinButton) {
+        return;
+    }
+
+    const groupId =
+        joinButton.dataset.groupId;
+
+    joinButton.disabled = true;
+
+    try {
+
+        const response = await fetch(
+            `/api/travel-groups/${groupId}/join`,
+            {
+                method: 'POST',
+                headers: {
+                    [csrfHeaderName]: csrfToken
+                }
+            }
+        );
+
+        if (response.ok) {
+
+            joinButton.textContent = 'Joined';
+            joinButton.classList.remove('btn-success');
+            joinButton.classList.add('btn-secondary');
+
+            return;
+        }
+
+        joinButton.disabled = false;
+        alert('Could not join group.');
+
+    } catch (error) {
+
+        console.error(error);
+
+        joinButton.disabled = false;
+        alert('Network error.');
+    }
+});

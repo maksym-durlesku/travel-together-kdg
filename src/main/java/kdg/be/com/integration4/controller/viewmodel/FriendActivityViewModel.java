@@ -10,6 +10,7 @@ public record FriendActivityViewModel(
         Long travelGroupId,
         String transportType,
         LocalDateTime startTime,
-        String location
+        String location,
+        boolean alreadyJoined
 ) {
 }
