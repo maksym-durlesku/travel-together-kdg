@@ -122,4 +122,8 @@ public class NotificationService {
 
         notificationRepository.delete(notification);
     }
+
+    public void deleteUnreadMessageNotificationsForLink(Long userId, String link) {
+        notificationRepository.deleteUnreadMessageNotificationsForLink(userId, link);
+    }
 }
