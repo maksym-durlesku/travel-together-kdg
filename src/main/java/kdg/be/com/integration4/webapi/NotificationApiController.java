@@ -23,35 +23,10 @@ public class NotificationApiController {
         this.userService = userService;
     }
 
-    @GetMapping
-    public ResponseEntity<List<NotificationDto>> getNotifications() {
-        User currentUser = userService.getCurrentUser();
-        List<NotificationDto> notifications = notificationService.getUserNotifications(currentUser.getId());
-        return ResponseEntity.ok(notifications);
-    }
-
     @GetMapping("/unread-count")
     public ResponseEntity<Map<String, Long>> getUnreadCount() {
         User currentUser = userService.getCurrentUser();
         long count = notificationService.getUnreadCount(currentUser.getId());
         return ResponseEntity.ok(Map.of("count", count));
-    }
-
-    @PostMapping("/{id}/read")
-    public ResponseEntity<Void> markAsRead(@PathVariable Long id) {
-        notificationService.markAsRead(id);
-        return ResponseEntity.ok().build();
-    }
-
-    @PostMapping("/read-all")
-    public ResponseEntity<Void> markAllAsRead() {
-        notificationService.markAllAsRead();
-        return ResponseEntity.ok().build();
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteNotification(@PathVariable Long id) {
-        notificationService.deleteNotification(id);
-        return ResponseEntity.ok().build();
     }
 }
