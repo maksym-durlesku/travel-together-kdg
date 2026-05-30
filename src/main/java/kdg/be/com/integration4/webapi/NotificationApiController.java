@@ -29,4 +29,16 @@ public class NotificationApiController {
         long count = notificationService.getUnreadCount(currentUser.getId());
         return ResponseEntity.ok(Map.of("count", count));
     }
+
+    @GetMapping("/top-unread")
+    public ResponseEntity<List<NotificationDto>> getTopUnread() {
+        User currentUser = userService.getCurrentUser();
+        List<NotificationDto> notifications = notificationService
+                .getUserNotifications(currentUser.getId())
+                .stream()
+                .filter(n -> !n.read())
+                .limit(5)
+                .toList();
+        return ResponseEntity.ok(notifications);
+    }
 }

@@ -55,7 +55,43 @@ function renderMessage(message) {
     return wrapper;
 }
 
-window.addEventListener('load', scrollMessagesToBottom);
+window.addEventListener('load', async () => {
+    await loadMessages();
+    scrollMessagesToBottom();
+});
+
+setInterval(loadMessages, 3000);
+
+// Add these functions before the form submit listener
+
+function isNearBottom() {
+    if (!messagesContainer) return true;
+    return messagesContainer.scrollHeight - messagesContainer.scrollTop - messagesContainer.clientHeight < 120;
+}
+
+async function loadMessages() {
+    const response = await fetch(`/api/travel-groups/${groupId}/messages`);
+    if (!response.ok) return;
+
+    const messages = await response.json();
+    const shouldScroll = isNearBottom();
+
+    messagesContainer.innerHTML = '';
+
+    if (!messages || messages.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'chat-empty';
+        empty.textContent = 'No messages yet. Start the conversation.';
+        messagesContainer.appendChild(empty);
+        return;
+    }
+
+    messages.forEach(message => {
+        messagesContainer.appendChild(renderMessage(message));
+    });
+
+    if (shouldScroll) scrollMessagesToBottom();
+}
 
 form?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -76,15 +112,10 @@ form?.addEventListener('submit', async (e) => {
     });
 
     if (response.ok) {
-        const message = await response.json();
-        const messageElement = renderMessage(message);
-
-        removeEmptyMessage();
-        messagesContainer.appendChild(messageElement);
-        scrollMessagesToBottom();
-
         input.value = "";
         input.focus();
+        await loadMessages();      // reload instead of manually appending
+        scrollMessagesToBottom();
     } else {
         alert('Could not send message.');
     }
@@ -95,6 +126,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (groupId) fetch(`/api/presence/group/${groupId}`, { method: 'POST' });
 });
 
+// With this:
+if (groupId) {
+    fetch(`/api/presence/group/${groupId}`, {
+        method: 'POST',
+        headers: { [csrfHeaderName]: csrfToken }
+    });
+}
+
 window.addEventListener('beforeunload', () => {
-    navigator.sendBeacon('/api/presence/leave');
+    navigator.sendBeacon(`/api/presence/leave?_csrf=${csrfToken}`);
 });

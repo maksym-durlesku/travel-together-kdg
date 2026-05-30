@@ -6,10 +6,7 @@ import kdg.be.com.integration4.service.UserService;
 import kdg.be.com.integration4.util.ActiveChatTracker;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/presence")
@@ -50,7 +47,7 @@ public class PresenceApiController {
     }
 
     @PostMapping("/leave")
-    public ResponseEntity<Void> leave() {
+    public ResponseEntity<Void> leave(@RequestParam(required = false) String _csrf) {
         tracker.clearActive(userService.getCurrentUser().getId());
         return ResponseEntity.ok().build();
     }

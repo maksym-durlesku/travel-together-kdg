@@ -162,6 +162,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (chatId) fetch(`/api/presence/chat/${chatId}`, { method: 'POST' });
 });
 
+// With this — runs immediately since module loads after DOM is ready:
+if (chatId) {
+    fetch(`/api/presence/chat/${chatId}`, {
+        method: 'POST',
+        headers: { [csrfHeaderName]: csrfToken }
+    });
+}
+
 window.addEventListener('beforeunload', () => {
-    navigator.sendBeacon('/api/presence/leave');
+    navigator.sendBeacon(`/api/presence/leave?_csrf=${csrfToken}`);
 });
