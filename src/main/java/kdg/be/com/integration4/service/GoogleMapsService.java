@@ -115,12 +115,6 @@ public class GoogleMapsService {
                 );
             }
 
-            else if ("WALKING".equals(travelMode)) {
-
-                transitSteps.add(
-                        parseWalkingStep(step)
-                );
-            }
         }
 
         return new RouteResponseDto(

@@ -305,7 +305,8 @@
                                     Distance
                                 </span>
 
-                                <span class="route-stat-value"
+                                <span id="route-distance"
+                                      class="route-stat-value"
                                       th:text="${distanceKm != null ? #numbers.formatDecimal(distanceKm, 1, 1) + ' km' : 'Unknown'}">
                                 </span>
 
@@ -317,7 +318,8 @@
                                     Duration
                                 </span>
 
-                                <span class="route-stat-value"
+                                <span id="route-duration"
+                                      class="route-stat-value"
                                       th:text="${duration != null ? duration : 'Unknown'}">
                                 </span>
 
@@ -329,7 +331,7 @@
                                     CO₂ Saved
                                 </span>
 
-                                <span id="co2-saved-value"
+                                <span id="route-co2"
                                       class="route-stat-value text-success"
                                       th:text="${savedEmissionKg != null ? #numbers.formatDecimal(savedEmissionKg, 1, 2) + ' kg' : '0 kg'}">
                                 </span>
@@ -342,7 +344,8 @@
                                     Transport
                                 </span>
 
-                                <span class="route-stat-value"
+                                <span id="route-transport"
+                                      class="route-stat-value"
                                       th:text="${transportTypeLabel}">
                                 </span>
 
@@ -354,7 +357,8 @@
                                     Route
                                 </span>
 
-                                <span class="route-stat-value"
+                                <span id="route-location"
+                                      class="route-stat-value"
                                       th:text="'From ' + ${fromLocation} + ' → ' + ${toLocation}">
                                 </span>
 
@@ -364,7 +368,8 @@
 
                     </div>
 
-                    <div class="travel-route-section mt-5"
+                    <div id="transit-schedule-section"
+                         class="travel-route-section mt-5"
                          th:if="${transportType == T(kdg.be.com.integration4.domain.enums.TransportType).PUBLIC_TRANSPORT
                                  and transitSteps != null
                                  and !#lists.isEmpty(transitSteps)}">
@@ -372,6 +377,7 @@
                         <h5 class="travel-section-title mb-4">
                             Transit Schedule
                         </h5>
+                        <div id="transit-steps-container">
 
                         <div th:each="step : ${transitSteps}"
                              class="card border-0 shadow-sm mb-3 transit-step-card">
@@ -537,6 +543,7 @@
 
                         </div>
 
+                    </div>
                     </div>
 
                     <hr class="travel-divider my-5">

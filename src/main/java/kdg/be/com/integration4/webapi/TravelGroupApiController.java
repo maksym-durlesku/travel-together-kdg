@@ -6,6 +6,7 @@ import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.service.TravelGroupService;
 import kdg.be.com.integration4.webapi.dto.travelGroup.AddTravelGroupDto;
+import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupDetailsDto;
 import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupDto;
 import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupMembershipDto;
 import org.springframework.http.HttpStatus;
@@ -96,31 +97,47 @@ public class TravelGroupApiController {
 
     @PatchMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
-    public ResponseEntity<TravelGroupDto> updateTravelGroup(@PathVariable Long id,
-                                                            @RequestBody @Valid AddTravelGroupDto dto) {
-        TravelGroup updatedTravelGroup = travelGroupService.updateTravelGroup(
-                id,
-                dto.transportType(),
-                dto.activityId(),
-                dto.fromLat(),
-                dto.fromLon()
-        );
+    public ResponseEntity<TravelGroupDetailsDto> updateTravelGroup(
+            @PathVariable Long id,
+            @RequestBody @Valid AddTravelGroupDto dto
+    ) {
 
-        return ResponseEntity.ok(TravelGroupDto.fromTravelGroup(updatedTravelGroup));
+        TravelGroup updatedTravelGroup =
+                travelGroupService.updateTravelGroup(
+                        id,
+                        dto.transportType(),
+                        dto.activityId(),
+                        dto.fromLat(),
+                        dto.fromLon()
+                );
+
+        return ResponseEntity.ok(
+                TravelGroupDetailsDto.fromTravelGroup(
+                        updatedTravelGroup
+                )
+        );
     }
 
     @PatchMapping("/{id}/own")
-    public ResponseEntity<TravelGroupDto> updateOwnTravelGroup(@PathVariable Long id,
-                                                               @RequestBody @Valid AddTravelGroupDto dto) {
-        TravelGroup updatedTravelGroup = travelGroupService.updateOwnTravelGroup(
-                id,
-                dto.transportType(),
-                dto.activityId(),
-                dto.fromLat(),
-                dto.fromLon()
-        );
+    public ResponseEntity<TravelGroupDetailsDto> updateOwnTravelGroup(
+            @PathVariable Long id,
+            @RequestBody @Valid AddTravelGroupDto dto
+    ) {
 
-        return ResponseEntity.ok(TravelGroupDto.fromTravelGroup(updatedTravelGroup));
+        TravelGroup updatedTravelGroup =
+                travelGroupService.updateOwnTravelGroup(
+                        id,
+                        dto.transportType(),
+                        dto.activityId(),
+                        dto.fromLat(),
+                        dto.fromLon()
+                );
+
+        return ResponseEntity.ok(
+                TravelGroupDetailsDto.fromTravelGroup(
+                        updatedTravelGroup
+                )
+        );
     }
 
     @DeleteMapping("/{id}")

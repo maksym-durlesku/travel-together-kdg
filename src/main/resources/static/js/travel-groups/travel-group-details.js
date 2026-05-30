@@ -154,31 +154,64 @@ updateTravelGroupForm?.addEventListener('submit', async (event) => {
         });
 
         if (response.ok) {
-            status.textContent = 'Travel group updated successfully. Reloading...';
 
-            const transportEl = document.querySelector('#travel-group-transport');
-            const activityEl = document.querySelector('#travel-group-activity');
-            const fromEl = document.querySelector('#travel-group-from');
+            const data = await response.json();
 
-            if (transportEl) {
-                transportEl.textContent = formatTransportType(transportType);
-            }
+            status.textContent = 'Travel group updated successfully.';
 
-            if (activityEl && activitySelect) {
-                activityEl.textContent = activitySelect.options[
-                    activitySelect.selectedIndex
-                    ].text;
-            }
+            document.querySelector('#travel-group-transport')
+                ?.replaceChildren(document.createTextNode(data.transportTypeLabel));
 
-            if (fromEl && departureInput) {
-                fromEl.textContent = departureInput.value;
-            }
+            document.querySelector('#travel-group-activity')
+                ?.replaceChildren(document.createTextNode(data.activityTitle));
 
-            setTimeout(() => {
-                window.location.href = `/travel-groups/${travelGroupId}?updated=${Date.now()}`;
-            }, 700);
+            document.querySelector('#travel-group-from')
+                ?.replaceChildren(document.createTextNode(data.fromLocation));
 
-        } else if (response.status === 400) {
+            document.querySelector('#route-distance')
+                ?.replaceChildren(
+                    document.createTextNode(
+                        data.distanceKm
+                            ? `${data.distanceKm.toFixed(1)} km`
+                            : 'Unknown'
+                    )
+                );
+
+            document.querySelector('#route-duration')
+                ?.replaceChildren(
+                    document.createTextNode(
+                        data.duration ?? 'Unknown'
+                    )
+                );
+
+            document.querySelector('#route-co2')
+                ?.replaceChildren(
+                    document.createTextNode(
+                        data.savedEmissionKg
+                            ? `${data.savedEmissionKg.toFixed(2)} kg`
+                            : '0 kg'
+                    )
+                );
+
+            document.querySelector('#route-transport')
+                ?.replaceChildren(
+                    document.createTextNode(
+                        data.transportTypeLabel
+                    )
+                );
+
+            document.querySelector('#route-location')
+                ?.replaceChildren(
+                    document.createTextNode(
+                        `From ${data.fromLocation} → ${data.toLocation}`
+                    )
+                );
+
+            updateMap(data);
+
+            updateTransitSchedule(data.transitSteps);
+        }
+         else if (response.status === 400) {
             status.textContent = 'Validation failed.';
             alert('Validation failed.');
         } else if (response.status === 403) {
@@ -201,6 +234,247 @@ updateTravelGroupForm?.addEventListener('submit', async (event) => {
         alert('Network error.');
     }
 });
+
+function updateMap(data) {
+
+    const mapElement =
+        document.getElementById('travelGroupMap');
+
+    if (!mapElement) {
+        return;
+    }
+
+    mapElement.dataset.fromLat = data.fromLat;
+    mapElement.dataset.fromLon = data.fromLon;
+    mapElement.dataset.toLat = data.toLat;
+    mapElement.dataset.toLon = data.toLon;
+    mapElement.dataset.transport =
+        data.transportTypeLabel;
+
+    window.initTravelGroupMap();
+}
+
+function updateTransitSchedule(transitSteps) {
+
+    const container =
+        document.querySelector(
+            '#transit-steps-container'
+        );
+
+    const section =
+        document.querySelector(
+            '#transit-schedule-section'
+        );
+
+    if (!container || !section) {
+        return;
+    }
+
+    if (!transitSteps || transitSteps.length === 0) {
+
+        section.classList.add('d-none');
+        container.innerHTML = '';
+
+        return;
+    }
+
+    section.classList.remove('d-none');
+
+    container.innerHTML = transitSteps.map(step => {
+
+        const isWalking =
+            step.mode === 'WALKING';
+
+        let iconHtml = '';
+
+        switch (step.vehicle) {
+
+            case 'BUS':
+                iconHtml =
+                    '<i class="bi bi-bus-front-fill"></i>';
+                break;
+
+            case 'TRAIN':
+                iconHtml =
+                    '<i class="bi bi-train-front-fill"></i>';
+                break;
+
+            case 'TRAM':
+                iconHtml =
+                    '<i class="bi bi-train-lightrail-front-fill"></i>';
+                break;
+
+            case 'METRO':
+                iconHtml =
+                    '<i class="bi bi-subway"></i>';
+                break;
+
+            default:
+                iconHtml =
+                    '<i class="bi bi-person-walking"></i>';
+        }
+
+        return `
+            <div class="card border-0 shadow-sm mb-3 transit-step-card">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+
+                        <div>
+
+                            <div class="fw-bold fs-5 d-flex align-items-center gap-2 flex-wrap">
+
+                                <span class="badge ${isWalking ? 'bg-success' : 'bg-dark'}">
+
+                                    ${iconHtml}
+
+                                    <span>
+                                        ${step.vehicle ?? step.mode}
+                                    </span>
+
+                                </span>
+
+                                ${
+            step.line
+                ? `
+                                            <span class="text-primary fw-semibold">
+                                                ${step.line}
+                                            </span>
+                                        `
+                : ''
+        }
+
+                            </div>
+
+                            <div class="text-muted mt-2 small d-flex flex-column gap-1">
+
+                                <div class="d-flex align-items-center gap-2">
+
+                                    <i class="bi bi-clock-fill"></i>
+
+                                    <span>
+                                        ${step.duration ?? ''}
+                                    </span>
+
+                                    ${
+            step.stops > 0
+                ? `
+                                                <span>
+                                                    • ${step.stops} stops
+                                                </span>
+                                            `
+                : ''
+        }
+
+                                </div>
+
+                                ${
+            step.departureTime
+                ? `
+                                            <div class="transit-time-range d-flex align-items-center gap-2">
+
+                                                <i class="bi bi-arrow-right-circle-fill text-primary"></i>
+
+                                                <span>
+                                                    ${step.departureTime}
+                                                </span>
+
+                                                →
+
+                                                <span>
+                                                    ${step.arrivalTime}
+                                                </span>
+
+                                            </div>
+                                        `
+                : ''
+        }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    ${
+            !isWalking
+                ? `
+                                <div class="transit-route-visual">
+
+                                    <div class="transit-point">
+
+                                        <div class="transit-circle start-circle"></div>
+
+                                        <div class="transit-content">
+
+                                            <div class="fw-semibold d-flex align-items-center gap-2">
+
+                                                <i class="bi bi-play-circle-fill text-success"></i>
+
+                                                Departure
+
+                                            </div>
+
+                                            <div class="text-muted">
+
+                                                ${step.departureStop ?? ''}
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="transit-line"></div>
+
+                                    <div class="transit-point">
+
+                                        <div class="transit-circle end-circle"></div>
+
+                                        <div class="transit-content">
+
+                                            <div class="fw-semibold d-flex align-items-center gap-2">
+
+                                                <i class="bi bi-flag-fill text-danger"></i>
+
+                                                Arrival
+
+                                            </div>
+
+                                            <div class="text-muted">
+
+                                                ${step.arrivalStop ?? ''}
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            `
+                : `
+                                <div class="mt-3 text-success fw-semibold d-flex align-items-center gap-2">
+
+                                    <i class="bi bi-person-walking"></i>
+
+                                    Walk for
+
+                                    <span>
+                                        ${step.duration}
+                                    </span>
+
+                                </div>
+                            `
+        }
+
+                </div>
+
+            </div>
+        `;
+    }).join('');
+}
 
 window.initTravelGroupMap = function () {
     const mapElement = document.getElementById("travelGroupMap");
