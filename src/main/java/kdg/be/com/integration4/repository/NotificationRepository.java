@@ -49,4 +49,9 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
       and n.isRead = false
 """)
     void deleteUnreadMessageNotificationsForLink(Long userId, String link);
+
+    @Transactional
+    @Modifying
+    @Query("delete from Notification n where n.user.id = :userId")
+    void deleteAllNotificationsByUserId(Long userId);
 }

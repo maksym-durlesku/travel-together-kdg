@@ -126,4 +126,10 @@ public class NotificationService {
     public void deleteUnreadMessageNotificationsForLink(Long userId, String link) {
         notificationRepository.deleteUnreadMessageNotificationsForLink(userId, link);
     }
+
+    @Transactional
+    public void deleteAllNotifications() {
+        User currentUser = authenticatedUserService.getCurrentUser();
+        notificationRepository.deleteAllNotificationsByUserId(currentUser.getId());
+    }
 }

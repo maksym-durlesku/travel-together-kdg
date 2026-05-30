@@ -41,4 +41,11 @@ public class NotificationApiController {
                 .toList();
         return ResponseEntity.ok(notifications);
     }
+
+    @DeleteMapping("/delete-all")
+    public ResponseEntity<Void> deleteAll() {
+        User currentUser = userService.getCurrentUser();
+        notificationService.deleteAllNotifications();
+        return ResponseEntity.ok().build();
+    }
 }
