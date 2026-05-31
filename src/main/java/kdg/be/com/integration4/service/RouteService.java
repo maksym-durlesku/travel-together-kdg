@@ -1,5 +1,7 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
+import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.Route;
 import kdg.be.com.integration4.domain.RouteTransitStep;
 import kdg.be.com.integration4.domain.enums.TransportType;
@@ -42,11 +44,11 @@ public class RouteService {
                              TransportType transportType) {
 
         if (participants <= 0) {
-            throw new IllegalArgumentException("Participants must be > 0");
+            throw new ValidationException("Participants must be greater than 0.");
         }
 
         if (transportType == null) {
-            throw new IllegalArgumentException("Transport type required");
+            throw new ValidationException("Transport type is required.");
         }
 
         try {
@@ -106,9 +108,8 @@ public class RouteService {
             return routeRepository.save(route);
 
         } catch (Exception e) {
-            throw new RuntimeException(
-                    "Failed to create Google Maps route",
-                    e
+            throw new ValidationException(
+                    "Failed to create Google Maps route."
             );
         }
     }
@@ -196,7 +197,7 @@ public class RouteService {
 
         Route route = routeRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Route not found"));
+                        new ResourceNotFoundException("Route not found."));
 
         if (route.getLocationList() != null) {
             route.getLocationList().size();

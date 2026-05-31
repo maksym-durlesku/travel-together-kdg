@@ -1,5 +1,7 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
+import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.Activity;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.TravelGroupMember;
@@ -53,7 +55,7 @@ public class UserService {
 
     public User getUserById(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 
     public User getCurrentUser() {
@@ -67,7 +69,7 @@ public class UserService {
 
     public boolean canManageRoles(Long userId) {
         User applicationUser = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         return applicationUser.getUserRole() == UserRole.SUPER_ADMIN || applicationUser.getUserRole() == UserRole.ADMIN || applicationUser.getUserRole() == UserRole.MODERATOR;
     }
@@ -77,11 +79,11 @@ public class UserService {
         Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
 
         if (currentUserId.equals(targetUserId)) {
-            throw new IllegalArgumentException("You cannot change your own role.");
+            throw new ValidationException("You cannot change your own role.");
         }
 
         User targetUser = userRepository.findById(targetUserId)
-                .orElseThrow(() -> new IllegalArgumentException("Target user not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Target user not found."));
 
         targetUser.setUserRole(newRole);
         return userRepository.save(targetUser);
@@ -94,7 +96,7 @@ public class UserService {
         Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
 
         if (currentUserId.equals(id)) {
-            throw new IllegalArgumentException("You cannot delete yourself.");
+            throw new ValidationException("You cannot delete yourself.");
         }
         travelGroupMessageRepository.deleteAllBySender_Id(id);
         reportRepository.deleteAllByReportedBy_Id(id);

@@ -1,5 +1,6 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
 import kdg.be.com.integration4.domain.Activity;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.User;
@@ -121,7 +122,7 @@ public class ActivityService {
     @Transactional
     public Activity getActivityById(Long id) {
         return activityRepository.findByIdWithCreator(id)
-                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
     }
 
     @Transactional
@@ -173,7 +174,7 @@ public class ActivityService {
                                    boolean verified) {
 
         Activity activity = activityRepository.findById(activityId)
-                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
 
         boolean wasVerified = activity.isVerified();
 
@@ -205,7 +206,7 @@ public class ActivityService {
                                       LocalDateTime endTime) {
 
         Activity activity = activityRepository.findById(activityId)
-                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
 
         activity.setTitle(title);
         activity.setDescription(description);
@@ -229,7 +230,7 @@ public class ActivityService {
     public Activity updateVerified(Long activityId, boolean verified) {
 
         Activity activity = activityRepository.findByIdWithCreator(activityId)
-                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
 
         boolean wasVerified = activity.isVerified();
         activity.setVerified(verified);
@@ -245,8 +246,7 @@ public class ActivityService {
     @PreAuthorize("@activityService.canDelete(#id)")
     public void deleteActivity(Long id) {
         Activity activity = activityRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
-
+                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
         List<TravelGroup> travelGroups = travelGroupRepository.findByActivityId(id);
 
         for (TravelGroup travelGroup : travelGroups) {
@@ -260,7 +260,7 @@ public class ActivityService {
 
     public boolean canModify(Long userId, Long activityId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         if (user.getUserRole() == UserRole.SUPER_ADMIN ||
                 user.getUserRole() == UserRole.ADMIN) {
@@ -268,7 +268,7 @@ public class ActivityService {
         }
 
         Activity activity = activityRepository.findByIdWithCreator(activityId)
-                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
 
         return activity.getCreator() != null &&
                 activity.getCreator().getId().equals(userId);
@@ -289,7 +289,7 @@ public class ActivityService {
         }
 
         Activity activity = activityRepository.findByIdWithCreator(activityId)
-                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
 
         return activity.getCreator() != null &&
                 activity.getCreator().getId().equals(user.getId());

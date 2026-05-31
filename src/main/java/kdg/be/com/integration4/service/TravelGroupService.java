@@ -1,5 +1,7 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
+import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.Activity;
 import kdg.be.com.integration4.domain.Route;
 import kdg.be.com.integration4.domain.TravelGroup;
@@ -128,7 +130,7 @@ public class TravelGroupService {
 
         TravelGroup group = travelGroupRepository.findByIdWithDetails(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Travel group not found."));
+                        new ResourceNotFoundException("Travel group not found."));
 
         if (group.getRoute() != null) {
             group.getRoute().getLocationList().size();
@@ -148,7 +150,7 @@ public class TravelGroupService {
         User creator = authenticatedUserService.getCurrentUser();
 
         Activity activity = activityRepository.findById(activityId)
-                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
 
         Route route = routeService.createRoute(
                 new Route(),
@@ -226,14 +228,15 @@ public class TravelGroupService {
                                                 Double fromLon) {
 
         if (transportType == null) {
-            throw new IllegalArgumentException("Transport type is required.");
+            throw new ValidationException("Transport type is required.");
         }
 
         Activity activity = activityRepository.findById(activityId)
-                .orElseThrow(() -> new IllegalArgumentException("Activity not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
 
         TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
-                .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Travel group not found."));
 
         Route route = travelGroup.getRoute();
 
@@ -266,7 +269,7 @@ public class TravelGroupService {
     public void deleteTravelGroup(Long id) {
 
         if (!travelGroupRepository.existsById(id)) {
-            throw new IllegalArgumentException("Travel group not found.");
+            throw new ResourceNotFoundException("Travel group not found.");
         }
 
         travelGroupMessageRepository.deleteAllByTravelGroup_Id(id);
@@ -282,7 +285,7 @@ public class TravelGroupService {
         TravelGroup travelGroup =
                 travelGroupRepository.findByIdWithDetails(travelGroupId)
                         .orElseThrow(() ->
-                                new IllegalArgumentException("Travel group not found."));
+                                new ResourceNotFoundException("Travel group not found."));
 
         if (!travelGroupMemberRepository.isUserInGroup(
                 currentUser.getId(),
@@ -330,7 +333,8 @@ public class TravelGroupService {
         User currentUser = authenticatedUserService.getCurrentUser();
 
         TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
-                .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Travel group not found."));
 
         if (travelGroupMemberRepository.isUserInGroup(
                 currentUser.getId(),
@@ -394,7 +398,7 @@ public class TravelGroupService {
     public boolean canModify(Long userId, Long travelGroupId) {
 
         User applicationUser = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         if (applicationUser.getUserRole() == UserRole.SUPER_ADMIN ||
                 applicationUser.getUserRole() == UserRole.ADMIN) {
@@ -402,7 +406,8 @@ public class TravelGroupService {
         }
 
         TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
-                .orElseThrow(() -> new IllegalArgumentException("Travel group not found."));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Travel group not found."));
 
         return travelGroup.getCreator() != null
                 && travelGroup.getCreator().getId().equals(userId);

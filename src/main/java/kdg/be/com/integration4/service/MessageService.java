@@ -1,5 +1,6 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.*;
 import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.repository.MessageRepository;
@@ -33,7 +34,7 @@ public class MessageService {
     @Transactional
     public Message sendMessage(Chat chat, User sender, String content) {
         if (content == null || content.isBlank()) {
-            throw new IllegalArgumentException("Empty message");
+            throw new ValidationException("Message cannot be empty.");
         }
 
         Message message = new Message();

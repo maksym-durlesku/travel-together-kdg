@@ -1,5 +1,9 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.controller.exceptions.DuplicateResourceException;
+import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
+import kdg.be.com.integration4.controller.exceptions.UnauthorizedActionException;
+import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.Friend;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.RelationshipStatus;
@@ -31,14 +35,14 @@ public class FriendService {
     public Friend sendFriendRequest(Long receiverId) {
         User sender = authenticatedUserService.getCurrentUser();
         User receiver = userRepository.findById(receiverId)
-                .orElseThrow(() -> new IllegalArgumentException("Receiver not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Receiver not found."));
 
         if (sender.getId().equals(receiver.getId())) {
-            throw new IllegalArgumentException("You cannot send a friend request to yourself.");
+            throw new ValidationException("You cannot send a friend request to yourself.");
         }
 
         if (friendRepository.findBetweenUsers(sender, receiver).isPresent()) {
-            throw new IllegalArgumentException("A relationship between these users already exists.");
+            throw new DuplicateResourceException("A relationship between these users already exists.");
         }
 
         Friend friend = new Friend();
@@ -55,10 +59,10 @@ public class FriendService {
         User currentUser = authenticatedUserService.getCurrentUser();
 
         Friend friend = friendRepository.findById(friendId)
-                .orElseThrow(() -> new IllegalArgumentException("Friend request not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Friend request not found."));
 
         if (!friend.getReceiver().getId().equals(currentUser.getId())) {
-            throw new IllegalStateException("This is not your friend request.");
+            throw new UnauthorizedActionException("This is not your friend request.");
         }
 
         friend.setRelationshipStatus(RelationshipStatus.ACCEPTED);
@@ -71,10 +75,10 @@ public class FriendService {
         User currentUser = authenticatedUserService.getCurrentUser();
 
         Friend friend = friendRepository.findById(friendId)
-                .orElseThrow(() -> new IllegalArgumentException("Friend request not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Friend request not found."));
 
         if (!friend.getReceiver().getId().equals(currentUser.getId())) {
-            throw new IllegalArgumentException("This is not your friend request.");
+            throw new UnauthorizedActionException("This is not your friend request.");
         }
 
         friend.setRelationshipStatus(RelationshipStatus.DECLINED);
@@ -90,7 +94,7 @@ public class FriendService {
     public Long getFriendId(Long userId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         User other = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         return friendRepository.findBetweenUsers(currentUser, other)
                 .map(Friend::getId)
@@ -113,7 +117,7 @@ public class FriendService {
     public boolean areFriends(Long userId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         User other = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         return friendRepository.areFriends(currentUser, other).isPresent();
     }
@@ -122,7 +126,7 @@ public class FriendService {
     public String getRelationshipStatus(Long userId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         User other = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         return friendRepository.findBetweenUsers(currentUser, other)
                 .map(f -> {
@@ -148,14 +152,14 @@ public class FriendService {
         User currentUser = authenticatedUserService.getCurrentUser();
 
         if (currentUser.getId().equals(userId)) {
-            throw new IllegalArgumentException("You cannot remove yourself.");
+            throw new ValidationException("You cannot remove yourself.");
         }
 
         User other = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         Friend friend = friendRepository.findBetweenUsers(currentUser, other)
-                .orElseThrow(() -> new IllegalArgumentException("Friend relationship not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Friend relationship not found."));
 
         friendRepository.delete(friend);
     }
@@ -164,7 +168,7 @@ public class FriendService {
     public Long getIncomingRequestId(Long userId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         User other = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         return friendRepository.findBetweenUsers(currentUser, other)
                 .filter(f -> f.getRelationshipStatus() == RelationshipStatus.PENDING)
@@ -178,8 +182,8 @@ public class FriendService {
 
         User currentUser = authenticatedUserService.getCurrentUser();
 
-        User other = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found."));
-        Friend friend = friendRepository.findBetweenUsers(currentUser, other).orElseThrow(() -> new IllegalArgumentException("Friend relationship not found."));
+        User other = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        Friend friend = friendRepository.findBetweenUsers(currentUser, other).orElseThrow(() -> new ResourceNotFoundException("Friend relationship not found."));
 
         friend.setFavorite(true);
     }
@@ -189,8 +193,8 @@ public class FriendService {
 
         User currentUser = authenticatedUserService.getCurrentUser();
 
-        User other = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found."));
-        Friend friend = friendRepository.findBetweenUsers(currentUser, other).orElseThrow(() -> new IllegalArgumentException("Friend relationship not found."));
+        User other = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        Friend friend = friendRepository.findBetweenUsers(currentUser, other).orElseThrow(() -> new ResourceNotFoundException("Friend relationship not found."));
 
         friend.setFavorite(false);
     }

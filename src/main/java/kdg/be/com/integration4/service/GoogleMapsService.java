@@ -1,5 +1,6 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.controller.exceptions.ExternalServiceException;
 import kdg.be.com.integration4.webapi.dto.googlemaps.RouteResponseDto;
 import kdg.be.com.integration4.webapi.dto.googlemaps.TransitStepDto;
 import org.slf4j.Logger;
@@ -55,7 +56,7 @@ public class GoogleMapsService {
 
         if (!"OK".equals(status)) {
 
-            throw new RuntimeException(
+            throw new ExternalServiceException(
                     "Google Maps API error: " + status
             );
         }
@@ -63,7 +64,7 @@ public class GoogleMapsService {
         JsonNode routes = root.path("routes");
 
         if (routes.isEmpty()) {
-            throw new RuntimeException("No routes found");
+            throw new ExternalServiceException("No routes found");
         }
 
         JsonNode route = routes.get(0);

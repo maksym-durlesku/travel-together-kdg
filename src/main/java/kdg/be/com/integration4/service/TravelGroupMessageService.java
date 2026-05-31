@@ -1,5 +1,8 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
+import kdg.be.com.integration4.controller.exceptions.UnauthorizedActionException;
+import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.TravelGroupMessage;
 import kdg.be.com.integration4.domain.User;
@@ -42,7 +45,7 @@ public class TravelGroupMessageService {
     @Transactional(readOnly = true)
     public List<TravelGroupMessage> getMessages(Long groupId) {
         TravelGroup group = travelGroupRepository.findById(groupId)
-                .orElseThrow(() -> new IllegalArgumentException("Group not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Group not found."));
 
         User currentUser = authenticatedUserService.getCurrentUser();
 
@@ -51,7 +54,7 @@ public class TravelGroupMessageService {
         );
 
         if (!isMember) {
-            throw new IllegalStateException("Access denied");
+            throw new UnauthorizedActionException("Access denied.");
         }
 
         return messageRepository.findByTravelGroupOrderBySentAt(group);
@@ -66,14 +69,14 @@ public class TravelGroupMessageService {
         );
 
         if (!isMember) {
-            throw new IllegalStateException("Access denied");
+            throw new UnauthorizedActionException("Access denied.");
         }
 
         TravelGroup group = travelGroupRepository.findByIdWithDetails(groupId)
-                .orElseThrow(() -> new IllegalArgumentException("Group not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Group not found."));
 
         if (content == null || content.isBlank()) {
-            throw new IllegalArgumentException("Empty message");
+            throw new ValidationException("Message cannot be empty.");
         }
 
         TravelGroupMessage message = new TravelGroupMessage();

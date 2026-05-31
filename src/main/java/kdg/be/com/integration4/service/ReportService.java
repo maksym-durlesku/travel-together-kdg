@@ -1,5 +1,7 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
+import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.Report;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.ReportStatus;
@@ -33,15 +35,15 @@ public class ReportService {
         User reporter = authenticatedUserService.getCurrentUser();
 
         if (reportedUserId.equals(reporter.getId())) {
-            throw new IllegalArgumentException("You cannot report yourself");
+            throw new ValidationException("You cannot report yourself.");
         }
 
         if (reason == null || reason.isBlank()) {
-            throw new IllegalArgumentException("Reason cannot be empty");
+            throw new ValidationException("Reason cannot be empty.");
         }
 
         User reportedUser = userRepository.findById(reportedUserId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         Report report = new Report();
         report.setReportedBy(reporter);
@@ -65,12 +67,12 @@ public class ReportService {
 
     public void updateStatus(Long id, String status) {
         Report report = reportRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Report not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Report not found."));
 
         try {
             report.setReportStatus(ReportStatus.valueOf(status));
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid status");
+            throw new ValidationException("Invalid status.");
         }
 
         reportRepository.save(report);
@@ -80,7 +82,7 @@ public class ReportService {
     public void banUserFromReport(Long reportId) {
 
         Report report = reportRepository.findById(reportId)
-                .orElseThrow(() -> new IllegalArgumentException("Report not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Report not found."));
 
         User userToBan = report.getReportedUser();
 
@@ -93,7 +95,7 @@ public class ReportService {
     public void unbanUser(Long userId) {
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         user.setBanned(false);
     }

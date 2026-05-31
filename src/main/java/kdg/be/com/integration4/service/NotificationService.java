@@ -1,5 +1,7 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
+import kdg.be.com.integration4.controller.exceptions.UnauthorizedActionException;
 import kdg.be.com.integration4.domain.Notification;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.NotificationType;
@@ -43,12 +45,12 @@ public class NotificationService {
     @Transactional(readOnly = true)
     public Notification getUserNotification(Long id) {
         Notification notification = notificationRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Notification not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Notification not found."));
 
         User currentUser = authenticatedUserService.getCurrentUser();
 
         if (!notification.getUser().getId().equals(currentUser.getId())) {
-            throw new IllegalArgumentException("Not your notification");
+            throw new UnauthorizedActionException("Not your notification.");
         }
 
         return notification;
@@ -86,7 +88,7 @@ public class NotificationService {
     @Transactional
     public void markAsRead(Long notificationId) {
         Notification notification = notificationRepository.findById(notificationId)
-                .orElseThrow(() -> new IllegalArgumentException("Notification not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Notification not found."));
 
         notification.setRead(true);
     }
@@ -106,18 +108,18 @@ public class NotificationService {
     @Transactional(readOnly = true)
     public Notification getById(Long id) {
         return notificationRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Notification not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Notification not found."));
     }
 
     @Transactional
     public void deleteNotification(Long id) {
         Notification notification = notificationRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Notification not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Notification not found."));
 
         User currentUser = authenticatedUserService.getCurrentUser();
 
         if (!notification.getUser().getId().equals(currentUser.getId())) {
-            throw new IllegalArgumentException("Not your notification");
+            throw new UnauthorizedActionException("Not your notification.");
         }
 
         notificationRepository.delete(notification);

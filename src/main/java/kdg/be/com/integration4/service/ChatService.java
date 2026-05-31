@@ -1,5 +1,8 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
+import kdg.be.com.integration4.controller.exceptions.UnauthorizedActionException;
+import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.Chat;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.repository.ChatRepository;
@@ -34,14 +37,14 @@ public class ChatService {
     public Chat getOrCreateDirectChat(Long otherUserId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         User otherUser = userRepository.findById(otherUserId)
-                .orElseThrow(() -> new IllegalArgumentException());
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         if (currentUser.getId().equals(otherUser.getId())) {
-            throw new IllegalArgumentException("You cannot create a chat with yourself.");
+            throw new ValidationException("You cannot create a chat with yourself.");
         }
 
         if (friendRepository.areFriends(currentUser, otherUser).isEmpty()) {
-            throw new IllegalArgumentException("You can chat only with friends.");
+            throw new UnauthorizedActionException("You can chat only with friends.");
         }
 
         User userOne = currentUser.getId() < otherUser.getId() ? currentUser : otherUser;
@@ -62,7 +65,7 @@ public class ChatService {
         User currentUser = authenticatedUserService.getCurrentUser();
 
         return chatRepository.findByIdAndParticipantId(chatId, currentUser.getId())
-                .orElseThrow(() -> new IllegalArgumentException("Chat not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Chat not found."));
     }
 
     @Transactional(readOnly = true)
@@ -85,7 +88,7 @@ public class ChatService {
     public void deleteChat(Chat chat, User currentUser) {
         if (!chat.getUserOne().getId().equals(currentUser.getId()) &&
                 !chat.getUserTwo().getId().equals(currentUser.getId())) {
-            throw new IllegalArgumentException();
+            throw new UnauthorizedActionException("You cannot delete this chat.");
         }
 
         chatRepository.delete(chat);
