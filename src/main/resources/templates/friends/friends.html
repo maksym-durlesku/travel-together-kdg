@@ -37,7 +37,7 @@
                     </p>
                 </div>
 
-                <div class="card-body p-4">
+                <div class="card-body p-4" id="favorite-friends-container">
 
                     <div th:if="${favoriteFriends == null or favoriteFriends.isEmpty()}"
                          class="text-muted">
@@ -80,7 +80,7 @@
                     </p>
                 </div>
 
-                <div class="card-body p-4">
+                <div class="card-body p-4" id="friends-container">
 
                     <div th:if="${friends == null or friends.isEmpty()}"
                          class="text-muted">
@@ -181,21 +181,19 @@
 
                         <div class="d-flex gap-2">
 
-                            <form th:action="@{/friends/accept/{friendId}(friendId=${request.id})}"
-                                  method="post">
-                                <button type="submit"
-                                        class="btn btn-primary btn-sm">
-                                    Accept
-                                </button>
-                            </form>
+                            <button
+                                    type="button"
+                                    class="btn btn-primary btn-sm accept-btn"
+                                    th:attr="data-friend-id=${request.id}">
+                                Accept
+                            </button>
 
-                            <form th:action="@{/friends/decline/{friendId}(friendId=${request.id})}"
-                                  method="post">
-                                <button type="submit"
-                                        class="btn btn-outline-secondary btn-sm">
-                                    Decline
-                                </button>
-                            </form>
+                            <button
+                                    type="button"
+                                    class="btn btn-outline-secondary btn-sm decline-btn"
+                                    th:attr="data-friend-id=${request.id}">
+                                Decline
+                            </button>
 
                         </div>
 
@@ -238,16 +236,12 @@
                             receiver@example.com
                         </p>
 
-                        <form th:action="@{/friends/cancel/{userId}(userId=${request.receiver.id})}"
-                              method="post"
-                              onsubmit="return confirm('Cancel this friend request?');">
-
-                            <button type="submit"
-                                    class="btn btn-outline-danger btn-sm">
-                                Cancel Request
-                            </button>
-
-                        </form>
+                        <button
+                                type="button"
+                                class="btn btn-outline-danger btn-sm cancel-request-btn"
+                                th:attr="data-user-id=${request.receiver.id}">
+                            Cancel Request
+                        </button>
 
                     </div>
 

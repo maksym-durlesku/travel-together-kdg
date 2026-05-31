@@ -59,4 +59,28 @@ public class FriendApiController {
 
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/{friendId}/accept")
+    public ResponseEntity<Void> acceptRequest(
+            @PathVariable Long friendId
+    ) {
+        friendService.acceptRequest(friendId);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{friendId}/decline")
+    public ResponseEntity<Void> declineRequest(
+            @PathVariable Long friendId
+    ) {
+        friendService.declineRequest(friendId);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/request/{userId}")
+    public ResponseEntity<Void> cancelRequest(
+            @PathVariable Long userId
+    ) {
+        friendService.removeFriend(userId);
+        return ResponseEntity.noContent().build();
+    }
 }
