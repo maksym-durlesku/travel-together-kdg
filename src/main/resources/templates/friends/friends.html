@@ -9,13 +9,14 @@
     <link rel="stylesheet" th:href="@{/css/general/styles.css}">
     <link rel="stylesheet" th:href="@{/css/fragments/navbar.css}">
     <link rel="stylesheet" th:href="@{/css/fragments/footer.css}">
+    <script type="module" th:src="@{/js/users/friends.js}"></script>
 </head>
 
 <body class="bg-light">
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<main class="container py-5">
+<main class="container-lg py-5">
 
     <div class="mb-4">
         <h1 class="fw-bold mb-1">Friends</h1>
@@ -26,8 +27,50 @@
 
     <div class="row g-4">
 
-        <!-- FRIENDS -->
-        <div class="col-lg-4">
+        <div class="col-xl-3 col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h2 class="h5 fw-bold mb-1">Favorite Friends</h2>
+                    <p class="text-muted small mb-0">
+                        Your favorite connections.
+                    </p>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div th:if="${favoriteFriends == null or favoriteFriends.isEmpty()}"
+                         class="text-muted">
+                        No favorite friends yet.
+                    </div>
+
+                    <div th:each="friend : ${favoriteFriends}"
+                         class="border rounded-3 p-3 mb-3 bg-white">
+
+                        <div th:with="otherUser=${friend.sender.id == currentUserId ? friend.receiver : friend.sender}">
+
+                            <h3 class="h6 fw-bold mb-1">
+                                <a th:href="@{/profile/{id}(id=${otherUser.id})}"
+                                   th:text="${otherUser.firstName + ' ' + otherUser.lastName}">
+                                    Friend Name
+                                </a>
+                            </h3>
+
+                            <p class="text-muted small mb-0"
+                               th:text="${otherUser.email}">
+                                friend@example.com
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6">
             <div class="card border-0 shadow-sm h-100">
 
                 <div class="card-header bg-white border-0 pt-4 px-4">
@@ -49,7 +92,7 @@
 
                         <div th:with="otherUser=${friend.sender.id == currentUserId ? friend.receiver : friend.sender}">
 
-                            <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div class="d-flex flex-column gap-2">
 
                                 <div>
                                     <h3 class="h6 fw-bold mb-1">
@@ -65,27 +108,46 @@
                                     </p>
                                 </div>
 
-                                <form th:action="@{/friends/remove/{userId}(userId=${otherUser.id})}"
-                                      method="post"
-                                      onsubmit="return confirm('Are you sure you want to remove this friend?');">
+                                <div class="d-flex gap-2 flex-wrap">
 
-                                    <button type="submit"
-                                            class="btn btn-outline-danger btn-sm">
+                                    <button
+                                            type="button"
+                                            class="btn btn-outline-warning btn-sm favorite-btn"
+                                            th:if="${!friend.favorite}"
+                                            th:attr="data-user-id=${otherUser.id}">
+                                        Favorite
+                                    </button>
+
+                                    <button
+                                            type="button"
+                                            class="btn btn-warning btn-sm unfavorite-btn"
+                                            th:if="${friend.favorite}"
+                                            th:attr="data-user-id=${otherUser.id}">
+                                        Favorite
+                                    </button>
+
+                                    <button
+                                            type="button"
+                                            class="btn btn-outline-danger btn-sm remove-friend-btn"
+                                            th:attr="data-user-id=${otherUser.id}">
                                         Remove
                                     </button>
-                                </form>
+
+
+                                </div>
 
                             </div>
 
                         </div>
+
                     </div>
 
                 </div>
+
             </div>
         </div>
 
-        <!-- INCOMING REQUESTS -->
-        <div class="col-lg-4">
+        <div class="col-xl-3 col-lg-6">
             <div class="card border-0 shadow-sm h-100">
 
                 <div class="card-header bg-white border-0 pt-4 px-4">
@@ -136,14 +198,15 @@
                             </form>
 
                         </div>
+
                     </div>
 
                 </div>
+
             </div>
         </div>
 
-        <!-- OUTGOING REQUESTS -->
-        <div class="col-lg-4">
+        <div class="col-xl-3 col-lg-6">
             <div class="card border-0 shadow-sm h-100">
 
                 <div class="card-header bg-white border-0 pt-4 px-4">
@@ -183,11 +246,13 @@
                                     class="btn btn-outline-danger btn-sm">
                                 Cancel Request
                             </button>
+
                         </form>
 
                     </div>
 
                 </div>
+
             </div>
         </div>
 
@@ -199,5 +264,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/notifications/navbar-notification.js"></script>
+
 </body>
 </html>

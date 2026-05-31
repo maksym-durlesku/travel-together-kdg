@@ -44,4 +44,7 @@ public class Friend {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "favorite", nullable = false)
+    private boolean favorite = false;
 }

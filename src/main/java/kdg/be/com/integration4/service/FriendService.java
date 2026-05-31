@@ -172,4 +172,34 @@ public class FriendService {
                 .map(Friend::getId)
                 .orElse(null);
     }
+
+    @Transactional
+    public void addToFavorites(Long userId) {
+
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        User other = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found."));
+        Friend friend = friendRepository.findBetweenUsers(currentUser, other).orElseThrow(() -> new IllegalArgumentException("Friend relationship not found."));
+
+        friend.setFavorite(true);
+    }
+
+    @Transactional
+    public void removeFromFavorites(Long userId) {
+
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        User other = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found."));
+        Friend friend = friendRepository.findBetweenUsers(currentUser, other).orElseThrow(() -> new IllegalArgumentException("Friend relationship not found."));
+
+        friend.setFavorite(false);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Friend> getFavoriteFriends() {
+
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        return friendRepository.findFavoriteFriends(currentUser);
+    }
 }

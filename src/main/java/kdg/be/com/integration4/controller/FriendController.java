@@ -70,12 +70,14 @@ public class FriendController {
     @GetMapping
     public String friendsPage(Model model) {
         List<Friend> friends = friendService.getFriends();
+        List<Friend> favoriteFriends = friendService.getFavoriteFriends();
         List<Friend> incoming = friendService.getIncomingRequests();
         List<Friend> outgoing = friendService.getOutgoingRequests();
 
         User currentUser = userService.getCurrentUser();
 
         model.addAttribute("friends", friends);
+        model.addAttribute("favoriteFriends", favoriteFriends);
         model.addAttribute("incomingRequests", incoming);
         model.addAttribute("outgoingRequests", outgoing);
         model.addAttribute("currentUserId", currentUser.getId());

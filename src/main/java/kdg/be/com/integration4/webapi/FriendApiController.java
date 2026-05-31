@@ -39,4 +39,24 @@ public class FriendApiController {
         friendService.removeFriend(userId);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/{userId}/favorite")
+    public ResponseEntity<Void> addToFavorites(
+            @PathVariable Long userId
+    ) {
+
+        friendService.addToFavorites(userId);
+
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{userId}/favorite")
+    public ResponseEntity<Void> removeFromFavorites(
+            @PathVariable Long userId
+    ) {
+
+        friendService.removeFromFavorites(userId);
+
+        return ResponseEntity.noContent().build();
+    }
 }

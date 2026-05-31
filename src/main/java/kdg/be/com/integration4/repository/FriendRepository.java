@@ -56,4 +56,14 @@ public interface FriendRepository extends JpaRepository<Friend, Long> {
       AND f.relationshipStatus = kdg.be.com.integration4.domain.enums.RelationshipStatus.ACCEPTED
     """)
     Optional<Friend> areFriends(User user1, User user2);
+
+    @Query("""
+SELECT f FROM Friend f
+JOIN FETCH f.sender
+JOIN FETCH f.receiver
+WHERE (f.sender = :user OR f.receiver = :user)
+  AND f.relationshipStatus = kdg.be.com.integration4.domain.enums.RelationshipStatus.ACCEPTED
+  AND f.favorite = true
+""")
+    List<Friend> findFavoriteFriends(User user);
 }
