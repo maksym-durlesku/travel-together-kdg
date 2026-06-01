@@ -5,10 +5,7 @@ import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.service.TravelGroupService;
-import kdg.be.com.integration4.webapi.dto.travelGroup.AddTravelGroupDto;
-import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupDetailsDto;
-import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupDto;
-import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupMembershipDto;
+import kdg.be.com.integration4.webapi.dto.travelGroup.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -161,6 +158,26 @@ public class TravelGroupApiController {
 
         return ResponseEntity.ok(
                 travelGroupService.leaveTravelGroup(id)
+        );
+    }
+
+    @PostMapping("/{id}/location")
+    public ResponseEntity<Void> shareLocation(@PathVariable Long id, @RequestBody ShareLocationDto dto) {
+
+        travelGroupService.shareLocation(
+                id,
+                dto.latitude(),
+                dto.longitude()
+        );
+
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{id}/locations")
+    public ResponseEntity<List<SharedLocationDto>> getLocations(@PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                travelGroupService.getSharedLocations(id)
         );
     }
 }

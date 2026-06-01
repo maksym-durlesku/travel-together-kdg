@@ -1,6 +1,7 @@
 package kdg.be.com.integration4.service;
 
 import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
+import kdg.be.com.integration4.controller.exceptions.UnauthorizedActionException;
 import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.Activity;
 import kdg.be.com.integration4.domain.Route;
@@ -16,6 +17,7 @@ import kdg.be.com.integration4.repository.TravelGroupMessageRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
 import kdg.be.com.integration4.repository.UserRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import kdg.be.com.integration4.webapi.dto.travelGroup.SharedLocationDto;
 import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupMembershipDto;
 import kdg.be.com.integration4.webapi.dto.users.MemberDto;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -492,5 +494,61 @@ public class TravelGroupService {
         }
 
         return fullName;
+    }
+
+    @Transactional
+    public void shareLocation(Long travelGroupId,
+                              Double latitude,
+                              Double longitude) {
+
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        if (!travelGroupMemberRepository.isUserInGroup(
+                currentUser.getId(),
+                travelGroupId
+        )) {
+            throw new UnauthorizedActionException(
+                    "You are not a member of this travel group."
+            );
+        }
+
+        TravelGroupMember member = travelGroupMemberRepository.findByUser_IdAndTravelGroup_Id(currentUser.getId(), travelGroupId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Membership not found."));
+
+        member.setSharedLatitude(latitude);
+        member.setSharedLongitude(longitude);
+        member.setLocationSharedAt(LocalDateTime.now());
+
+        travelGroupMemberRepository.save(member);
+    }
+
+    @Transactional(readOnly = true)
+    public List<SharedLocationDto> getSharedLocations(Long travelGroupId) {
+
+        User currentUser =
+                authenticatedUserService.getCurrentUser();
+
+        if (!travelGroupMemberRepository.isUserInGroup(
+                currentUser.getId(),
+                travelGroupId
+        )) {
+            throw new UnauthorizedActionException(
+                    "You are not a member of this travel group."
+            );
+        }
+
+        return travelGroupMemberRepository
+                .findAllByTravelGroupIdWithUser(travelGroupId)
+                .stream()
+                .filter(m -> m.getSharedLatitude() != null)
+                .map(m -> new SharedLocationDto(
+                        m.getUser().getId(),
+                        m.getUser().getFirstName() + " " +
+                                m.getUser().getLastName(),
+                        m.getSharedLatitude(),
+                        m.getSharedLongitude(),
+                        m.getLocationSharedAt()
+                ))
+                .toList();
     }
 }

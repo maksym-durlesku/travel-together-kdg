@@ -7,6 +7,7 @@ const memberCount = document.querySelector('#member-count');
 const membersList = document.querySelector('#members-list');
 const openChatButton = document.querySelector('#open-chat-btn');
 const updateTravelGroupForm = document.querySelector('#update-travel-group-form');
+const shareLocationBtn = document.querySelector('#share-location-btn');
 
 function formatTransportType(type) {
     if (!type) return '';
@@ -44,6 +45,14 @@ joinButton?.addEventListener('click', async () => {
         joinButton.classList.add('d-none');
         leaveButton.classList.remove('d-none');
         openChatButton.classList.remove('d-none');
+
+        shareLocationBtn?.classList.remove('d-none');
+
+        document
+            .querySelector('#shared-locations-card')
+            ?.classList.remove('d-none');
+
+        await loadSharedLocations();
     } else {
         alert('Could not join the travel group.');
     }
@@ -75,6 +84,12 @@ leaveButton?.addEventListener('click', async () => {
         leaveButton.classList.add('d-none');
         joinButton.classList.remove('d-none');
         openChatButton.classList.add('d-none');
+
+        shareLocationBtn?.classList.add('d-none');
+
+        document
+            .querySelector('#shared-locations-card')
+            ?.classList.add('d-none');
     } else {
         alert('Could not leave the travel group.');
     }
@@ -563,3 +578,157 @@ window.initTravelGroupMap = function () {
         }
     );
 };
+
+shareLocationBtn?.addEventListener("click", () => {
+
+    const travelGroupId =
+        joinButton?.dataset.travelGroupId
+        || leaveButton?.dataset.travelGroupId;
+
+    if (!navigator.geolocation) {
+        alert("Geolocation not supported.");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        async position => {
+
+            const response = await fetch(
+                `/api/travel-groups/${travelGroupId}/location`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        [csrfHeaderName]: csrfToken
+                    },
+                    body: JSON.stringify({
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude
+                    })
+                }
+            );
+
+            if (response.ok) {
+                alert("Location shared.");
+                loadSharedLocations();
+            }
+        },
+        () => {
+            alert("Could not get location.");
+        }
+    );
+});
+
+async function getAddressFromCoordinates(
+    latitude,
+    longitude
+) {
+
+    return new Promise((resolve) => {
+
+        const geocoder =
+            new google.maps.Geocoder();
+
+        geocoder.geocode(
+            {
+                location: {
+                    lat: latitude,
+                    lng: longitude
+                }
+            },
+            (results, status) => {
+
+                console.log("GEOCODER STATUS:", status);
+                console.log(results);
+
+                if (
+                    status === "OK" &&
+                    results &&
+                    results.length > 0
+                ) {
+
+                    resolve(
+                        results[0].formatted_address
+                    );
+
+                } else {
+
+                    resolve(
+                        "Address not available"
+                    );
+                }
+            }
+        );
+    });
+}
+
+async function loadSharedLocations() {
+
+    const container =
+        document.querySelector(
+            "#shared-locations-list"
+        );
+
+    if (!container) return;
+
+    const travelGroupId =
+        joinButton?.dataset.travelGroupId
+        || leaveButton?.dataset.travelGroupId;
+
+    const response = await fetch(
+        `/api/travel-groups/${travelGroupId}/locations`
+    );
+
+    if (!response.ok) return;
+
+    const locations =
+        await response.json();
+
+    if (locations.length === 0) {
+
+        container.innerHTML =
+            "No locations shared yet.";
+
+        return;
+    }
+    const locationCards =
+        await Promise.all(
+
+            locations.map(
+                async location => {
+
+                    const address =
+                        await getAddressFromCoordinates(
+                            location.latitude,
+                            location.longitude
+                        );
+
+                    return `
+                    <div class="mb-3">
+
+                        <strong>
+                            ${location.userName}
+                        </strong>
+
+                        <br>
+
+                        <span class="text-muted">
+                            ${address}
+                        </span>
+
+                    </div>
+                `;
+                }
+            )
+        );
+
+    container.innerHTML =
+        locationCards.join('');
+}
+if (
+    shareLocationBtn &&
+    leaveButton &&
+    !leaveButton.classList.contains('d-none')
+) {
+    loadSharedLocations();
+}

@@ -159,6 +159,34 @@
 
                         </a>
 
+                        <button id="share-location-btn"
+                                class="btn btn-outline-primary"
+                                th:classappend="${!isMember} ? ' d-none' : ''">
+                            Share My Location
+                        </button>
+
+                    </div>
+
+                    <div id="shared-locations-card"
+                         class="card border-0 shadow-sm mt-4"
+                         th:classappend="${!isMember} ? ' d-none' : ''">
+
+                        <div class="card-header bg-white fw-bold">
+
+                            Shared Locations
+
+                        </div>
+
+                        <div class="card-body">
+
+                            <div id="shared-locations-list">
+
+                                Loading locations...
+
+                            </div>
+
+                        </div>
+
                     </div>
 
                     <th:block th:with="
@@ -586,7 +614,7 @@
 </script>
 
 <script async defer
-        th:src="'https://maps.googleapis.com/maps/api/js?key=AIzaSyAeZlb7C-4bc_aSc06yl6RDGNRwp59s2ys&callback=initTravelGroupMap'">
+        th:src="'https://maps.googleapis.com/maps/api/js?key=AIzaSyDr2HfvM34RyIEMOWXl1q7_xRiHUQXGXXk&callback=initTravelGroupMap'">
 </script>
 <script src="/js/notifications/navbar-notification.js"></script>
 </body>

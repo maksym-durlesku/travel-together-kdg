@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "travel_group_members")
@@ -36,4 +37,13 @@ public class TravelGroupMember {
         private Long user;
         private Long travelGroup;
     }
+
+    @Column(name = "shared_latitude")
+    private Double sharedLatitude;
+
+    @Column(name = "shared_longitude")
+    private Double sharedLongitude;
+
+    @Column(name = "location_shared_at")
+    private LocalDateTime locationSharedAt;
 }
