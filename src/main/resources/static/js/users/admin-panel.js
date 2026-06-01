@@ -111,12 +111,19 @@ async function loadPendingActivities() {
                                 data-id="${activity.id}">
                             Verify
                         </button>
+                        
+                        <button type="button"
+                                class="btn btn-sm btn-danger delete-activity-btn"
+                                data-id="${activity.id}">
+                            Delete
+                       </button>
                     </div>
                 </td>
             </tr>
         `).join('');
 
         bindVerifyActivityButtons();
+        bindDeleteActivityButtons();
     } catch (error) {
         console.error(error);
         tableBody.innerHTML = '';
@@ -147,6 +154,40 @@ function bindVerifyActivityButtons() {
             const remainingRows = document.querySelectorAll('#pending-activities-body tr');
             if (remainingRows.length === 0) {
                 document.querySelector('#pending-activities-empty')?.classList.remove('d-none');
+            }
+        });
+    });
+}
+
+function bindDeleteActivityButtons() {
+    document.querySelectorAll('.delete-activity-btn').forEach(button => {
+        button.addEventListener('click', async () => {
+
+            const activityId = button.getAttribute('data-id');
+
+            const response = await fetch(`/api/activities/${activityId}`, {
+                method: 'DELETE',
+                headers: {
+                    [csrfHeaderName]: csrfToken
+                }
+            });
+
+            if (!response.ok) {
+                showToast('Could not delete activity', true);
+                return;
+            }
+
+            document.querySelector(`#pending-activity-${activityId}`)?.remove();
+
+            showToast('Activity deleted');
+
+            const remainingRows =
+                document.querySelectorAll('#pending-activities-body tr');
+
+            if (remainingRows.length === 0) {
+                document
+                    .querySelector('#pending-activities-empty')
+                    ?.classList.remove('d-none');
             }
         });
     });
