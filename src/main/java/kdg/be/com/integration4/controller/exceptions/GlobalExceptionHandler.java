@@ -15,6 +15,23 @@ public class GlobalExceptionHandler {
             return "exception/banned";
         }
 
-        return "error";
+        model.addAttribute("message", ex.getMessage());
+        return "exception/error";
+    }
+
+    @ExceptionHandler({
+            ResourceNotFoundException.class,
+            ValidationException.class,
+            UnauthorizedActionException.class,
+            DuplicateResourceException.class,
+            ExternalServiceException.class
+    })
+    public String handleApplicationExceptions(
+            RuntimeException ex,
+            Model model) {
+
+        model.addAttribute("message", ex.getMessage());
+
+        return "exception/error";
     }
 }
