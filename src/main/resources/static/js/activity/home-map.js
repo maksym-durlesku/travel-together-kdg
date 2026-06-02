@@ -7,22 +7,8 @@ function escapeHtml(value) {
         .replace(/'/g, "&#039;");
 }
 
-function createArrowIcon() {
-    return L.divIcon({
-        className: "",
-        html: `
-            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42">
-                <path d="M16 0 C7.163 0 0 7.163 0 16 C0 28 16 42 16 42 C16 42 32 28 32 16 C32 7.163 24.837 0 16 0 Z"
-                      fill="#0d6efd" stroke="white" stroke-width="2"/>
-                <circle cx="16" cy="16" r="6" fill="white"/>
-            </svg>`,
-        iconSize: [32, 42],
-        iconAnchor: [16, 42],
-        popupAnchor: [0, -42]
-    });
-}
-
 async function loadActivities() {
+
     const response = await fetch("/api/activities");
 
     if (response.status === 204) {
@@ -35,148 +21,247 @@ async function loadActivities() {
 
     const activities = await response.json();
 
-    return activities.filter(activity =>
-        typeof activity.latitude === "number" &&
-        typeof activity.longitude === "number" &&
-        (activity.latitude !== 0 || activity.longitude !== 0)
+    return activities.filter(
+        activity =>
+            typeof activity.latitude === "number" &&
+            typeof activity.longitude === "number" &&
+            (
+                activity.latitude !== 0 ||
+                activity.longitude !== 0
+            )
     );
 }
 
-async function initHomeMap() {
+window.initHomeMap = async function () {
 
-    const mapElement = document.getElementById("homeMap");
+    const mapElement =
+        document.getElementById("homeMap");
 
-    if (!mapElement || typeof L === "undefined") {
+    if (!mapElement) {
         return;
     }
 
-    const map = L.map(mapElement).setView([51.2194, 4.4025], 12);
+    const map =
+        new google.maps.Map(
+            mapElement,
+            {
+                zoom: 7,
+                center: {
+                    lat: 51.2194,
+                    lng: 4.4025
+                }
+            }
+        );
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
+    let activeInfoWindow = null;
 
     try {
 
-        const activities = await loadActivities();
+        const activities =
+            await loadActivities();
 
-        const markerBounds = [];
+        const activityList =
+            document.getElementById(
+                "activityList"
+            );
 
-        const activityList = document.getElementById("activityList");
+        const bounds =
+            new google.maps.LatLngBounds();
 
-        const arrowIcon = createArrowIcon();
+        activities.forEach(
+            activity => {
 
-        activities.forEach(activity => {
+                const lat =
+                    activity.latitude;
 
-            const lat = activity.latitude;
-            const lng = activity.longitude;
+                const lng =
+                    activity.longitude;
 
-            const marker = L.marker([lat, lng], {
-                icon: arrowIcon
-            }).addTo(map);
+                const date =
+                    new Date(
+                        activity.startTime
+                    );
 
-            const date = new Date(activity.startTime);
+                const startTime =
+                    !activity.startTime
+                        ? "Unknown time"
+                        : Number.isNaN(
+                            date.getTime()
+                        )
+                            ? activity.startTime
+                            : date.toLocaleString();
 
-            const startTime = !activity.startTime
-                ? "Unknown time"
-                : Number.isNaN(date.getTime())
-                    ? activity.startTime
-                    : date.toLocaleString();
+                const locationText =
+                    activity.locationLabel &&
+                    activity.locationLabel.trim()
+                        ? activity.locationLabel
+                        : "Unknown location";
 
-            const locationText = activity.locationLabel && activity.locationLabel.trim()
-                ? activity.locationLabel
-                : "Unknown location";
+                const verifiedBadge =
+                    activity.verified
+                        ? `
+                            <span style="
+                                display:inline-block;
+                                background:#198754;
+                                color:white;
+                                font-size:11px;
+                                padding:2px 6px;
+                                border-radius:6px;
+                                margin-left:6px;
+                            ">
+                                Verified
+                            </span>
+                        `
+                        : "";
 
-            const verifiedBadge = activity.verified
-                ? `
-                    <span style="
-                        display:inline-block;
-                        background:#198754;
-                        color:white;
-                        font-size:11px;
-                        padding:2px 6px;
-                        border-radius:6px;
-                        margin-left:6px;
-                    ">
-                        Verified
-                    </span>
-                  `
-                : "";
+                const marker =
+                    new google.maps.Marker({
+                        position: {
+                            lat,
+                            lng
+                        },
+                        map,
+                        title: activity.title
+                    });
 
-            marker.bindPopup(`
-                <div style="min-width:170px">
+                const infoWindow =
+                    new google.maps.InfoWindow({
+                        content: `
+                            <div style="min-width:170px">
 
-                    <strong>
-                        ${escapeHtml(activity.title || "Activity")}
-                        ${verifiedBadge}
-                    </strong>
+                                <strong>
+                                    ${escapeHtml(
+                            activity.title ||
+                            "Activity"
+                        )}
+                                    ${verifiedBadge}
+                                </strong>
 
-                    <br>
+                                <br>
 
-                    <span>
-                        ${escapeHtml(locationText)}
-                    </span>
+                                <span>
+                                    ${escapeHtml(
+                            locationText
+                        )}
+                                </span>
 
-                    <br>
+                                <br>
 
-                    <small>
-                        ${escapeHtml(startTime)}
-                    </small>
+                                <small>
+                                    ${escapeHtml(
+                            startTime
+                        )}
+                                </small>
 
-                    <br>
+                                <br>
 
-                    <a href="/activities/${encodeURIComponent(activity.id)}">
-                        View activity
-                    </a>
+                                <a href="/activities/${encodeURIComponent(activity.id)}">
+                                    View activity
+                                </a>
 
-                </div>
-            `);
+                            </div>
+                        `
+                    });
 
-            const card = document.createElement("div");
+                marker.addListener(
+                    "click",
+                    () => {
 
-            card.className = "activity-card";
+                        if (activeInfoWindow) {
+                            activeInfoWindow.close();
+                        }
 
-            card.innerHTML = `
-                <div class="activity-card-title">
-                    ${escapeHtml(activity.title || "Activity")}
-                </div>
+                        infoWindow.open({
+                            anchor: marker,
+                            map
+                        });
 
-                <div class="activity-card-location">
-                    ${escapeHtml(locationText)}
-                </div>
+                        activeInfoWindow =
+                            infoWindow;
+                    }
+                );
 
-                <div class="activity-card-time">
-                    ${escapeHtml(startTime)}
-                </div>
-            `;
+                const card =
+                    document.createElement(
+                        "div"
+                    );
 
-            card.addEventListener("click", () => {
+                card.className =
+                    "activity-card";
 
-                map.flyTo([lat, lng], 14, {
-                    duration: 1.2
+                card.innerHTML = `
+                    <div class="activity-card-title">
+                        ${escapeHtml(
+                    activity.title ||
+                    "Activity"
+                )}
+                    </div>
+
+                    <div class="activity-card-location">
+                        ${escapeHtml(
+                    locationText
+                )}
+                    </div>
+
+                    <div class="activity-card-time">
+                        ${escapeHtml(
+                    startTime
+                )}
+                    </div>
+                `;
+
+                card.addEventListener(
+                    "click",
+                    () => {
+
+                        map.panTo({
+                            lat,
+                            lng
+                        });
+
+                        map.setZoom(14);
+
+                        if (activeInfoWindow) {
+                            activeInfoWindow.close();
+                        }
+
+                        infoWindow.open({
+                            anchor: marker,
+                            map
+                        });
+
+                        activeInfoWindow =
+                            infoWindow;
+                    }
+                );
+
+                activityList
+                    ?.appendChild(card);
+
+                bounds.extend({
+                    lat,
+                    lng
                 });
 
-                marker.openPopup();
-            });
+            }
+        );
 
-            activityList.appendChild(card);
+        if (
+            activities.length > 0
+        ) {
 
-            markerBounds.push([lat, lng]);
-        });
+            map.fitBounds(
+                bounds
+            );
 
-        if (markerBounds.length > 0) {
-
-            map.fitBounds(markerBounds, {
-                padding: [30, 30],
-                maxZoom: 15
-            });
         }
 
     } catch (error) {
 
-        console.error("Failed to render activities on map:", error);
-    }
-}
+        console.error(
+            "Failed to render activities on map:",
+            error
+        );
 
-document.addEventListener("DOMContentLoaded", initHomeMap);
+    }
+};

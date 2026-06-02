@@ -10,8 +10,9 @@
     <link rel="stylesheet" th:href="@{/css/fragments/footer.css}">
     <script type="module" th:src="@{/js/activity/activity-details.js}"></script>
     <script th:src="@{/js/activity/location-search.js}" defer></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script async defer
+            src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDr2HfvM34RyIEMOWXl1q7_xRiHUQXGXXk&callback=initActivityMap">
+    </script>
 </head>
 
 <body>
@@ -74,10 +75,6 @@
         </div>
     </div>
 
-    <!--
-        canEdit  = ADMIN, SUPER_ADMIN, or USER who owns the activity
-        canVerify = ADMIN, SUPER_ADMIN, MODERATOR
-    -->
     <th:block th:with="
     isAdmin=${#authorization.expression('hasAnyRole(''SUPER_ADMIN'',''ADMIN'')')},
     isModerator=${#authorization.expression('hasRole(''MODERATOR'')')},
@@ -138,7 +135,6 @@
 
                     </th:block>
 
-                    <!-- Verified checkbox: ADMIN, SUPER_ADMIN, MODERATOR only -->
                     <div class="form-check mt-3" th:if="${canVerify}">
                         <input class="form-check-input" type="checkbox"
                                name="verified" id="verifiedEdit"
@@ -146,13 +142,11 @@
                         <label class="form-check-label" for="verifiedEdit">Verified</label>
                     </div>
 
-                    <!-- Submit button: ADMIN/SUPER_ADMIN or owner USER -->
                     <button type="submit" class="btn btn-primary mt-3"
                             th:if="${canEdit}">
                         Update Activity
                     </button>
 
-                    <!-- Verify-only button: MODERATOR only (not ADMIN/SUPER_ADMIN, they use submit above) -->
                     <button type="button" id="verify-btn" class="btn btn-primary mt-3"
                             th:attr="data-id=${activity.id}"
                             th:if="${canVerify and !canEdit}">
