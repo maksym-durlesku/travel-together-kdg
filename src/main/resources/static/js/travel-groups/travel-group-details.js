@@ -516,6 +516,8 @@ window.initTravelGroupMap = function () {
             lng: fromLon
         }
     });
+    loadSharedLocationMarkers(map)
+
 
     const directionsService = new google.maps.DirectionsService();
 
@@ -611,6 +613,7 @@ shareLocationBtn?.addEventListener("click", () => {
             if (response.ok) {
                 alert("Location shared.");
                 loadSharedLocations();
+
             }
         },
         () => {
@@ -731,4 +734,44 @@ if (
     !leaveButton.classList.contains('d-none')
 ) {
     loadSharedLocations();
+}
+
+async function loadSharedLocationMarkers(map) {
+
+    const travelGroupId =
+        joinButton?.dataset.travelGroupId
+        || leaveButton?.dataset.travelGroupId;
+
+    if (!travelGroupId) return;
+
+    const response = await fetch(
+        `/api/travel-groups/${travelGroupId}/locations`
+    );
+
+    if (!response.ok) return;
+
+    const locations = await response.json();
+
+    locations.forEach(location => {
+
+        const infoWindow = new google.maps.InfoWindow({
+            content: `<strong>${location.userName}</strong>`
+        });
+
+        const marker = new google.maps.Marker({
+            position: {
+                lat: location.latitude,
+                lng: location.longitude
+            },
+            map
+        });
+
+        marker.addListener("mouseover", () =>
+            infoWindow.open({ anchor: marker, map })
+        );
+
+        marker.addListener("mouseout", () =>
+            infoWindow.close()
+        );
+    });
 }
