@@ -243,9 +243,6 @@ public class RouteService {
         TransportType transportType =
                 route.getTransportTypeList().get(0);
 
-        if (transportType != TransportType.CARPOOL) {
-            return;
-        }
 
         double distance = route.getDistanceKm() != null
                 ? route.getDistanceKm()

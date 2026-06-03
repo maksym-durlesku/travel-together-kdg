@@ -27,7 +27,6 @@ public class PresenceApiController {
     public ResponseEntity<Void> enterChat(@PathVariable Long chatId) {
         User user = userService.getCurrentUser();
         tracker.setActive(user.getId(), "chat:" + chatId);
-        // Delete any unread message notifications for this chat
         notificationService.deleteUnreadMessageNotificationsForLink(
                 user.getId(), "/chats/" + chatId
         );

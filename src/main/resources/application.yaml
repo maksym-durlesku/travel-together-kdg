@@ -19,11 +19,4 @@ spring:
             client-id: 161594429906-tijq06p5kg1v9khjk2lbeqsluuh33pv3.apps.googleusercontent.com
 #            GOOGLE_CLIENT_SECRET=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
 
-
-
-#            for all google accounts(FOR TESTING)
-#            client-id: 161594429906-5lb1rmuvos736m3nqcaej4jpiq7la8ik.apps.googleusercontent.com
-#            GOOGLE_CLIENT_SECRET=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
-
-
             client-secret: ${GOOGLE_CLIENT_SECRET}

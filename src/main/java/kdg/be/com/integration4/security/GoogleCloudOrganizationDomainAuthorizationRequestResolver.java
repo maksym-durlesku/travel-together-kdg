@@ -35,8 +35,8 @@ public class GoogleCloudOrganizationDomainAuthorizationRequestResolver
         }
 
         return OAuth2AuthorizationRequest.from(request)
-                //comment next row to disable only kdg account
-//                 .additionalParameters(params -> params.put("hd", "kdg.be"))
+
+                 .additionalParameters(params -> params.put("hd", "kdg.be"))
                 .build();
     }
 }

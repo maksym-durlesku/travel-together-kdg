@@ -3,10 +3,12 @@ package kdg.be.com.integration4.service;
 import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
 import kdg.be.com.integration4.controller.exceptions.UnauthorizedActionException;
 import kdg.be.com.integration4.controller.exceptions.ValidationException;
+import kdg.be.com.integration4.domain.Notification;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.TravelGroupMessage;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.NotificationType;
+import kdg.be.com.integration4.repository.NotificationRepository;
 import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
 import kdg.be.com.integration4.repository.TravelGroupMessageRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
@@ -25,20 +27,20 @@ public class TravelGroupMessageService {
     private final TravelGroupRepository travelGroupRepository;
     private final TravelGroupMemberRepository memberRepository;
     private final AuthenticatedUserService authenticatedUserService;
-    private final NotificationService notificationService;
+    private final NotificationRepository notificationRepository;
     private final ActiveChatTracker activeChatTracker;
 
     public TravelGroupMessageService(TravelGroupMessageRepository messageRepository,
                                      TravelGroupRepository travelGroupRepository,
                                      AuthenticatedUserService authenticatedUserService,
                                      TravelGroupMemberRepository memberRepository,
-                                     NotificationService notificationService,
+                                     NotificationRepository notificationRepository,
                                      ActiveChatTracker activeChatTracker) {
         this.messageRepository = messageRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.memberRepository = memberRepository;
-        this.notificationService = notificationService;
+        this.notificationRepository = notificationRepository;
         this.activeChatTracker = activeChatTracker;
     }
 
@@ -102,13 +104,18 @@ public class TravelGroupMessageService {
                 .map(member -> member.getUser())
                 .filter(user -> user != null && user.getId() != null)
                 .filter(user -> !user.getId().equals(sender.getId()))
-                .filter(user -> !activeChatTracker.isViewingGroupChat(user.getId(), group.getId())) // ← add this
-                .forEach(user -> notificationService.createNotification(
-                        user,
-                        senderName + " sent a new message in " + groupName + ".",
-                        NotificationType.MESSAGE,
-                        link
-                ));
+                .filter(user -> !activeChatTracker.isViewingGroupChat(user.getId(), group.getId()))
+                .forEach(user -> {
+
+                    Notification notification = new Notification();
+                    notification.setUser(user);
+                    notification.setContent(senderName + " sent a new message in " + groupName + ".");
+                    notification.setNotificationType(NotificationType.MESSAGE);
+                    notification.setLink(link);
+                    notification.setReceivedAt(LocalDateTime.now());
+                    notification.setRead(false);
+                    notificationRepository.save(notification);
+                });
     }
 
     private String getGroupName(TravelGroup group) {

@@ -1,9 +1,7 @@
 package kdg.be.com.integration4.service;
 
 import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
-import kdg.be.com.integration4.domain.Activity;
-import kdg.be.com.integration4.domain.TravelGroup;
-import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.*;
 import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.repository.*;
@@ -25,7 +23,8 @@ public class ActivityService {
     private final TravelGroupMessageRepository travelGroupMessageRepository;
     private final AuthenticatedUserService authenticatedUserService;
     private final UserRepository userRepository;
-    private final NotificationService notificationService;
+    private final NotificationRepository notificationRepository;
+    private final RouteRepository routeRepository;
 
     public ActivityService(ActivityRepository activityRepository,
                            TravelGroupRepository travelGroupRepository,
@@ -33,14 +32,16 @@ public class ActivityService {
                            TravelGroupMessageRepository travelGroupMessageRepository,
                            AuthenticatedUserService authenticatedUserService,
                            UserRepository userRepository,
-                           NotificationService notificationService) {
+                           NotificationRepository notificationRepository,
+                           RouteRepository routeRepository) {
         this.activityRepository = activityRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.travelGroupMessageRepository = travelGroupMessageRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.userRepository = userRepository;
-        this.notificationService = notificationService;
+        this.notificationRepository = notificationRepository;
+        this.routeRepository = routeRepository;
     }
 
     public List<Activity> getAllActivities() {
@@ -250,9 +251,15 @@ public class ActivityService {
         List<TravelGroup> travelGroups = travelGroupRepository.findByActivityId(id);
 
         for (TravelGroup travelGroup : travelGroups) {
+            Route route = travelGroup.getRoute();
+
             travelGroupMessageRepository.deleteAllByTravelGroup_Id(travelGroup.getId());
             travelGroupMemberRepository.deleteAllByTravelGroup_Id(travelGroup.getId());
             travelGroupRepository.delete(travelGroup);
+
+            if (route != null) {
+                routeRepository.delete(route);
+            }
         }
 
         activityRepository.delete(activity);
@@ -298,15 +305,29 @@ public class ActivityService {
     private void notifyCreatorIfActivityWasVerified(Activity activity,
                                                     boolean wasVerified,
                                                     boolean isVerifiedNow) {
+
         if (wasVerified || !isVerifiedNow || activity.getCreator() == null) {
             return;
         }
 
-        notificationService.createNotification(
-                activity.getCreator(),
-                "Your activity \"" + activity.getTitle() + "\" was verified.",
-                NotificationType.MESSAGE,
+        Notification notification = new Notification();
+
+        notification.setUser(activity.getCreator());
+
+        notification.setContent(
+                "Your activity \"" + activity.getTitle() + "\" was verified."
+        );
+
+        notification.setNotificationType(NotificationType.MESSAGE);
+
+        notification.setLink(
                 "/activities/" + activity.getId()
         );
+
+        notification.setReceivedAt(LocalDateTime.now());
+
+        notification.setRead(false);
+
+        notificationRepository.save(notification);
     }
 }

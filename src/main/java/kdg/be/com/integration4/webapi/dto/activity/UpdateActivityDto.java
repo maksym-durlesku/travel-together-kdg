@@ -14,15 +14,6 @@ public record UpdateActivityDto(
         @Size(min = 5, max = 500, message = "Description must be between 5 and 500 characters")
         String description,
 
-//        @NotNull(message = "Latitude coordinates are required")
-//        double latitude,
-//
-//        @NotNull(message = "Longitude coordinates are required")
-//        double longitude,
-//
-//        @NotNull(message = "Longitude label is required")
-//        String locationLabel,
-
         @NotNull(message = "Longitude label is required")
         SuggestedLocationDto location,
 

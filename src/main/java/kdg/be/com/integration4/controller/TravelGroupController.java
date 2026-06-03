@@ -88,34 +88,7 @@ public class TravelGroupController {
         }
 
         if (route != null) {
-
-            model.addAttribute("fromLat", route.getFromLat());
-            model.addAttribute("fromLon", route.getFromLon());
-            model.addAttribute("toLat", route.getToLat());
-            model.addAttribute("toLon", route.getToLon());
-            model.addAttribute("distanceKm", route.getDistanceKm());
-            model.addAttribute("savedEmissionKg", route.getSavedEmissionKg());
-            model.addAttribute("encodedPolyline", route.getEncodedPolyline());
-            model.addAttribute("duration", route.getDuration());
-
-            model.addAttribute(
-                    "transitSteps",
-                    route.getTransitSteps()
-            );
-            model.addAttribute(
-                    "fromLocation",
-                    route.getLocationList() != null
-                            && route.getLocationList().size() > 0
-                            ? route.getLocationList().get(0)
-                            : "Unknown"
-            );
-            model.addAttribute(
-                    "toLocation",
-                    route.getLocationList() != null
-                            && route.getLocationList().size() > 1
-                            ? route.getLocationList().get(1)
-                            : "Unknown"
-            );
+            addRouteAttributes(model, route);
         }
 
         Long currentUserId = authenticatedUserService
@@ -157,35 +130,35 @@ public class TravelGroupController {
         );
 
         model.addAttribute("activities", activityService.getAllActivities());
-
-        model.addAttribute(
-                "fromLat",
-                route != null ? route.getFromLat() : null
-        );
-
-        model.addAttribute(
-                "fromLon",
-                route != null ? route.getFromLon() : null
-        );
-
         model.addAttribute("members", members);
+
         boolean isMember = travelGroupService.isCurrentUserMember(id);
+
         model.addAttribute("isMember", isMember);
         model.addAttribute("canModify", canModify);
+
         if (isMember) {
-            model.addAttribute("messages", messageService.getMessages(id));
+            model.addAttribute(
+                    "messages",
+                    messageService.getMessages(id)
+            );
         }
+
         model.addAttribute("currentUserId", currentUserId);
+
         return "travel-groups/travel-group-details";
     }
 
     @GetMapping("/{id}/chat")
     public String getTravelGroupChat(@PathVariable Long id, Model model) {
-        boolean isMember = travelGroupService.isCurrentUserMember(id);
+
+        boolean isMember =
+                travelGroupService.isCurrentUserMember(id);
 
         if (!isMember) {
             return "redirect:/travel-groups/" + id;
         }
+
         model.addAttribute("travelGroupId", id);
 
         model.addAttribute(
@@ -195,14 +168,64 @@ public class TravelGroupController {
 
         model.addAttribute(
                 "currentUserId",
-                authenticatedUserService.getCurrentCustomUser().getUserId()
+                authenticatedUserService
+                        .getCurrentCustomUser()
+                        .getUserId()
         );
 
         return "travel-groups/travel-group-chat";
     }
 
+    private void addRouteAttributes(Model model,
+                                    Route route) {
+
+        model.addAttribute("fromLat", route.getFromLat());
+        model.addAttribute("fromLon", route.getFromLon());
+
+        model.addAttribute("toLat", route.getToLat());
+        model.addAttribute("toLon", route.getToLon());
+
+        model.addAttribute("distanceKm", route.getDistanceKm());
+        model.addAttribute("savedEmissionKg", route.getSavedEmissionKg());
+
+        model.addAttribute(
+                "encodedPolyline",
+                route.getEncodedPolyline()
+        );
+
+        model.addAttribute(
+                "duration",
+                route.getDuration()
+        );
+
+        model.addAttribute(
+                "transitSteps",
+                route.getTransitSteps()
+        );
+
+        model.addAttribute(
+                "fromLocation",
+                route.getLocationList() != null
+                        && !route.getLocationList().isEmpty()
+                        ? route.getLocationList().get(0)
+                        : "Unknown"
+        );
+
+        model.addAttribute(
+                "toLocation",
+                route.getLocationList() != null
+                        && route.getLocationList().size() > 1
+                        ? route.getLocationList().get(1)
+                        : "Unknown"
+        );
+    }
+
     private String formatTransportType(TransportType transportType) {
-        if (transportType == null) return "";
+
+        if (transportType == null) {
+            return "";
+        }
+
         return switch (transportType) {
             case WALK -> "Walk";
             case CYCLE -> "Cycle";

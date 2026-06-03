@@ -30,7 +30,5 @@ public record AddActivityDto(
         @NotNull(message = "Verified flag is required")
         Boolean verified
 
-//        @NotNull(message = "Created at timestamp is required")
-//        LocalDateTime createdAt
 
 ) {}

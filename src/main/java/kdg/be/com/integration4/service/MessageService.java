@@ -49,7 +49,6 @@ public class MessageService {
                 ? chat.getUserTwo()
                 : chat.getUserOne();
 
-        // Only notify if the receiver is NOT currently viewing this chat
         if (!activeChatTracker.isViewingChat(receiver.getId(), chat.getId())) {
             Notification notification = new Notification();
             notification.setUser(receiver);

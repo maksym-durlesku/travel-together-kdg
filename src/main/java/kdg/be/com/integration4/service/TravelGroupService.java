@@ -3,19 +3,11 @@ package kdg.be.com.integration4.service;
 import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
 import kdg.be.com.integration4.controller.exceptions.UnauthorizedActionException;
 import kdg.be.com.integration4.controller.exceptions.ValidationException;
-import kdg.be.com.integration4.domain.Activity;
-import kdg.be.com.integration4.domain.Route;
-import kdg.be.com.integration4.domain.TravelGroup;
-import kdg.be.com.integration4.domain.TravelGroupMember;
-import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.*;
 import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.domain.enums.UserRole;
-import kdg.be.com.integration4.repository.ActivityRepository;
-import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
-import kdg.be.com.integration4.repository.TravelGroupMessageRepository;
-import kdg.be.com.integration4.repository.TravelGroupRepository;
-import kdg.be.com.integration4.repository.UserRepository;
+import kdg.be.com.integration4.repository.*;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.webapi.dto.travelGroup.SharedLocationDto;
 import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupMembershipDto;
@@ -38,7 +30,8 @@ public class TravelGroupService {
     private final UserRepository userRepository;
     private final TravelGroupMessageRepository travelGroupMessageRepository;
     private final RouteService routeService;
-    private final NotificationService notificationService;
+    private final NotificationRepository notificationRepository;
+    private final RouteRepository routeRepository;
 
     public TravelGroupService(TravelGroupRepository travelGroupRepository,
                               TravelGroupMemberRepository travelGroupMemberRepository,
@@ -47,7 +40,8 @@ public class TravelGroupService {
                               UserRepository userRepository,
                               TravelGroupMessageRepository travelGroupMessageRepository,
                               RouteService routeService,
-                              NotificationService notificationService) {
+                              NotificationRepository notificationRepository,
+                              RouteRepository routeRepository) {
         this.travelGroupRepository = travelGroupRepository;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.authenticatedUserService = authenticatedUserService;
@@ -55,7 +49,8 @@ public class TravelGroupService {
         this.userRepository = userRepository;
         this.travelGroupMessageRepository = travelGroupMessageRepository;
         this.routeService = routeService;
-        this.notificationService = notificationService;
+        this.notificationRepository = notificationRepository;
+        this.routeRepository = routeRepository;
     }
 
     @Transactional(readOnly = true)
@@ -274,9 +269,19 @@ public class TravelGroupService {
             throw new ResourceNotFoundException("Travel group not found.");
         }
 
+        TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Travel group not found."));
+
+        Route route = travelGroup.getRoute();
+
         travelGroupMessageRepository.deleteAllByTravelGroup_Id(id);
         travelGroupMemberRepository.deleteAllByTravelGroup_Id(id);
-        travelGroupRepository.deleteById(id);
+        travelGroupRepository.delete(travelGroup);
+
+        if (route != null) {
+            routeRepository.delete(route);
+        }
     }
 
     @Transactional
@@ -438,12 +443,18 @@ public class TravelGroupService {
                                 || actor.getId() == null
                                 || !user.getId().equals(actor.getId())
                 )
-                .forEach(user -> notificationService.createNotification(
-                        user,
-                        content,
-                        type,
-                        link
-                ));
+                .forEach(user -> {
+
+                    Notification notification = new Notification();
+                    notification.setUser(user);
+                    notification.setContent(content);
+                    notification.setNotificationType(type);
+                    notification.setLink(link);
+                    notification.setReceivedAt(LocalDateTime.now());
+                    notification.setRead(false);
+
+                    notificationRepository.save(notification);
+                });
 
         if (travelGroup.getCreator() != null
                 && travelGroup.getCreator().getId() != null
@@ -455,12 +466,15 @@ public class TravelGroupService {
                 travelGroup.getId()
         )) {
 
-            notificationService.createNotification(
-                    travelGroup.getCreator(),
-                    content,
-                    type,
-                    link
-            );
+            Notification notification = new Notification();
+            notification.setUser(travelGroup.getCreator());
+            notification.setContent(content);
+            notification.setNotificationType(type);
+            notification.setLink(link);
+            notification.setReceivedAt(LocalDateTime.now());
+            notification.setRead(false);
+
+            notificationRepository.save(notification);
         }
     }
 

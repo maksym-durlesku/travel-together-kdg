@@ -31,15 +31,14 @@ public class TravelGroup {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "activity_id")
-    @OnDelete(action = OnDeleteAction.CASCADE)
     private Activity activity;
 
     @OneToMany(mappedBy = "travelGroup", fetch = FetchType.LAZY)
     private List<TravelGroupMember> participants;
 
-    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "route_id", referencedColumnName = "id", unique = true)
     private Route route;
 
