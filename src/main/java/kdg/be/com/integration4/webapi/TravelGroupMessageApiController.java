@@ -23,7 +23,7 @@ public class TravelGroupMessageApiController {
                 .map(m -> new TravelGroupMessageDto(
                         m.getId(),
                         m.getContent(),
-                        m.getSender().getFirstName() + " " + m.getSender().getLastName(),
+                        m.getSeiwebfiunder().getFirstName() + " " + m.getSender().getLastName(),
                         m.getSender().getId(),
                         m.getSentAt()
                 ))
