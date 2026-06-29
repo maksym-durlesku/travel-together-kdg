@@ -8,6 +8,7 @@ import kdg.be.com.integration4.domain.enums.ReportStatus;
 import kdg.be.com.integration4.repository.ReportRepository;
 import kdg.be.com.integration4.repository.UserRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -65,6 +66,7 @@ public class ReportService {
         return reportRepository.findByReportStatus(ReportStatus.OPEN);
     }
 
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN', 'SUPER_ADMIN')")
     public void updateStatus(Long id, String status) {
         Report report = reportRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Report not found."));
@@ -79,6 +81,7 @@ public class ReportService {
     }
 
     @Transactional
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN', 'SUPER_ADMIN')")
     public void banUserFromReport(Long reportId) {
 
         Report report = reportRepository.findById(reportId)
@@ -92,6 +95,7 @@ public class ReportService {
     }
 
     @Transactional
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     public void unbanUser(Long userId) {
 
         User user = userRepository.findById(userId)

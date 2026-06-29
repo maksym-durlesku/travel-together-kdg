@@ -67,14 +67,7 @@ public class UserService {
         return travelGroupMemberRepository.findAllByUserIdWithTravelGroup(currentUser.getId());
     }
 
-    public boolean canManageRoles(Long userId) {
-        User applicationUser = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-
-        return applicationUser.getUserRole() == UserRole.SUPER_ADMIN || applicationUser.getUserRole() == UserRole.ADMIN || applicationUser.getUserRole() == UserRole.MODERATOR;
-    }
-
-    @PreAuthorize("@userService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
     public User changeUserRole(Long targetUserId, UserRole newRole) {
         Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
 
@@ -90,7 +83,7 @@ public class UserService {
     }
 
     @Transactional
-    @PreAuthorize("@userService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
     public void deleteUser(Long id) {
 
         Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();

@@ -260,7 +260,7 @@
 
                     <button type="button"
                             class="btn btn-outline-danger w-100 delete-activity-button"
-                            th:if="${@activityService.canDelete(activity.id)}"
+                            th:if="${@authorizationService.canDeleteActivity(activity.id)}"
                             th:attr="data-activity-id=${activity.id}">
                         Delete
                     </button>

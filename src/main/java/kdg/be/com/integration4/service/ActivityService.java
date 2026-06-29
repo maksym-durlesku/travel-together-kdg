@@ -163,7 +163,7 @@ public class ActivityService {
     }
 
     @Transactional
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("@authorizationService.canUpdateActivity(@authenticatedUserService.getCurrentCustomUser().userId, #activityId)")
     public Activity updateActivity(Long activityId,
                                    String title,
                                    String description,
@@ -195,31 +195,6 @@ public class ActivityService {
         return savedActivity;
     }
 
-    @Transactional
-    @PreAuthorize("@activityService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, #activityId)")
-    public Activity updateOwnActivity(Long activityId,
-                                      String title,
-                                      String description,
-                                      double latitude,
-                                      double longitude,
-                                      String locationLabel,
-                                      LocalDateTime startTime,
-                                      LocalDateTime endTime) {
-
-        Activity activity = activityRepository.findById(activityId)
-                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
-
-        activity.setTitle(title);
-        activity.setDescription(description);
-        activity.setLatitude(latitude);
-        activity.setLongitude(longitude);
-        activity.setLocationLabel(locationLabel);
-        activity.setStartTime(startTime);
-        activity.setEndTime(endTime);
-
-        return activityRepository.save(activity);
-    }
-
     @Transactional(readOnly = true)
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN', 'SUPER_ADMIN')")
     public List<Activity> getPendingVerificationActivities() {
@@ -244,7 +219,7 @@ public class ActivityService {
     }
 
     @Transactional
-    @PreAuthorize("@activityService.canDelete(#id)")
+    @PreAuthorize("@authorizationService.canDeleteActivity(#id)")
     public void deleteActivity(Long id) {
         Activity activity = activityRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
@@ -265,41 +240,9 @@ public class ActivityService {
         activityRepository.delete(activity);
     }
 
-    public boolean canModify(Long userId, Long activityId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-
-        if (user.getUserRole() == UserRole.SUPER_ADMIN ||
-                user.getUserRole() == UserRole.ADMIN) {
-            return true;
-        }
-
-        Activity activity = activityRepository.findByIdWithCreator(activityId)
-                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
-
-        return activity.getCreator() != null &&
-                activity.getCreator().getId().equals(userId);
-    }
-
     @Transactional(readOnly = true)
     public List<Activity> getActivitiesCreatedByUser(Long userId) {
         return activityRepository.findAllByCreatorId(userId);
-    }
-
-    public boolean canDelete(Long activityId) {
-        User user = authenticatedUserService.getCurrentUser();
-
-        if (user.getUserRole() == UserRole.ADMIN ||
-                user.getUserRole() == UserRole.SUPER_ADMIN ||
-                user.getUserRole() == UserRole.MODERATOR) {
-            return true;
-        }
-
-        Activity activity = activityRepository.findByIdWithCreator(activityId)
-                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
-
-        return activity.getCreator() != null &&
-                activity.getCreator().getId().equals(user.getId());
     }
 
     private void notifyCreatorIfActivityWasVerified(Activity activity,

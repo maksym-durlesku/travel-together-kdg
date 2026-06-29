@@ -7,8 +7,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -34,7 +36,7 @@ public class GoogleMapsService {
 
     public RouteResponseDto getRoute(String origin,
                                      String destination,
-                                     String mode) throws Exception {
+                                     String mode) throws RestClientException, JacksonException, ExternalServiceException {
 
         String url = UriComponentsBuilder
                 .fromUriString("https://maps.googleapis.com/maps/api/directions/json")

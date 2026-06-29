@@ -93,7 +93,6 @@ public class TravelGroupApiController {
     }
 
     @PatchMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<TravelGroupDetailsDto> updateTravelGroup(
             @PathVariable Long id,
             @RequestBody @Valid AddTravelGroupDto dto
@@ -101,28 +100,6 @@ public class TravelGroupApiController {
 
         TravelGroup updatedTravelGroup =
                 travelGroupService.updateTravelGroup(
-                        id,
-                        dto.transportType(),
-                        dto.activityId(),
-                        dto.fromLat(),
-                        dto.fromLon()
-                );
-
-        return ResponseEntity.ok(
-                TravelGroupDetailsDto.fromTravelGroup(
-                        updatedTravelGroup
-                )
-        );
-    }
-
-    @PatchMapping("/{id}/own")
-    public ResponseEntity<TravelGroupDetailsDto> updateOwnTravelGroup(
-            @PathVariable Long id,
-            @RequestBody @Valid AddTravelGroupDto dto
-    ) {
-
-        TravelGroup updatedTravelGroup =
-                travelGroupService.updateOwnTravelGroup(
                         id,
                         dto.transportType(),
                         dto.activityId(),

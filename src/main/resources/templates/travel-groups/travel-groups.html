@@ -250,7 +250,7 @@
                         View
                     </a>
 
-                    <button th:if="${@travelGroupService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, group.id)}"
+                    <button th:if="${@authorizationService.canModifyTravelGroup(@authenticatedUserService.getCurrentCustomUser().userId, group.id)}"
                             class="btn btn-outline-danger w-100 delete-group-button"
                             th:attr="data-group-id=${group.id}">
                         Delete

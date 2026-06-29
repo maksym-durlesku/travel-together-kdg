@@ -124,11 +124,8 @@ updateTravelGroupForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
 
     const travelGroupId = updateTravelGroupForm.dataset.travelGroupId;
-    const isAdmin = updateTravelGroupForm.dataset.isAdmin === 'true';
 
-    const endpoint = isAdmin
-        ? `/api/travel-groups/${travelGroupId}`
-        : `/api/travel-groups/${travelGroupId}/own`;
+    const endpoint = `/api/travel-groups/${travelGroupId}`;
 
     const status = document.querySelector('#update-travel-group-status');
 

@@ -12,6 +12,7 @@ import kdg.be.com.integration4.webapi.dto.analytics.Co2PerActivityDto;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2PerUserDto;
 import kdg.be.com.integration4.webapi.dto.users.AdminActionDto;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

@@ -102,7 +102,6 @@ public class ActivityApiController {
     }
 
     @PatchMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<ActivityDto> updateActivity(@PathVariable Long id,
                                                       @RequestBody @Valid UpdateActivityDto dto) {
 
@@ -122,30 +121,11 @@ public class ActivityApiController {
     }
 
     @PatchMapping("/{id}/verify")
-    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<Void> verifyActivity(@PathVariable Long id,
                                                @RequestBody @Valid VerifyDto dto) {
 
         activityService.updateVerified(id, dto.verified());
 
         return ResponseEntity.ok().build();
-    }
-
-    @PatchMapping("/{id}/own")
-    public ResponseEntity<ActivityDto> updateOwnActivity(@PathVariable Long id,
-                                                         @RequestBody @Valid UpdateActivityDto dto) {
-
-        Activity updatedActivity = activityService.updateOwnActivity(
-                id,
-                dto.title(),
-                dto.description(),
-                dto.location().getLatitude(),
-                dto.location().getLongitude(),
-                dto.location().getLabel(),
-                dto.startTime(),
-                dto.endTime()
-        );
-
-        return ResponseEntity.ok(ActivityDto.fromActivity(updatedActivity));
     }
 }

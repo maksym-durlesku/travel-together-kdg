@@ -105,10 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const activityId = updateActivityForm.dataset.activityId;
             const status = document.querySelector('#update-activity-status');
-            const isAdmin = updateActivityForm.dataset.isAdmin === 'true';
-            const endpoint = isAdmin
-                ? `/api/activities/${activityId}`
-                : `/api/activities/${activityId}/own`;
+            const endpoint = `/api/activities/${activityId}`;
 
             const title = document.querySelector('input[name="title"]')?.value ?? '';
             const description = document.querySelector('textarea[name="description"]')?.value ?? '';

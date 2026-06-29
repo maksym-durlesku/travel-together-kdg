@@ -5,6 +5,7 @@ import kdg.be.com.integration4.controller.viewmodel.ActivityDetailsViewModel;
 import kdg.be.com.integration4.domain.Activity;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import kdg.be.com.integration4.security.AuthorizationService;
 import kdg.be.com.integration4.service.ActivityService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,13 +20,15 @@ public class ActivityController {
     private final ActivityService activityService;
     private final ActivityDetailsMapper activityDetailsMapper;
     private final AuthenticatedUserService authenticatedUserService;
+    private final AuthorizationService authorizationService;
 
     public ActivityController(ActivityService activityService,
                               ActivityDetailsMapper activityDetailsMapper,
-                              AuthenticatedUserService authenticatedUserService) {
+                              AuthenticatedUserService authenticatedUserService, AuthorizationService authorizationService) {
         this.activityService = activityService;
         this.activityDetailsMapper = activityDetailsMapper;
         this.authenticatedUserService = authenticatedUserService;
+        this.authorizationService = authorizationService;
     }
 
     @GetMapping
@@ -72,7 +75,7 @@ public class ActivityController {
         ActivityDetailsViewModel activityVm = activityDetailsMapper.toViewModel(activity);
 
         Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
-        boolean canModify = activityService.canModify(currentUserId, id);
+        boolean canModify = authorizationService.canUpdateActivity(currentUserId, id);
         activityVm.setCanModify(canModify);
 
         model.addAttribute("activity", activityVm);

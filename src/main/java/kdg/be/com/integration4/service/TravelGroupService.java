@@ -185,25 +185,8 @@ public class TravelGroupService {
     }
 
     @Transactional
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("@authorizationService.canModifyTravelGroup(@authenticatedUserService.getCurrentCustomUser().userId, #travelGroupId)")
     public TravelGroup updateTravelGroup(Long travelGroupId,
-                                         TransportType transportType,
-                                         Long activityId,
-                                         Double fromLat,
-                                         Double fromLon) {
-
-        return updateTravelGroupFields(
-                travelGroupId,
-                transportType,
-                activityId,
-                fromLat,
-                fromLon
-        );
-    }
-
-    @Transactional
-    @PreAuthorize("@travelGroupService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, #travelGroupId)")
-    public TravelGroup updateOwnTravelGroup(Long travelGroupId,
                                             TransportType transportType,
                                             Long activityId,
                                             Double fromLat,
@@ -262,7 +245,7 @@ public class TravelGroupService {
     }
 
     @Transactional
-    @PreAuthorize("@travelGroupService.canModify(@authenticatedUserService.getCurrentCustomUser().userId, #id)")
+    @PreAuthorize("@authorizationService.canModifyTravelGroup(@authenticatedUserService.getCurrentCustomUser().userId, #id)")
     public void deleteTravelGroup(Long id) {
 
         if (!travelGroupRepository.existsById(id)) {
@@ -400,24 +383,6 @@ public class TravelGroupService {
     @Transactional(readOnly = true)
     public List<TravelGroup> getTravelGroupsByTransportType(TransportType transportType) {
         return travelGroupRepository.findByTransportType(transportType);
-    }
-
-    public boolean canModify(Long userId, Long travelGroupId) {
-
-        User applicationUser = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-
-        if (applicationUser.getUserRole() == UserRole.SUPER_ADMIN ||
-                applicationUser.getUserRole() == UserRole.ADMIN) {
-            return true;
-        }
-
-        TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Travel group not found."));
-
-        return travelGroup.getCreator() != null
-                && travelGroup.getCreator().getId().equals(userId);
     }
 
     @Transactional(readOnly = true)

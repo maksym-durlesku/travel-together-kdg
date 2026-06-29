@@ -29,6 +29,8 @@ public class ChatApiController {
 
     @GetMapping
     public List<ChatMessageDto> getMessages(@PathVariable Long chatId) {
+        chatService.getChatForCurrentUser(chatId);
+
         return messageService.getMessagesForChat(chatId).stream()
                 .map(m -> new ChatMessageDto(
                         m.getId(),

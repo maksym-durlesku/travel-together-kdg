@@ -5,6 +5,7 @@ import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.TravelGroupMember;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import kdg.be.com.integration4.security.AuthorizationService;
 import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.service.RouteService;
 import kdg.be.com.integration4.service.TravelGroupMessageService;
@@ -24,18 +25,20 @@ public class TravelGroupController {
     private final AuthenticatedUserService authenticatedUserService;
     private final TravelGroupMessageService messageService;
     private final RouteService routeService;
+    private final AuthorizationService authorizationService;
 
     public TravelGroupController(TravelGroupService travelGroupService,
                                  ActivityService activityService,
                                  AuthenticatedUserService authenticatedUserService,
                                  TravelGroupMessageService messageService,
-                                 RouteService routeService) {
+                                 RouteService routeService, AuthorizationService authorizationService) {
 
         this.travelGroupService = travelGroupService;
         this.activityService = activityService;
         this.authenticatedUserService = authenticatedUserService;
         this.messageService = messageService;
         this.routeService = routeService;
+        this.authorizationService = authorizationService;
     }
 
     @GetMapping
@@ -96,7 +99,7 @@ public class TravelGroupController {
                 .getUserId();
 
         boolean canModify =
-                travelGroupService.canModify(currentUserId, id);
+                authorizationService.canModifyTravelGroup(currentUserId, id);
 
         model.addAttribute("travelGroupId", travelGroup.getId());
         model.addAttribute("transportType", travelGroup.getTransportType());

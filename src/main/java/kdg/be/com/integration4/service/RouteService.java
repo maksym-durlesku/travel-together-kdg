@@ -1,5 +1,6 @@
 package kdg.be.com.integration4.service;
 
+import kdg.be.com.integration4.controller.exceptions.ExternalServiceException;
 import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
 import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.Route;
@@ -11,6 +12,8 @@ import kdg.be.com.integration4.webapi.dto.googlemaps.RouteResponseDto;
 import kdg.be.com.integration4.webapi.dto.googlemaps.TransitStepDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClientException;
+import tools.jackson.core.JacksonException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -107,10 +110,14 @@ public class RouteService {
 
             return routeRepository.save(route);
 
-        } catch (Exception e) {
-            throw new ValidationException(
-                    "Failed to create Google Maps route."
-            );
+        } catch (ExternalServiceException e) {
+            throw e;
+        } catch (RestClientException e) {
+            throw new ExternalServiceException("Could not reach Google Maps API: " + e.getMessage());
+        } catch (JacksonException e) {
+            throw new ExternalServiceException("Invalid response from Google Maps API: " + e.getMessage());
+        } catch (NumberFormatException e) {
+            throw new ValidationException("Could not parse distance from Google Maps response: " + e.getMessage());
         }
     }
 
