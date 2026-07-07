@@ -190,41 +190,40 @@
          class="row g-4">
 
         <div class="col-md-6 col-xl-4"
-             th:each="activity : ${activities}"
-             th:id="'activity-' + ${activity.id}">
+             th:each="view : ${activities}"
+             th:id="'activity-' + ${view.activity.id}">
 
             <div class="card activity-card h-100 border-0 shadow-sm">
-
                 <div class="card-body p-4">
 
                     <div class="d-flex justify-content-between align-items-start mb-3">
 
                         <h5 class="card-title fw-bold mb-0"
-                            th:text="${activity.title}">
+                            th:text="${view.activity.title}">
                             Activity title
                         </h5>
 
                         <span class="badge rounded-pill"
-                              th:classappend="${activity.verified} ? ' text-bg-success' : ' text-bg-secondary'"
-                              th:text="${activity.verified} ? 'Verified' : 'Not verified'">
+                              th:classappend="${view.activity.verified} ? ' text-bg-success' : ' text-bg-secondary'"
+                              th:text="${view.activity.verified} ? 'Verified' : 'Not verified'">
                             Verified
                         </span>
 
                     </div>
 
                     <p class="card-text text-muted mb-4"
-                       th:text="${activity.description}">
+                       th:text="${view.activity.description}">
                         Activity description
                     </p>
 
                     <div class="activity-meta small">
 
                         <div class="mb-2"
-                             th:if="${activity.locationLabel != null}">
+                             th:if="${view.activity.locationLabel != null}">
 
                             <span class="fw-semibold">Location:</span>
 
-                            <span th:text="${activity.locationLabel}">
+                            <span th:text="${view.activity.locationLabel}">
                             </span>
 
                         </div>
@@ -233,7 +232,7 @@
 
                             <span class="fw-semibold">Start:</span>
 
-                            <span th:text="${#temporals.format(activity.startTime, 'dd/MM/yyyy HH:mm')}">
+                            <span th:text="${#temporals.format(view.activity.startTime, 'dd/MM/yyyy HH:mm')}">
                             </span>
 
                         </div>
@@ -242,7 +241,7 @@
 
                             <span class="fw-semibold">End:</span>
 
-                            <span th:text="${#temporals.format(activity.endTime, 'dd/MM/yyyy HH:mm')}">
+                            <span th:text="${#temporals.format(view.activity.endTime, 'dd/MM/yyyy HH:mm')}">
                             </span>
 
                         </div>
@@ -252,23 +251,19 @@
                 </div>
 
                 <div class="card-footer bg-white border-0 pt-0 pb-4 px-4 d-flex gap-2">
-
                     <a class="btn btn-outline-primary w-100"
-                       th:href="@{/activities/{id}(id=${activity.id})}">
+                       th:href="@{/activities/{id}(id=${view.activity.id})}">
                         View
                     </a>
 
                     <button type="button"
                             class="btn btn-outline-danger w-100 delete-activity-button"
-                            th:if="${@authorizationService.canDeleteActivity(activity.id)}"
-                            th:attr="data-activity-id=${activity.id}">
+                            th:if="${view.canDelete}"
+                            th:attr="data-activity-id=${view.activity.id}">
                         Delete
                     </button>
-
                 </div>
-
             </div>
-
         </div>
 
     </div>

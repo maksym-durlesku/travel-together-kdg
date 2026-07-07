@@ -2,8 +2,10 @@ package kdg.be.com.integration4.controller;
 
 import kdg.be.com.integration4.controller.mapper.ActivityDetailsMapper;
 import kdg.be.com.integration4.controller.viewmodel.ActivityDetailsViewModel;
+import kdg.be.com.integration4.controller.viewmodel.ActivityViewModel;
 import kdg.be.com.integration4.domain.Activity;
 import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.security.AuthorizationService;
 import kdg.be.com.integration4.service.ActivityService;
@@ -48,7 +50,18 @@ public class ActivityController {
                 currentUser.getId()
         );
 
-        model.addAttribute("activities", activities);
+        boolean isPrivileged = currentUser.getUserRole() == UserRole.ADMIN
+                || currentUser.getUserRole() == UserRole.SUPER_ADMIN
+                || currentUser.getUserRole() == UserRole.MODERATOR;
+
+        List<ActivityViewModel> activityViews = activities.stream()
+                .map(a -> new ActivityViewModel(
+                        a,
+                        isPrivileged || (a.getCreator() != null && a.getCreator().getId().equals(currentUser.getId()))
+                ))
+                .toList();
+
+        model.addAttribute("activities", activityViews);
 
         model.addAttribute("search", search == null ? "" : search);
         model.addAttribute("verification", verification);
@@ -56,12 +69,6 @@ public class ActivityController {
         model.addAttribute("mine", mine);
 
         return "activity/activities";
-    }
-
-    @GetMapping("/map")
-    public String showMap(Model model) {
-        model.addAttribute("activities", activityService.getAllActivities());
-        return "activity/activity-map";
     }
 
     @GetMapping("/create")

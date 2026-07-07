@@ -78,27 +78,19 @@ public class ActivityApiController {
 
     @PostMapping
     public ResponseEntity<ActivityDto> createActivity(@RequestBody @Valid AddActivityDto dto) {
-
-        try {
-
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ActivityDto.fromActivity(
-                            activityService.createActivity(
-                                    dto.title(),
-                                    dto.description(),
-                                    dto.location().getLatitude(),
-                                    dto.location().getLongitude(),
-                                    dto.location().getLabel(),
-                                    dto.startTime(),
-                                    dto.endTime(),
-                                    dto.verified()
-                            )
-                    ));
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw e;
-        }
+         return ResponseEntity.status(HttpStatus.CREATED)
+            .body(ActivityDto.fromActivity(
+                    activityService.createActivity(
+                            dto.title(),
+                            dto.description(),
+                            dto.location().getLatitude(),
+                            dto.location().getLongitude(),
+                            dto.location().getLabel(),
+                            dto.startTime(),
+                            dto.endTime(),
+                            dto.verified()
+                    )
+            ));
     }
 
     @PatchMapping("/{id}")
