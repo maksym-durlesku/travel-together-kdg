@@ -78,6 +78,12 @@ public class ActivityController {
         return "activity/activity-create";
     }
 
+    @GetMapping("/map")
+    public String showMap(Model model) {
+        model.addAttribute("activities", activityService.getAllActivities());
+        return "activity/activity-map";
+    }
+
     @GetMapping("/{id}")
     public String getActivity(@PathVariable Long id, Model model) {
         Activity activity = activityService.getActivityById(id);
