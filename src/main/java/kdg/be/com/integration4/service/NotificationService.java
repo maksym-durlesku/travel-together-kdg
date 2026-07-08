@@ -65,14 +65,6 @@ public class NotificationService {
     }
 
     @Transactional(readOnly = true)
-    public List<Notification> getLastNotifications(Long userId) {
-        return notificationRepository.findAllByUserId(userId)
-                .stream()
-                .limit(5)
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
     public List<Notification> getLastUnreadNotifications(Long userId) {
         return notificationRepository.findUnreadByUserId(userId)
                 .stream()
@@ -103,12 +95,6 @@ public class NotificationService {
         for (Notification notification : notifications) {
             notification.setRead(true);
         }
-    }
-
-    @Transactional(readOnly = true)
-    public Notification getById(Long id) {
-        return notificationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Notification not found."));
     }
 
     @Transactional

@@ -21,12 +21,9 @@ import java.util.Map;
 public class AdminAnalyticsService {
 
     private final TravelGroupRepository travelGroupRepository;
-    private final TravelGroupMemberRepository memberRepository;
 
-    public AdminAnalyticsService(TravelGroupRepository travelGroupRepository,
-                                 TravelGroupMemberRepository memberRepository) {
+    public AdminAnalyticsService(TravelGroupRepository travelGroupRepository) {
         this.travelGroupRepository = travelGroupRepository;
-        this.memberRepository = memberRepository;
     }
 
     public AdminAnalyticsDto getAnalytics(String period) {
@@ -147,28 +144,6 @@ public class AdminAnalyticsService {
         }
 
         return counter.entrySet().stream()
-                .max(Map.Entry.comparingByValue())
-                .map(Map.Entry::getKey)
-                .orElse("NONE");
-    }
-
-    public String getMostEcoFriendlyActivity(List<TravelGroup> groups) {
-
-        Map<String, Double> map = new HashMap<>();
-
-        for (TravelGroup g : groups) {
-            if (g.getActivity() == null || g.getRoute() == null) continue;
-
-            String name = g.getActivity().getTitle();
-            Double saved = g.getRoute().getSavedEmissionKg();
-
-            map.put(name,
-                    map.getOrDefault(name, 0.0)
-                            + (saved != null ? saved : 0.0)
-            );
-        }
-
-        return map.entrySet().stream()
                 .max(Map.Entry.comparingByValue())
                 .map(Map.Entry::getKey)
                 .orElse("NONE");

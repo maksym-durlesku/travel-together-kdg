@@ -70,20 +70,6 @@ public interface TravelGroupMemberRepository extends JpaRepository<TravelGroupMe
             join fetch tg.activity a
             left join fetch tg.route
             left join fetch m.route
-            where u.id <> :userId
-              and a.startTime > :now
-            order by a.startTime asc
-            """)
-    List<TravelGroupMember> findUpcomingForOtherUsers(Long userId, LocalDateTime now);
-
-    @Query("""
-            select distinct m
-            from TravelGroupMember m
-            join fetch m.user u
-            join fetch m.travelGroup tg
-            join fetch tg.activity a
-            left join fetch tg.route
-            left join fetch m.route
             where u.id in :userIds
               and a.startTime > :now
             order by a.startTime asc
@@ -95,8 +81,6 @@ public interface TravelGroupMemberRepository extends JpaRepository<TravelGroupMe
     void deleteByUser_IdAndTravelGroup_Id(Long userId, Long travelGroupId);
 
     void deleteAllByUser_Id(Long userId);
-
-    void deleteAllByTravelGroup_Creator_Id(Long creatorId);
 
     int countByTravelGroupId(Long travelGroupId);
 

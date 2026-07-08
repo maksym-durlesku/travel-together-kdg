@@ -8,16 +8,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ChatRepository extends JpaRepository<Chat, Long> {
-
-    @Query("""
-            select c
-            from Chat c
-            join fetch c.userOne
-            join fetch c.userTwo
-            where c.id = :chatId
-            """)
-    Optional<Chat> findByIdWithUsers(Long chatId);
-
     @Query("""
             select c
             from Chat c

@@ -17,9 +17,6 @@ public interface TravelGroupMessageRepository extends JpaRepository<TravelGroupM
     """)
     List<TravelGroupMessage> findByTravelGroupOrderBySentAt(TravelGroup group);
 
-
-    void deleteAllByTravelGroup_Creator_Id(Long creatorId);
-
     void deleteAllBySender_Id(Long userId);
 
     void deleteAllByTravelGroup_Id(Long travelGroupId);

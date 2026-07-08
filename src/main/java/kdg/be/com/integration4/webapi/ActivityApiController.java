@@ -2,6 +2,8 @@ package kdg.be.com.integration4.webapi;
 
 import jakarta.validation.Valid;
 import kdg.be.com.integration4.domain.Activity;
+import kdg.be.com.integration4.domain.enums.ActivityTimeFilter;
+import kdg.be.com.integration4.domain.enums.ActivityVerificationFilter;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.webapi.dto.activity.ActivityDto;
@@ -46,8 +48,8 @@ public class ActivityApiController {
     @GetMapping("/filter")
     public ResponseEntity<List<ActivityDto>> filterActivities(
             @RequestParam(required = false) String search,
-            @RequestParam(defaultValue = "ALL") String verification,
-            @RequestParam(defaultValue = "ALL") String time,
+            @RequestParam(defaultValue = "ALL") ActivityVerificationFilter verification,
+            @RequestParam(defaultValue = "ALL") ActivityTimeFilter time,
             @RequestParam(defaultValue = "false") boolean mine
     ) {
 

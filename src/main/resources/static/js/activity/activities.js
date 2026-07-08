@@ -148,11 +148,13 @@ function renderActivities(activities) {
                             View
                         </a>
 
-                        <button type="button"
-                                class="btn btn-outline-danger w-100 delete-activity-button"
-                                data-activity-id="${activity.id}">
-                            Delete
-                        </button>
+                        ${activity.canDelete ? `
+    <button type="button"
+            class="btn btn-outline-danger w-100 delete-activity-button"
+            data-activity-id="${activity.id}">
+        Delete
+    </button>
+` : ''}
 
                     </div>
 

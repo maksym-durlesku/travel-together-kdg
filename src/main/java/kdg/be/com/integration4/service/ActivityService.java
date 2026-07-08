@@ -2,6 +2,8 @@ package kdg.be.com.integration4.service;
 
 import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
 import kdg.be.com.integration4.domain.*;
+import kdg.be.com.integration4.domain.enums.ActivityTimeFilter;
+import kdg.be.com.integration4.domain.enums.ActivityVerificationFilter;
 import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.repository.*;
@@ -22,7 +24,6 @@ public class ActivityService {
     private final TravelGroupMemberRepository travelGroupMemberRepository;
     private final TravelGroupMessageRepository travelGroupMessageRepository;
     private final AuthenticatedUserService authenticatedUserService;
-    private final UserRepository userRepository;
     private final NotificationRepository notificationRepository;
     private final RouteRepository routeRepository;
 
@@ -31,7 +32,6 @@ public class ActivityService {
                            TravelGroupMemberRepository travelGroupMemberRepository,
                            TravelGroupMessageRepository travelGroupMessageRepository,
                            AuthenticatedUserService authenticatedUserService,
-                           UserRepository userRepository,
                            NotificationRepository notificationRepository,
                            RouteRepository routeRepository) {
         this.activityRepository = activityRepository;
@@ -39,7 +39,6 @@ public class ActivityService {
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.travelGroupMessageRepository = travelGroupMessageRepository;
         this.authenticatedUserService = authenticatedUserService;
-        this.userRepository = userRepository;
         this.notificationRepository = notificationRepository;
         this.routeRepository = routeRepository;
     }
@@ -50,21 +49,21 @@ public class ActivityService {
 
     @Transactional(readOnly = true)
     public List<Activity> getFilteredActivities(String search,
-                                                String verification,
-                                                String time,
+                                                ActivityVerificationFilter verification,
+                                                ActivityTimeFilter time,
                                                 boolean mine,
                                                 Long currentUserId) {
         LocalDateTime now = LocalDateTime.now();
 
         String cleanSearch = search == null ? "" : search.trim().toLowerCase();
 
-        String verificationFilter = verification == null || verification.isBlank()
-                ? "ALL"
-                : verification.toUpperCase();
+        ActivityVerificationFilter verificationFilter = verification == null
+                ? ActivityVerificationFilter.ALL
+                : verification;
 
-        String timeFilter = time == null || time.isBlank()
-                ? "ALL"
-                : time.toUpperCase();
+        ActivityTimeFilter timeFilter = time == null
+                ? ActivityTimeFilter.ALL
+                : time;
 
         return activityRepository.findAll()
                 .stream()
@@ -86,23 +85,23 @@ public class ActivityService {
                 || containsIgnoreCase(activity.getLocationLabel(), search);
     }
 
-    private boolean matchesVerification(Activity activity, String verificationFilter) {
+    private boolean matchesVerification(Activity activity, ActivityVerificationFilter verificationFilter) {
         return switch (verificationFilter) {
-            case "VERIFIED" -> activity.isVerified();
-            case "UNVERIFIED" -> !activity.isVerified();
-            default -> true;
+            case VERIFIED -> activity.isVerified();
+            case UNVERIFIED -> !activity.isVerified();
+            case ALL -> true;
         };
     }
 
-    private boolean matchesTime(Activity activity, String timeFilter, LocalDateTime now) {
+    private boolean matchesTime(Activity activity, ActivityTimeFilter timeFilter, LocalDateTime now) {
         if (activity.getStartTime() == null) {
             return false;
         }
 
         return switch (timeFilter) {
-            case "UPCOMING" -> activity.getStartTime().isAfter(now);
-            case "PAST" -> !activity.getStartTime().isAfter(now);
-            default -> true;
+            case UPCOMING -> activity.getStartTime().isAfter(now);
+            case PAST -> !activity.getStartTime().isAfter(now);
+            case ALL -> true;
         };
     }
 

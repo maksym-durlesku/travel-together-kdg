@@ -5,6 +5,8 @@ import kdg.be.com.integration4.controller.viewmodel.ActivityDetailsViewModel;
 import kdg.be.com.integration4.controller.viewmodel.ActivityViewModel;
 import kdg.be.com.integration4.domain.Activity;
 import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.enums.ActivityTimeFilter;
+import kdg.be.com.integration4.domain.enums.ActivityVerificationFilter;
 import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.security.AuthorizationService;
@@ -35,8 +37,8 @@ public class ActivityController {
 
     @GetMapping
     public String getAllActivities(@RequestParam(required = false) String search,
-                                   @RequestParam(defaultValue = "ALL") String verification,
-                                   @RequestParam(defaultValue = "ALL") String time,
+                                   @RequestParam(defaultValue = "ALL") ActivityVerificationFilter verification,
+                                   @RequestParam(defaultValue = "ALL") ActivityTimeFilter time,
                                    @RequestParam(defaultValue = "false") boolean mine,
                                    Model model) {
 
@@ -64,8 +66,8 @@ public class ActivityController {
         model.addAttribute("activities", activityViews);
 
         model.addAttribute("search", search == null ? "" : search);
-        model.addAttribute("verification", verification);
-        model.addAttribute("time", time);
+        model.addAttribute("verification", verification.name());
+        model.addAttribute("time", time.name());
         model.addAttribute("mine", mine);
 
         return "activity/activities";

@@ -27,7 +27,6 @@ public class TravelGroupService {
     private final TravelGroupMemberRepository travelGroupMemberRepository;
     private final AuthenticatedUserService authenticatedUserService;
     private final ActivityRepository activityRepository;
-    private final UserRepository userRepository;
     private final TravelGroupMessageRepository travelGroupMessageRepository;
     private final RouteService routeService;
     private final NotificationRepository notificationRepository;
@@ -37,7 +36,6 @@ public class TravelGroupService {
                               TravelGroupMemberRepository travelGroupMemberRepository,
                               AuthenticatedUserService authenticatedUserService,
                               ActivityRepository activityRepository,
-                              UserRepository userRepository,
                               TravelGroupMessageRepository travelGroupMessageRepository,
                               RouteService routeService,
                               NotificationRepository notificationRepository,
@@ -46,7 +44,6 @@ public class TravelGroupService {
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.activityRepository = activityRepository;
-        this.userRepository = userRepository;
         this.travelGroupMessageRepository = travelGroupMessageRepository;
         this.routeService = routeService;
         this.notificationRepository = notificationRepository;

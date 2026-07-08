@@ -22,17 +22,14 @@ import java.util.List;
 public class RouteService {
 
     private final RouteRepository routeRepository;
-    private final DistanceService distanceService;
     private final Co2Service co2Service;
     private final GoogleMapsService googleMapsService;
 
     public RouteService(RouteRepository routeRepository,
-                        DistanceService distanceService,
                         Co2Service co2Service,
                         GoogleMapsService googleMapsService) {
 
         this.routeRepository = routeRepository;
-        this.distanceService = distanceService;
         this.co2Service = co2Service;
         this.googleMapsService = googleMapsService;
     }

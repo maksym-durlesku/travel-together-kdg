@@ -61,11 +61,6 @@ public class ReportService {
         return reportRepository.findAllWithUsers();
     }
 
-    @Transactional(readOnly = true)
-    public List<Report> getOpenReports() {
-        return reportRepository.findByReportStatus(ReportStatus.OPEN);
-    }
-
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN', 'SUPER_ADMIN')")
     public void updateStatus(Long id, String status) {
         Report report = reportRepository.findById(id)
