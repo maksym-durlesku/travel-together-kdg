@@ -1,5 +1,6 @@
 package kdg.be.com.integration4.webapi;
 
+import kdg.be.com.integration4.domain.enums.AnalyticsPeriod;
 import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.service.AdminAnalyticsService;
@@ -69,12 +70,12 @@ public class AdminApiController {
     }
 
     @GetMapping("/analytics")
-    public AdminAnalyticsDto getAnalytics(@RequestParam(defaultValue = "MONTHLY") String period) {
+    public AdminAnalyticsDto getAnalytics(@RequestParam(defaultValue = "MONTHLY") AnalyticsPeriod period) {
         return adminAnalyticsService.getAnalytics(period);
     }
 
     @GetMapping("/analytics/co2-over-time")
-    public List<Co2OverTimeDto> getCo2OverTime(@RequestParam(defaultValue = "MONTHLY") String period) {
+    public List<Co2OverTimeDto> getCo2OverTime(@RequestParam(defaultValue = "MONTHLY") AnalyticsPeriod period) {
         return adminAnalyticsService.getCo2OverTime(period);
     }
 

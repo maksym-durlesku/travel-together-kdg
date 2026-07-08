@@ -1,6 +1,7 @@
 package kdg.be.com.integration4.service;
 
 import kdg.be.com.integration4.domain.TravelGroup;
+import kdg.be.com.integration4.domain.enums.AnalyticsPeriod;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
@@ -26,7 +27,7 @@ public class AdminAnalyticsService {
         this.travelGroupRepository = travelGroupRepository;
     }
 
-    public AdminAnalyticsDto getAnalytics(String period) {
+    public AdminAnalyticsDto getAnalytics(AnalyticsPeriod period) {
 
         List<TravelGroup> groups = travelGroupRepository.findAllForAnalytics();
 
@@ -79,7 +80,7 @@ public class AdminAnalyticsService {
         );
     }
 
-    public List<Co2OverTimeDto> getCo2OverTime(String period) {
+    public List<Co2OverTimeDto> getCo2OverTime(AnalyticsPeriod period) {
 
         List<TravelGroup> groups = travelGroupRepository.findAllForAnalytics();
 
@@ -118,18 +119,16 @@ public class AdminAnalyticsService {
                 .toList();
     }
 
-    private String getTimeKey(LocalDateTime date, String period) {
-        switch (period.toUpperCase()) {
-            case "DAILY":
-                return date.toLocalDate().toString();
-            case "QUARTERLY":
-                int q = (date.getMonthValue() - 1) / 3 + 1;
-                return date.getYear() + "-Q" + q;
-            case "MONTHLY":
-            default:
-                return date.getYear() + "-" +
-                        String.format("%02d", date.getMonthValue());
+    private String getTimeKey(LocalDateTime date, AnalyticsPeriod period) {
+        if (period == null) {
+            period = AnalyticsPeriod.MONTHLY;
         }
+
+        return switch (period) {
+            case DAILY -> date.toLocalDate().toString();
+            case QUARTERLY -> date.getYear() + "-Q" + ((date.getMonthValue() - 1) / 3 + 1);
+            case MONTHLY -> date.getYear() + "-" + String.format("%02d", date.getMonthValue());
+        };
     }
 
     public String getMostPopularActivity(List<TravelGroup> groups) {
