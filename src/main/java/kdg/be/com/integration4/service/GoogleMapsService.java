@@ -22,16 +22,15 @@ public class GoogleMapsService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GoogleMapsService.class);
 
-    @Value("${google.maps.api-key}")
-    private String apiKey;
-
+    private final String apiKey;
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
 
-    public GoogleMapsService(ObjectMapper objectMapper) {
-
+    public GoogleMapsService(ObjectMapper objectMapper,
+                             @Value("${google.maps.api-key}") String apiKey) {
         this.restTemplate = new RestTemplate();
         this.objectMapper = objectMapper;
+        this.apiKey = apiKey;
     }
 
     public RouteResponseDto getRoute(String origin,
