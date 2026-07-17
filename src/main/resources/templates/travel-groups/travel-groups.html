@@ -168,7 +168,7 @@
 
         <div class="col-md-6 col-xl-4"
              th:each="group : ${groups}"
-             th:id="'travel-group-' + ${group.id}">
+             th:id="'travel-group-' + ${group.group.id}">
 
             <div class="card h-100 border-0 shadow-sm travel-group-card">
 
@@ -181,7 +181,7 @@
                         </h5>
 
                         <span class="badge rounded-pill text-bg-primary"
-                              th:text="${group.transportType != null ? #strings.replace(group.transportType.name(), '_', ' ') : 'UNKNOWN'}">
+                              th:text="${group.group.transportType != null ? #strings.replace(group.group.transportType.name(), '_', ' ') : 'UNKNOWN'}">
                         </span>
 
                     </div>
@@ -198,43 +198,43 @@
                                 Created:
                             </span>
 
-                            <span th:text="${#temporals.format(group.createdAt, 'yyyy-MM-dd HH:mm')}">
+                            <span th:text="${#temporals.format(group.group.createdAt, 'yyyy-MM-dd HH:mm')}">
                             </span>
 
                         </div>
 
                         <div class="mb-2"
-                             th:if="${group.activity != null}">
+                             th:if="${group.group.activity != null}">
 
                             <span class="fw-semibold">
                                 Activity:
                             </span>
 
-                            <span th:text="${group.activity.title}">
+                            <span th:text="${group.group.activity.title}">
                             </span>
 
                         </div>
 
                         <div class="mb-2"
-                             th:if="${group.activity != null and group.activity.locationLabel != null}">
+                             th:if="${group.group.activity != null and group.group.activity.locationLabel != null}">
 
                             <span class="fw-semibold">
                                 Location:
                             </span>
 
-                            <span th:text="${group.activity.locationLabel}">
+                            <span th:text="${group.group.activity.locationLabel}">
                             </span>
 
                         </div>
 
                         <div class="mb-2"
-                             th:if="${group.activity != null and group.activity.startTime != null}">
+                             th:if="${group.group.activity != null and group.group.activity.startTime != null}">
 
                             <span class="fw-semibold">
                                 Activity starts:
                             </span>
 
-                            <span th:text="${#temporals.format(group.activity.startTime, 'dd/MM/yyyy HH:mm')}">
+                            <span th:text="${#temporals.format(group.group.activity.startTime, 'dd/MM/yyyy HH:mm')}">
                             </span>
 
                         </div>
@@ -246,13 +246,13 @@
                 <div class="card-footer bg-white border-0 px-4 pb-4 d-flex gap-2">
 
                     <a class="btn btn-outline-primary w-100"
-                       th:href="@{/travel-groups/{id}(id=${group.id})}">
+                       th:href="@{/travel-groups/{id}(id=${group.group.id})}">
                         View
                     </a>
 
-                    <button th:if="${@authorizationService.canModifyTravelGroup(@authenticatedUserService.getCurrentCustomUser().userId, group.id)}"
+                    <button th:if="${group.canModify}"
                             class="btn btn-outline-danger w-100 delete-group-button"
-                            th:attr="data-group-id=${group.id}">
+                            th:attr="data-group-id=${group.group.id}">
                         Delete
                     </button>
 

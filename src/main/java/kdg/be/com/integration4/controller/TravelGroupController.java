@@ -1,9 +1,12 @@
 package kdg.be.com.integration4.controller;
 
+import kdg.be.com.integration4.controller.viewmodel.TravelGroupViewModel;
 import kdg.be.com.integration4.domain.Route;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.TravelGroupMember;
+import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.TransportType;
+import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.security.AuthorizationService;
 import kdg.be.com.integration4.service.ActivityService;
@@ -48,7 +51,8 @@ public class TravelGroupController {
                                      @RequestParam(defaultValue = "false") boolean joined,
                                      Model model) {
 
-        Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
+        User currentUser = authenticatedUserService.getCurrentUser();
+        Long currentUserId = currentUser.getId();
 
         List<TravelGroup> groups = travelGroupService.getFilteredTravelGroups(
                 search,
@@ -58,7 +62,18 @@ public class TravelGroupController {
                 currentUserId
         );
 
-        model.addAttribute("groups", groups);
+        List<TravelGroupViewModel> groupViewModels = groups.stream()
+                .map(group -> new TravelGroupViewModel(
+                        group,
+                        currentUser.getUserRole() == UserRole.SUPER_ADMIN
+                                || currentUser.getUserRole() == UserRole.ADMIN
+                                || (group.getCreator() != null
+                                && group.getCreator().getId() != null
+                                && group.getCreator().getId().equals(currentUser.getId()))
+                ))
+                .toList();
+
+        model.addAttribute("groups", groupViewModels);
         model.addAttribute("currentUserId", currentUserId);
         model.addAttribute("search", search == null ? "" : search);
         model.addAttribute("transportTypeFilter", transportType);
@@ -169,11 +184,11 @@ public class TravelGroupController {
                 messageService.getMessages(id)
         );
 
+        User currentUser = authenticatedUserService.getCurrentUser();
+
         model.addAttribute(
                 "currentUserId",
-                authenticatedUserService
-                        .getCurrentCustomUser()
-                        .getUserId()
+                currentUser.getId()
         );
 
         return "travel-groups/travel-group-chat";

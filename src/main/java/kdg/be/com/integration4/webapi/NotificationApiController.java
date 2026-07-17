@@ -1,10 +1,11 @@
 package kdg.be.com.integration4.webapi;
 
-import kdg.be.com.integration4.domain.Notification;
 import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.service.NotificationService;
-import kdg.be.com.integration4.service.UserService;
 import kdg.be.com.integration4.webapi.dto.notifications.NotificationDto;
+import kdg.be.com.integration4.webapi.dto.notifications.NotificationMapper;
+import kdg.be.com.integration4.webapi.dto.notifications.NotificationSummaryDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,36 +16,49 @@ import java.util.Map;
 @RequestMapping("/api/notifications")
 public class NotificationApiController {
     private final NotificationService notificationService;
-    private final UserService userService;
+    private final AuthenticatedUserService authenticatedUserService;
+    private final NotificationMapper notificationMapper;
 
     public NotificationApiController(NotificationService notificationService,
-                                      UserService userService) {
+                                      AuthenticatedUserService authenticatedUserService,
+                                      NotificationMapper notificationMapper) {
         this.notificationService = notificationService;
-        this.userService = userService;
+        this.authenticatedUserService = authenticatedUserService;
+        this.notificationMapper = notificationMapper;
     }
 
     @GetMapping("/unread-count")
     public ResponseEntity<Map<String, Long>> getUnreadCount() {
-        User currentUser = userService.getCurrentUser();
-        long count = notificationService.getUnreadCount(currentUser.getId());
-        return ResponseEntity.ok(Map.of("count", count));
+        NotificationSummaryDto summary =
+                notificationService.getNavbarNotificationsForCurrentUser();
+        return ResponseEntity.ok(Map.of("count", summary.count()));
     }
 
     @GetMapping("/top-unread")
     public ResponseEntity<List<NotificationDto>> getTopUnread() {
-        User currentUser = userService.getCurrentUser();
-        List<NotificationDto> notifications = notificationService
-                .getUserNotifications(currentUser.getId())
-                .stream()
-                .filter(n -> !n.read())
-                .limit(5)
+        NotificationSummaryDto summary =
+                notificationService.getNavbarNotificationsForCurrentUser();
+        List<NotificationDto> notifications = summary.notifications().stream()
+                .map(notificationMapper::toNotificationDto)
                 .toList();
         return ResponseEntity.ok(notifications);
     }
 
+    @GetMapping("/navbar")
+    public ResponseEntity<Map<String, Object>> getNavbarData() {
+        NotificationSummaryDto summary =
+                notificationService.getNavbarNotificationsForCurrentUser();
+
+        return ResponseEntity.ok(Map.of(
+                "count", summary.count(),
+                "notifications", summary.notifications().stream()
+                        .map(notificationMapper::toNotificationDto)
+                        .toList()
+        ));
+    }
+
     @DeleteMapping("/delete-all")
     public ResponseEntity<Void> deleteAll() {
-        User currentUser = userService.getCurrentUser();
         notificationService.deleteAllNotifications();
         return ResponseEntity.ok().build();
     }

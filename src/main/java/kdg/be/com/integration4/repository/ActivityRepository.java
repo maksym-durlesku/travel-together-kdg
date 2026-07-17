@@ -22,8 +22,9 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
     void deleteAllByCreator_Id(Long creatorId);
 
     @Query("""
-        select a
+        select distinct a
         from Activity a
+        left join fetch a.creator
         where a.creator.id = :userId
     """)
     List<Activity> findAllByCreatorId(Long userId);

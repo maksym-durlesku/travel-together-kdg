@@ -5,11 +5,10 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import kdg.be.com.integration4.domain.User;
-import kdg.be.com.integration4.repository.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
-import org.springframework.stereotype.  Component;
+import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -17,10 +16,10 @@ import java.io.IOException;
 @Component
 public class BannedUserFilter extends OncePerRequestFilter {
 
-    private final UserRepository userRepository;
+    private final AuthenticatedUserService authenticatedUserService;
 
-    public BannedUserFilter(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public BannedUserFilter(AuthenticatedUserService authenticatedUserService) {
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     @Override
@@ -29,24 +28,21 @@ public class BannedUserFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
-        String path = request.getRequestURI();
-
-        if (path.equals("/banned")) {
+        if (request.getRequestURI().equals("/banned")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        try {
+            User user = authenticatedUserService.getCurrentUser();
 
-        if (auth != null && auth.getPrincipal() instanceof OidcUser oidcUser) {
-            String originalId = oidcUser.getSubject();
-
-            User user = userRepository.findByOriginalId(originalId).orElse(null);
-
-            if (user != null && user.isBanned()) {
+            if (user.isBanned()) {
                 response.sendRedirect("/banned");
                 return;
             }
+
+        } catch (IllegalStateException | IllegalArgumentException ignored) {
+            // no authenticated user
         }
 
         filterChain.doFilter(request, response);

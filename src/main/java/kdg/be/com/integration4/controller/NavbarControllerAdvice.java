@@ -1,10 +1,10 @@
 package kdg.be.com.integration4.controller;
 
 import kdg.be.com.integration4.controller.exceptions.NotAuthenticatedException;
-import kdg.be.com.integration4.domain.Notification;
 import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.service.NotificationService;
-import kdg.be.com.integration4.service.UserService;
+import kdg.be.com.integration4.webapi.dto.notifications.NotificationSummaryDto;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -15,25 +15,24 @@ import java.util.List;
 public class NavbarControllerAdvice {
 
     private final NotificationService notificationService;
-    private final UserService userService;
+    private final AuthenticatedUserService authenticatedUserService;
 
     public NavbarControllerAdvice(NotificationService notificationService,
-                                  UserService userService) {
+                                  AuthenticatedUserService authenticatedUserService) {
         this.notificationService = notificationService;
-        this.userService = userService;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     @ModelAttribute
     public void addNavbarAttributes(Model model) {
         try {
-            User user = userService.getCurrentUser();
+            User user = authenticatedUserService.getCurrentUser();
 
-            List<Notification> unread =
-                    notificationService.getLastUnreadNotifications(user.getId());
+            NotificationSummaryDto notificationSummary =
+                    notificationService.getNavbarNotifications(user.getId());
 
-            model.addAttribute("notificationsTop", unread);
-            model.addAttribute("unreadCount",
-                    notificationService.getUnreadCount(user.getId()));
+            model.addAttribute("notificationsTop", notificationSummary.notifications());
+            model.addAttribute("unreadCount", notificationSummary.count());
 
         } catch (NotAuthenticatedException e) {
             model.addAttribute("notificationsTop", List.of());

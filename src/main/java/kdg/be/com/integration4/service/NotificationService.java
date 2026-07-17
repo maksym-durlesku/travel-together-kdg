@@ -9,6 +9,7 @@ import kdg.be.com.integration4.repository.NotificationRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.webapi.dto.notifications.NotificationDto;
 import kdg.be.com.integration4.webapi.dto.notifications.NotificationMapper;
+import kdg.be.com.integration4.webapi.dto.notifications.NotificationSummaryDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -75,6 +76,21 @@ public class NotificationService {
     @Transactional(readOnly = true)
     public long getUnreadCount(Long userId) {
         return notificationRepository.countUnreadByUserId(userId);
+    }
+
+    @Transactional(readOnly = true)
+    public NotificationSummaryDto getNavbarNotifications(Long userId) {
+        List<Notification> unread = notificationRepository.findUnreadByUserId(userId);
+        return new NotificationSummaryDto(
+                (long) unread.size(),
+                unread.stream().limit(5).toList()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public NotificationSummaryDto getNavbarNotificationsForCurrentUser() {
+        User currentUser = authenticatedUserService.getCurrentUser();
+        return getNavbarNotifications(currentUser.getId());
     }
 
     @Transactional

@@ -11,12 +11,17 @@ import org.springframework.stereotype.Service;
 public class AuthenticatedUserService {
 
     private final UserRepository userRepository;
+    private User currentUser;
 
     public AuthenticatedUserService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
     public User getCurrentUser() {
+        if (currentUser != null) {
+            return currentUser;
+        }
+
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null || !(authentication.getPrincipal() instanceof OidcUser oidcUser)) {
@@ -25,14 +30,14 @@ public class AuthenticatedUserService {
 
         String originalUserId = oidcUser.getSubject();
 
-        User user = userRepository.findByOriginalId(originalUserId)
+        currentUser = userRepository.findByOriginalId(originalUserId)
                 .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found in database."));
 
-        if (user.isBanned()) {
+        if (currentUser.isBanned()) {
             throw new IllegalStateException("User is banned");
         }
 
-        return user;
+        return currentUser;
     }
 
     public CustomUser getCurrentCustomUser() {

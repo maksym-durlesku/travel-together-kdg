@@ -2,9 +2,8 @@ package kdg.be.com.integration4.controller;
 
 import kdg.be.com.integration4.domain.Notification;
 import kdg.be.com.integration4.domain.User;
-import kdg.be.com.integration4.domain.enums.NotificationType;
+import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.service.NotificationService;
-import kdg.be.com.integration4.service.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,17 +13,17 @@ import org.springframework.web.bind.annotation.PathVariable;
 public class NotificationController {
 
     private final NotificationService notificationService;
-    private final UserService userService;
+    private final AuthenticatedUserService authenticatedUserService;
 
     public NotificationController(NotificationService notificationService,
-                                  UserService userService) {
+                                  AuthenticatedUserService authenticatedUserService) {
         this.notificationService = notificationService;
-        this.userService = userService;
+        this.authenticatedUserService = authenticatedUserService;
     }
 
     @GetMapping("/notifications")
     public String getNotifications(Model model) {
-        User currentUser = userService.getCurrentUser();
+        User currentUser = authenticatedUserService.getCurrentUser();
 
         model.addAttribute("notifications",
                 notificationService.getUserNotifications(currentUser.getId()));
