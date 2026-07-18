@@ -47,22 +47,15 @@ public class AuthorizationService {
                 || applicationUser.getUserRole() == UserRole.MODERATOR;
     }
 
-    public boolean canModifyTravelGroup(Long userId, Long travelGroupId) {
+    public boolean canModifyTravelGroup(User currentUser, TravelGroup travelGroup) {
 
-        User applicationUser = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-
-        if (applicationUser.getUserRole() == UserRole.SUPER_ADMIN ||
-                applicationUser.getUserRole() == UserRole.ADMIN) {
+        if (currentUser.getUserRole() == UserRole.SUPER_ADMIN ||
+                currentUser.getUserRole() == UserRole.ADMIN) {
             return true;
         }
 
-        TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Travel group not found."));
-
         return travelGroup.getCreator() != null
-                && travelGroup.getCreator().getId().equals(userId);
+                && travelGroup.getCreator().getId().equals(currentUser.getId());
     }
 
     public boolean canDeleteActivity(Long activityId) {

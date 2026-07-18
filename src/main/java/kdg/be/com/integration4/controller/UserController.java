@@ -34,11 +34,8 @@ public class UserController {
                 .filter(u -> !u.getId().equals(currentUser.getId()))
                 .toList();
 
-        Map<Long, String> relationshipStatuses = users.stream()
-                .collect(Collectors.toMap(
-                        User::getId,
-                        user -> friendService.getRelationshipStatus(user.getId())
-                ));
+        Map<Long, String> relationshipStatuses = friendService.getRelationshipStatuses();
+        users.forEach(u -> relationshipStatuses.putIfAbsent(u.getId(), "NONE"));
 
         model.addAttribute("users", users);
         model.addAttribute("relationshipStatuses", relationshipStatuses);

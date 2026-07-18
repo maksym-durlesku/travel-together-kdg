@@ -130,6 +130,7 @@ public class TravelGroupService {
             group.getRoute().getLocationList().size();
             group.getRoute().getTransportTypeList().size();
             group.getRoute().getTimeList().size();
+            group.getRoute().getTransitSteps().size();
         }
 
         return group;

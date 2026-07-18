@@ -66,4 +66,13 @@ WHERE (f.sender = :user OR f.receiver = :user)
   AND f.favorite = true
 """)
     List<Friend> findFavoriteFriends(User user);
+
+    @Query("""
+    SELECT f FROM Friend f
+    JOIN FETCH f.sender
+    JOIN FETCH f.receiver
+    WHERE f.sender = :user
+    OR f.receiver = :user
+    """)
+    List<Friend> findAllRelationships(User user);
 }

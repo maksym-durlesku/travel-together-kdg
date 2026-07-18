@@ -14,7 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class FriendService {
@@ -123,28 +125,42 @@ public class FriendService {
     }
 
     @Transactional(readOnly = true)
-    public String getRelationshipStatus(Long userId) {
+    public Map<Long, String> getRelationshipStatuses() {
+
         User currentUser = authenticatedUserService.getCurrentUser();
-        User other = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
-        return friendRepository.findBetweenUsers(currentUser, other)
-                .map(f -> {
-                    if (f.getRelationshipStatus() == RelationshipStatus.ACCEPTED) {
-                        return "FRIENDS";
-                    }
+        List<Friend> relationships =
+                friendRepository.findAllRelationships(currentUser);
 
-                    if (f.getRelationshipStatus() == RelationshipStatus.PENDING) {
-                        if (f.getSender().getId().equals(currentUser.getId())) {
-                            return "OUTGOING";
-                        } else {
-                            return "INCOMING";
-                        }
-                    }
+        Map<Long, String> statuses = new HashMap<>();
 
-                    return "NONE";
-                })
-                .orElse("NONE");
+        for (Friend f : relationships) {
+
+            Long otherId;
+
+            if (f.getSender().getId().equals(currentUser.getId())) {
+                otherId = f.getReceiver().getId();
+            } else {
+                otherId = f.getSender().getId();
+            }
+
+            String status = switch (f.getRelationshipStatus()) {
+                case ACCEPTED -> "FRIENDS";
+                case PENDING -> f.getSender().getId().equals(currentUser.getId())
+                        ? "OUTGOING"
+                        : "INCOMING";
+                default -> "NONE";
+            };
+
+            statuses.put(otherId, status);
+        }
+
+        return statuses;
+    }
+
+    @Transactional(readOnly = true)
+    public String getRelationshipStatus(Long userId) {
+        return getRelationshipStatuses().getOrDefault(userId, "NONE");
     }
 
     @Transactional

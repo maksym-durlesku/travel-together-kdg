@@ -97,24 +97,16 @@ public class TravelGroupController {
         TravelGroup travelGroup = travelGroupService.getTravelGroupById(id);
         List<TravelGroupMember> members = travelGroupService.getMembers(id);
 
-        Route route = null;
-
-        if (travelGroup.getRoute() != null) {
-            route = routeService.getRouteById(
-                    travelGroup.getRoute().getId()
-            );
-        }
-
+        Route route = travelGroup.getRoute();
         if (route != null) {
             addRouteAttributes(model, route);
         }
 
-        Long currentUserId = authenticatedUserService
-                .getCurrentCustomUser()
-                .getUserId();
+        User currentUser = authenticatedUserService.getCurrentUser();
+        Long currentUserId = currentUser.getId();
 
         boolean canModify =
-                authorizationService.canModifyTravelGroup(currentUserId, id);
+                authorizationService.canModifyTravelGroup(currentUser, travelGroup);
 
         model.addAttribute("travelGroupId", travelGroup.getId());
         model.addAttribute("transportType", travelGroup.getTransportType());
@@ -150,7 +142,9 @@ public class TravelGroupController {
         model.addAttribute("activities", activityService.getAllActivities());
         model.addAttribute("members", members);
 
-        boolean isMember = travelGroupService.isCurrentUserMember(id);
+        boolean isMember = members.stream()
+                .anyMatch(m -> m.getUser() != null
+                        && currentUserId.equals(m.getUser().getId()));
 
         model.addAttribute("isMember", isMember);
         model.addAttribute("canModify", canModify);
