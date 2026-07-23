@@ -58,6 +58,13 @@ public class AuthorizationService {
                 && travelGroup.getCreator().getId().equals(currentUser.getId());
     }
 
+    public boolean canModifyTravelGroup(Long userId, Long travelGroupId) {
+        User currentUser = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        TravelGroup travelGroup = travelGroupRepository.findById(travelGroupId).orElseThrow(() -> new ResourceNotFoundException("Travel group not found."));
+
+        return canModifyTravelGroup(currentUser, travelGroup);
+    }
+
     public boolean canDeleteActivity(Long activityId) {
         User user = authenticatedUserService.getCurrentUser();
 
