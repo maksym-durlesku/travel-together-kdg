@@ -111,8 +111,6 @@ public class RouteService {
             throw e;
         } catch (RestClientException e) {
             throw new ExternalServiceException("Could not reach Google Maps API: " + e.getMessage());
-        } catch (JacksonException e) {
-            throw new ExternalServiceException("Invalid response from Google Maps API: " + e.getMessage());
         } catch (NumberFormatException e) {
             throw new ValidationException("Could not parse distance from Google Maps response: " + e.getMessage());
         }
