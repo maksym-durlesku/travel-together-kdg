@@ -2,14 +2,14 @@ package kdg.be.com.integration4.util;
 
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Component
 public class ActiveChatTracker {
 
     // userId -> "chat:chatId" or "group:groupId"
-    private final Map<Long, String> activeChats = new ConcurrentHashMap<>();
+    private final Map<Long, String> activeChats = new HashMap<>();
 
     public void setActive(Long userId, String key) {
         activeChats.put(userId, key);

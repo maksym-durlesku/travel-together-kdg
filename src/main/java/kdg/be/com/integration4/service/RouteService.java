@@ -111,8 +111,6 @@ public class RouteService {
             throw e;
         } catch (RestClientException e) {
             throw new ExternalServiceException("Could not reach Google Maps API: " + e.getMessage());
-        } catch (JacksonException e) {
-            throw new ExternalServiceException("Invalid response from Google Maps API: " + e.getMessage());
         } catch (NumberFormatException e) {
             throw new ValidationException("Could not parse distance from Google Maps response: " + e.getMessage());
         }
@@ -238,40 +236,17 @@ public class RouteService {
         if (route == null || participants <= 0) {
             return;
         }
-
-        if (route.getTransportTypeList() == null ||
-                route.getTransportTypeList().isEmpty()) {
+        if (route.getTransportTypeList() == null || route.getTransportTypeList().isEmpty()) {
             return;
         }
-
-        TransportType transportType =
-                route.getTransportTypeList().get(0);
-
-
-        double distance = route.getDistanceKm() != null
-                ? route.getDistanceKm()
-                : 0.0;
-
-        double baseline = co2Service.calculateBaseline(
-                distance,
-                participants
-        );
-
-        double actual = co2Service.calculateActual(
-                distance,
-                transportType,
-                participants
-        );
-
-        double savings = co2Service.calculateSavings(
-                baseline,
-                actual
-        );
-
+        TransportType transportType = route.getTransportTypeList().get(0);
+        double distance = route.getDistanceKm() != null ? route.getDistanceKm() : 0.0;
+        double baseline = co2Service.calculateBaseline(distance, participants);
+        double actual = co2Service.calculateActual(distance, transportType, participants);
+        double savings = co2Service.calculateSavings(baseline, actual);
         route.setBaselineEmissionKg(baseline);
         route.setActualEmissionKg(actual);
         route.setSavedEmissionKg(savings);
-
         routeRepository.save(route);
     }
 
