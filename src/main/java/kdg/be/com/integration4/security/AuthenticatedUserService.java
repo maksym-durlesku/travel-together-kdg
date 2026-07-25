@@ -2,12 +2,15 @@ package kdg.be.com.integration4.security;
 
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.repository.UserRepository;
+import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
+import org.springframework.web.context.annotation.RequestScope;
 
 @Service
+@RequestScope(proxyMode = ScopedProxyMode.TARGET_CLASS)
 public class AuthenticatedUserService {
 
     private final UserRepository userRepository;
