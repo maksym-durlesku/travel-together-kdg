@@ -67,7 +67,7 @@ public class UserService {
         return travelGroupMemberRepository.findAllByUserIdWithTravelGroup(currentUser.getId());
     }
 
-    @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentUser())")
     public User changeUserRole(Long targetUserId, UserRole newRole) {
         Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
 
@@ -83,7 +83,7 @@ public class UserService {
     }
 
     @Transactional
-    @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentUser())")
     public void deleteUser(Long id) {
 
         Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();

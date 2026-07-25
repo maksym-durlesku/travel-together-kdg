@@ -12,39 +12,28 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class AuthorizationService {
-    private final UserRepository userRepository;
     private final TravelGroupRepository travelGroupRepository;
     private final AuthenticatedUserService authenticatedUserService;
     private final ActivityRepository activityRepository;
 
-    public AuthorizationService(UserRepository userRepository, TravelGroupRepository travelGroupRepository, AuthenticatedUserService authenticatedUserService, ActivityRepository activityRepository){
-        this.userRepository = userRepository;
+    public AuthorizationService(TravelGroupRepository travelGroupRepository, AuthenticatedUserService authenticatedUserService, ActivityRepository activityRepository){
         this.travelGroupRepository = travelGroupRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.activityRepository = activityRepository;
     }
 
-    public boolean canManageRoles(Long userId) {
-        User applicationUser = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-
-        return applicationUser.getUserRole() == UserRole.SUPER_ADMIN;
+    public boolean canManageRoles(User user) {
+        return user.getUserRole() == UserRole.SUPER_ADMIN;
     }
 
-    public boolean canViewAnalytics(Long userId) {
-        User applicationUser = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-
-        return applicationUser.getUserRole() == UserRole.SUPER_ADMIN || applicationUser.getUserRole() == UserRole.ADMIN;
+    public boolean canViewAnalytics(User user) {
+        return user.getUserRole() == UserRole.SUPER_ADMIN || user.getUserRole() == UserRole.ADMIN;
     }
 
-    public boolean canAccessAdminPanel(Long userId) {
-        User applicationUser = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-
-        return applicationUser.getUserRole() == UserRole.SUPER_ADMIN
-                || applicationUser.getUserRole() == UserRole.ADMIN
-                || applicationUser.getUserRole() == UserRole.MODERATOR;
+    public boolean canAccessAdminPanel(User user) {
+        return user.getUserRole() == UserRole.SUPER_ADMIN
+                || user.getUserRole() == UserRole.ADMIN
+                || user.getUserRole() == UserRole.MODERATOR;
     }
 
     public boolean canModifyTravelGroup(User currentUser, TravelGroup travelGroup) {
@@ -58,10 +47,9 @@ public class AuthorizationService {
                 && travelGroup.getCreator().getId().equals(currentUser.getId());
     }
 
-    public boolean canModifyTravelGroup(Long userId, Long travelGroupId) {
-        User currentUser = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found."));
-        TravelGroup travelGroup = travelGroupRepository.findById(travelGroupId).orElseThrow(() -> new ResourceNotFoundException("Travel group not found."));
-
+    public boolean canModifyTravelGroup(User currentUser, Long travelGroupId) {
+        TravelGroup travelGroup = travelGroupRepository.findById(travelGroupId)
+                .orElseThrow(() -> new ResourceNotFoundException("Travel group not found."));
         return canModifyTravelGroup(currentUser, travelGroup);
     }
 
@@ -81,10 +69,7 @@ public class AuthorizationService {
                 activity.getCreator().getId().equals(user.getId());
     }
 
-    public boolean canUpdateActivity(Long userId, Long activityId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-
+    public boolean canUpdateActivity(User user, Long activityId) {
         if (user.getUserRole() == UserRole.SUPER_ADMIN ||
                 user.getUserRole() == UserRole.ADMIN) {
             return true;
@@ -94,6 +79,6 @@ public class AuthorizationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
 
         return activity.getCreator() != null &&
-                activity.getCreator().getId().equals(userId);
+                activity.getCreator().getId().equals(user.getId());
     }
 }

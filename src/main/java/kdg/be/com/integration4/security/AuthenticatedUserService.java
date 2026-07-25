@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.context.annotation.RequestScope;
 
 @Service
-@RequestScope(proxyMode = ScopedProxyMode.TARGET_CLASS)
+@RequestScope
 public class AuthenticatedUserService {
 
     private final UserRepository userRepository;

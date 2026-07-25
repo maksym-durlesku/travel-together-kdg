@@ -29,13 +29,13 @@ public class UserManagementController {
     }
 
     @GetMapping("/users")
-    @PreAuthorize("@authorizationService.canAccessAdminPanel(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canAccessAdminPanel(@authenticatedUserService.getCurrentUser())")
     public String getAdminPanel() {
         return "users/admin-panel";
     }
 
     @GetMapping("/users/list")
-    @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentUser())")
     public String getAllUsersPage(Model model) {
         model.addAttribute("users", userService.getAllUsers());
 
@@ -45,7 +45,7 @@ public class UserManagementController {
     }
 
     @GetMapping("/reports")
-    @PreAuthorize("@authorizationService.canAccessAdminPanel(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canAccessAdminPanel(@authenticatedUserService.getCurrentUser())")
     public String getReportsPage(Model model) {
         model.addAttribute("reports", reportService.getAllReports());
 
@@ -55,19 +55,19 @@ public class UserManagementController {
     }
 
     @GetMapping("/activities/pending")
-    @PreAuthorize("@authorizationService.canAccessAdminPanel(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canAccessAdminPanel(@authenticatedUserService.getCurrentUser())")
     public String getPendingActivitiesPage() {
         return "users/admin-pending-activities";
     }
 
     @GetMapping("/analytics")
-    @PreAuthorize("@authorizationService.canViewAnalytics(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canViewAnalytics(@authenticatedUserService.getCurrentUser())")
     public String getAnalyticsPage() {
         return "users/admin-analytics-details";
     }
 
     @PostMapping("/users/{id}/role")
-    @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentUser())")
     public String changeUserRole(@PathVariable Long id,
                                  @RequestParam UserRole role) {
         userService.changeUserRole(id, role);
@@ -75,14 +75,14 @@ public class UserManagementController {
     }
 
     @PostMapping("/users/{id}/delete")
-    @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentUser())")
     public String deleteUser(@PathVariable Long id) {
         userService.deleteUser(id);
         return "redirect:/admin/users";
     }
 
     @GetMapping("/users/{id}")
-    @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentUser())")
     public String getUserDetails(@PathVariable Long id, Model model) {
         model.addAttribute("user", userService.getUserById(id));
         model.addAttribute("activities", userService.getUserActivities(id));
@@ -92,7 +92,7 @@ public class UserManagementController {
     }
 
     @PostMapping("/users/reports/{id}/status")
-    @PreAuthorize("@authorizationService.canAccessAdminPanel(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canAccessAdminPanel(@authenticatedUserService.getCurrentUser())")
     public String updateReportStatus(@PathVariable Long id,
                                      @RequestParam String status) {
         reportService.updateStatus(id, status);
@@ -101,7 +101,7 @@ public class UserManagementController {
     }
 
     @PostMapping("/users/reports/{id}/ban")
-    @PreAuthorize("@authorizationService.canAccessAdminPanel(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canAccessAdminPanel(@authenticatedUserService.getCurrentUser())")
     public String banUserFromReport(@PathVariable Long id) {
         reportService.banUserFromReport(id);
 
@@ -109,7 +109,7 @@ public class UserManagementController {
     }
 
     @PostMapping("/users/{id}/unban")
-    @PreAuthorize("@authorizationService.canViewAnalytics(@authenticatedUserService.getCurrentCustomUser().userId)")
+    @PreAuthorize("@authorizationService.canViewAnalytics(@authenticatedUserService.getCurrentUser())")
     public String unbanUser(@PathVariable Long id) {
         reportService.unbanUser(id);
 

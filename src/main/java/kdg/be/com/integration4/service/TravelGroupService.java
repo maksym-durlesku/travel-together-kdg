@@ -183,7 +183,7 @@ public class TravelGroupService {
     }
 
     @Transactional
-    @PreAuthorize("@authorizationService.canModifyTravelGroup(@authenticatedUserService.getCurrentCustomUser().userId, #travelGroupId)")
+    @PreAuthorize("@authorizationService.canModifyTravelGroup(@authenticatedUserService.getCurrentUser(), #travelGroupId)")
     public TravelGroup updateTravelGroup(Long travelGroupId,
                                             TransportType transportType,
                                             Long activityId,
@@ -243,7 +243,7 @@ public class TravelGroupService {
     }
 
     @Transactional
-    @PreAuthorize("@authorizationService.canModifyTravelGroup(@authenticatedUserService.getCurrentCustomUser().userId, #id)")
+    @PreAuthorize("@authorizationService.canModifyTravelGroup(@authenticatedUserService.getCurrentUser(), #id)")
     public void deleteTravelGroup(Long id) {
 
         if (!travelGroupRepository.existsById(id)) {

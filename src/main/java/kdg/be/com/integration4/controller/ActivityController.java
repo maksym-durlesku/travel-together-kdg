@@ -89,8 +89,8 @@ public class ActivityController {
         Activity activity = activityService.getActivityById(id);
         ActivityDetailsViewModel activityVm = activityDetailsMapper.toViewModel(activity);
 
-        Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
-        boolean canModify = authorizationService.canUpdateActivity(currentUserId, id);
+        User currentUser = authenticatedUserService.getCurrentUser();
+        boolean canModify = authorizationService.canUpdateActivity(currentUser, id);
         activityVm.setCanModify(canModify);
 
         model.addAttribute("activity", activityVm);

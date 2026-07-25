@@ -162,7 +162,7 @@ public class ActivityService {
     }
 
     @Transactional
-    @PreAuthorize("@authorizationService.canUpdateActivity(@authenticatedUserService.getCurrentCustomUser().userId, #activityId)")
+    @PreAuthorize("@authorizationService.canUpdateActivity(@authenticatedUserService.getCurrentUser(), #activityId)")
     public Activity updateActivity(Long activityId,
                                    String title,
                                    String description,
