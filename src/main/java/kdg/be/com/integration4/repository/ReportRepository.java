@@ -8,9 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 
 public interface ReportRepository extends JpaRepository<Report, Long> {
-
-    List<Report> findByReportStatus(ReportStatus status);
-
     void deleteAllByReportedUser_Id(Long userId);
     void deleteAllByReportedBy_Id(Long userId);
 

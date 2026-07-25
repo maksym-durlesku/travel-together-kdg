@@ -93,17 +93,6 @@ public class FriendService {
     }
 
     @Transactional(readOnly = true)
-    public Long getFriendId(Long userId) {
-        User currentUser = authenticatedUserService.getCurrentUser();
-        User other = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-
-        return friendRepository.findBetweenUsers(currentUser, other)
-                .map(Friend::getId)
-                .orElse(null);
-    }
-
-    @Transactional(readOnly = true)
     public List<Friend> getIncomingRequests() {
         User currentUser = authenticatedUserService.getCurrentUser();
         return friendRepository.findIncoming(currentUser, RelationshipStatus.PENDING);
@@ -113,15 +102,6 @@ public class FriendService {
     public List<Friend> getOutgoingRequests() {
         User currentUser = authenticatedUserService.getCurrentUser();
         return friendRepository.findOutgoing(currentUser, RelationshipStatus.PENDING);
-    }
-
-    @Transactional(readOnly = true)
-    public boolean areFriends(Long userId) {
-        User currentUser = authenticatedUserService.getCurrentUser();
-        User other = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-
-        return friendRepository.areFriends(currentUser, other).isPresent();
     }
 
     @Transactional(readOnly = true)

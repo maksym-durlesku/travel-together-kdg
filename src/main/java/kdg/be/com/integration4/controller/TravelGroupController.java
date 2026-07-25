@@ -27,20 +27,18 @@ public class TravelGroupController {
     private final ActivityService activityService;
     private final AuthenticatedUserService authenticatedUserService;
     private final TravelGroupMessageService messageService;
-    private final RouteService routeService;
     private final AuthorizationService authorizationService;
 
     public TravelGroupController(TravelGroupService travelGroupService,
                                  ActivityService activityService,
                                  AuthenticatedUserService authenticatedUserService,
                                  TravelGroupMessageService messageService,
-                                 RouteService routeService, AuthorizationService authorizationService) {
+                                 AuthorizationService authorizationService) {
 
         this.travelGroupService = travelGroupService;
         this.activityService = activityService;
         this.authenticatedUserService = authenticatedUserService;
         this.messageService = messageService;
-        this.routeService = routeService;
         this.authorizationService = authorizationService;
     }
 

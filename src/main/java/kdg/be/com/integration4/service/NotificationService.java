@@ -66,14 +66,6 @@ public class NotificationService {
     }
 
     @Transactional(readOnly = true)
-    public List<Notification> getLastUnreadNotifications(Long userId) {
-        return notificationRepository.findUnreadByUserId(userId)
-                .stream()
-                .limit(5)
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
     public long getUnreadCount(Long userId) {
         return notificationRepository.countUnreadByUserId(userId);
     }

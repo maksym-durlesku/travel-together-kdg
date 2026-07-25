@@ -16,14 +16,11 @@ import java.util.Map;
 @RequestMapping("/api/notifications")
 public class NotificationApiController {
     private final NotificationService notificationService;
-    private final AuthenticatedUserService authenticatedUserService;
     private final NotificationMapper notificationMapper;
 
     public NotificationApiController(NotificationService notificationService,
-                                      AuthenticatedUserService authenticatedUserService,
                                       NotificationMapper notificationMapper) {
         this.notificationService = notificationService;
-        this.authenticatedUserService = authenticatedUserService;
         this.notificationMapper = notificationMapper;
     }
 
