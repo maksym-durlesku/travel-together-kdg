@@ -114,9 +114,7 @@ public class GoogleMapsService {
         return transitSteps;
     }
 
-    private TransitStepDto parseTransitStep(
-            GoogleStepDto step
-    ) {
+    private TransitStepDto parseTransitStep(GoogleStepDto step) {
         GoogleTransitDetailsDto transit =
                 step.transitDetails();
 
