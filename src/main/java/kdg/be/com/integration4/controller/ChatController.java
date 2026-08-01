@@ -7,6 +7,7 @@ import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.service.ChatService;
 import kdg.be.com.integration4.service.MessageService;
 import kdg.be.com.integration4.service.UserService;
+import kdg.be.com.integration4.service.dto.ChatPageDto;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -18,9 +19,6 @@ import java.util.List;
 @Controller
 @RequestMapping("/chats")
 public class ChatController {
-
-    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
-
     private final ChatService chatService;
     private final MessageService messageService;
     private final UserService userService;
@@ -43,22 +41,13 @@ public class ChatController {
     @Transactional(readOnly = true)
     public String getChat(@PathVariable Long chatId, Model model) {
         User currentUser = userService.getCurrentUser();
-        Chat chat = chatService.getChatForCurrentUser(chatId);
-        User selectedUser = chatService.getOtherUser(chat, currentUser);
-        List<Message> messages = messageService.getMessagesForChat(chatId);
 
-        model.addAttribute("chatId", chat.getId());
-        model.addAttribute("currentUser", currentUser);
-        model.addAttribute("selectedUser", selectedUser);
-        model.addAttribute("messages", messages.stream()
-                .map(message -> new ChatMessageViewModel(
-                        message.getId(),
-                        message.getSender().getId(),
-                        message.getSender().getFirstName() + " " + message.getSender().getLastName(),
-                        message.getContent(),
-                        message.getSentAt().format(TIME_FORMATTER)
-                ))
-                .toList());
+        ChatPageDto chatPage = chatService.getChatPageData(chatId, currentUser.getId());
+
+        model.addAttribute("chatId", chatPage.chatId());
+        model.addAttribute("currentUser", chatPage.currentUser());
+        model.addAttribute("selectedUser", chatPage.selectedUser());
+        model.addAttribute("messages", chatPage.messages());
 
         return "chat/chat";
     }
@@ -92,7 +81,6 @@ public class ChatController {
         User currentUser = userService.getCurrentUser();
         Chat chat = chatService.getChatForCurrentUser(id);
 
-        messageService.deleteMessagesByChatId(chat.getId());
         chatService.deleteChat(chat, currentUser);
 
         return "redirect:/chats";

@@ -9,6 +9,7 @@ import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.repository.*;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import kdg.be.com.integration4.service.dto.TravelGroupDetailsDto;
 import kdg.be.com.integration4.webapi.dto.travelGroup.SharedLocationDto;
 import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupMembershipDto;
 import kdg.be.com.integration4.webapi.dto.users.MemberDto;
@@ -527,5 +528,36 @@ public class TravelGroupService {
                         m.getLocationSharedAt()
                 ))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public TravelGroupDetailsDto getTravelGroupDetails(Long travelGroupId, User currentUser) {
+
+        TravelGroup group = travelGroupRepository.findByIdWithDetails(travelGroupId)
+                .orElseThrow(() -> new ResourceNotFoundException("Travel group not found."));
+
+        if (group.getRoute() != null) {
+            group.getRoute().getLocationList().size();
+            group.getRoute().getTransportTypeList().size();
+            group.getRoute().getTimeList().size();
+            group.getRoute().getTransitSteps().size();
+        }
+
+        List<TravelGroupMember> members = travelGroupMemberRepository.findAllByTravelGroupIdWithUser(travelGroupId);
+
+        boolean canModify = currentUser.getUserRole() == UserRole.SUPER_ADMIN
+                || currentUser.getUserRole() == UserRole.ADMIN
+                || (group.getCreator() != null && group.getCreator().getId().equals(currentUser.getId()));
+
+        boolean isMember = members.stream()
+                .anyMatch(m -> m.getUser() != null && currentUser.getId().equals(m.getUser().getId()));
+
+        List<Activity> activities = activityRepository.findAll();
+
+        List<TravelGroupMessage> messages = isMember
+                ? travelGroupMessageRepository.findByTravelGroupOrderBySentAt(group)
+                : null;
+
+        return new TravelGroupDetailsDto(group, members, canModify, isMember, activities, messages);
     }
 }

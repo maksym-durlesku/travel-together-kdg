@@ -9,6 +9,7 @@ import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.repository.*;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import kdg.be.com.integration4.service.dto.ProfilePageDto;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -122,5 +123,20 @@ public class UserService {
             return userRepository.findAllByOrderByIdAsc();
         }
         return userRepository.searchByName(query);
+    }
+
+    @Transactional(readOnly = true)
+    public ProfilePageDto getOwnProfileData(Long userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+
+        List<TravelGroupMember> memberships = travelGroupMemberRepository.findAllByUserIdWithTravelGroup(userId);
+        boolean hasMemberships = !memberships.isEmpty();
+
+        List<TravelGroup> createdGroups = travelGroupRepository.findAllByCreatorIdWithDetails(userId);
+        List<Activity> createdActivities = activityRepository.findAllByCreatorId(userId);
+
+        return new ProfilePageDto(user, memberships, hasMemberships, createdGroups, createdActivities);
     }
 }

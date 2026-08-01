@@ -16,6 +16,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             order by m.sentAt asc, m.id asc
             """)
     List<Message> findAllByChatIdOrderBySentAtAsc(Long chatId);
+    List<Message> findByChatIdOrderBySentAtAsc(Long chatId);
 
     void deleteByChat_Id(Long chatId);
 }

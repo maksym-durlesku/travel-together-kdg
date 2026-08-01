@@ -2,6 +2,7 @@ package kdg.be.com.integration4.repository;
 
 import kdg.be.com.integration4.domain.Chat;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
@@ -33,5 +34,7 @@ public interface ChatRepository extends JpaRepository<Chat, Long> {
 """)
     List<Chat> findAllUserChats(Long userId);
 
-
+    @Modifying(clearAutomatically = true)
+    @Query("delete from Chat c where c.id = :chatId")
+    void deleteChatById(Long chatId);
 }

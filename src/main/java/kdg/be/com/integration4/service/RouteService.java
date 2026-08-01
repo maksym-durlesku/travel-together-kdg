@@ -107,8 +107,6 @@ public class RouteService {
 
             return routeRepository.save(route);
 
-        } catch (ExternalServiceException e) {
-            throw e;
         } catch (RestClientException e) {
             throw new ExternalServiceException("Could not reach Google Maps API: " + e.getMessage());
         } catch (NumberFormatException e) {

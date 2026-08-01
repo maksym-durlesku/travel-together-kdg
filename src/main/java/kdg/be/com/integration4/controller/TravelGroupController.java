@@ -13,33 +13,31 @@ import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.service.RouteService;
 import kdg.be.com.integration4.service.TravelGroupMessageService;
 import kdg.be.com.integration4.service.TravelGroupService;
+import kdg.be.com.integration4.service.dto.TravelGroupDetailsDto;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Controller
 @RequestMapping("/travel-groups")
 public class TravelGroupController {
-
     private final TravelGroupService travelGroupService;
     private final ActivityService activityService;
     private final AuthenticatedUserService authenticatedUserService;
     private final TravelGroupMessageService messageService;
-    private final AuthorizationService authorizationService;
 
     public TravelGroupController(TravelGroupService travelGroupService,
                                  ActivityService activityService,
                                  AuthenticatedUserService authenticatedUserService,
-                                 TravelGroupMessageService messageService,
-                                 AuthorizationService authorizationService) {
+                                 TravelGroupMessageService messageService) {
 
         this.travelGroupService = travelGroupService;
         this.activityService = activityService;
         this.authenticatedUserService = authenticatedUserService;
         this.messageService = messageService;
-        this.authorizationService = authorizationService;
     }
 
     @GetMapping
@@ -92,69 +90,34 @@ public class TravelGroupController {
     @GetMapping("/{id}")
     public String getTravelGroup(@PathVariable Long id, Model model) {
 
-        TravelGroup travelGroup = travelGroupService.getTravelGroupById(id);
-        List<TravelGroupMember> members = travelGroupService.getMembers(id);
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        TravelGroupDetailsDto details = travelGroupService.getTravelGroupDetails(id, currentUser);
+        TravelGroup travelGroup = details.travelGroup();
 
         Route route = travelGroup.getRoute();
         if (route != null) {
             addRouteAttributes(model, route);
         }
 
-        User currentUser = authenticatedUserService.getCurrentUser();
-        Long currentUserId = currentUser.getId();
-
-        boolean canModify =
-                authorizationService.canModifyTravelGroup(currentUser, travelGroup);
-
         model.addAttribute("travelGroupId", travelGroup.getId());
         model.addAttribute("transportType", travelGroup.getTransportType());
         model.addAttribute("transportTypes", TransportType.values());
+        model.addAttribute("transportTypeLabel", formatTransportType(travelGroup.getTransportType()));
+        model.addAttribute("createdAtDisplay", travelGroup.getCreatedAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+        model.addAttribute("memberCount", details.members().size());
+        model.addAttribute("activityTitle", travelGroup.getActivity() != null ? travelGroup.getActivity().getTitle() : null);
+        model.addAttribute("activityId", travelGroup.getActivity() != null ? travelGroup.getActivity().getId() : null);
+        model.addAttribute("activities", details.activities());
+        model.addAttribute("members", details.members());
+        model.addAttribute("isMember", details.isMember());
+        model.addAttribute("canModify", details.canModify());
 
-        model.addAttribute(
-                "transportTypeLabel",
-                formatTransportType(travelGroup.getTransportType())
-        );
-
-        model.addAttribute(
-                "createdAtDisplay",
-                travelGroup.getCreatedAt()
-                        .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
-        );
-
-        model.addAttribute("memberCount", members.size());
-
-        model.addAttribute(
-                "activityTitle",
-                travelGroup.getActivity() != null
-                        ? travelGroup.getActivity().getTitle()
-                        : null
-        );
-
-        model.addAttribute(
-                "activityId",
-                travelGroup.getActivity() != null
-                        ? travelGroup.getActivity().getId()
-                        : null
-        );
-
-        model.addAttribute("activities", activityService.getAllActivities());
-        model.addAttribute("members", members);
-
-        boolean isMember = members.stream()
-                .anyMatch(m -> m.getUser() != null
-                        && currentUserId.equals(m.getUser().getId()));
-
-        model.addAttribute("isMember", isMember);
-        model.addAttribute("canModify", canModify);
-
-        if (isMember) {
-            model.addAttribute(
-                    "messages",
-                    messageService.getMessages(id)
-            );
+        if (details.isMember()) {
+            model.addAttribute("messages", details.messages());
         }
 
-        model.addAttribute("currentUserId", currentUserId);
+        model.addAttribute("currentUserId", currentUser.getId());
 
         return "travel-groups/travel-group-details";
     }
@@ -162,8 +125,7 @@ public class TravelGroupController {
     @GetMapping("/{id}/chat")
     public String getTravelGroupChat(@PathVariable Long id, Model model) {
 
-        boolean isMember =
-                travelGroupService.isCurrentUserMember(id);
+        boolean isMember = travelGroupService.isCurrentUserMember(id);
 
         if (!isMember) {
             return "redirect:/travel-groups/" + id;
@@ -171,17 +133,11 @@ public class TravelGroupController {
 
         model.addAttribute("travelGroupId", id);
 
-        model.addAttribute(
-                "messages",
-                messageService.getMessages(id)
-        );
+        model.addAttribute("messages", messageService.getMessages(id));
 
         User currentUser = authenticatedUserService.getCurrentUser();
 
-        model.addAttribute(
-                "currentUserId",
-                currentUser.getId()
-        );
+        model.addAttribute("currentUserId", currentUser.getId());
 
         return "travel-groups/travel-group-chat";
     }
@@ -198,20 +154,11 @@ public class TravelGroupController {
         model.addAttribute("distanceKm", route.getDistanceKm());
         model.addAttribute("savedEmissionKg", route.getSavedEmissionKg());
 
-        model.addAttribute(
-                "encodedPolyline",
-                route.getEncodedPolyline()
-        );
+        model.addAttribute("encodedPolyline", route.getEncodedPolyline());
 
-        model.addAttribute(
-                "duration",
-                route.getDuration()
-        );
+        model.addAttribute("duration", route.getDuration());
 
-        model.addAttribute(
-                "transitSteps",
-                route.getTransitSteps()
-        );
+        model.addAttribute("transitSteps", route.getTransitSteps());
 
         model.addAttribute(
                 "fromLocation",

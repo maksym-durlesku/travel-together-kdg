@@ -9,6 +9,7 @@ import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.service.FriendService;
 import kdg.be.com.integration4.service.TravelGroupService;
 import kdg.be.com.integration4.service.UserService;
+import kdg.be.com.integration4.service.dto.ProfilePageDto;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,38 +19,26 @@ import java.util.List;
 
 @Controller
 public class ProfileController {
-
     private final UserService userService;
-    private final TravelGroupService travelGroupService;
-    private final ActivityService activityService;
     private final FriendService friendService;
 
     public ProfileController(UserService userService,
-                             TravelGroupService travelGroupService,
-                             ActivityService activityService,
                              FriendService friendService) {
         this.userService = userService;
-        this.travelGroupService = travelGroupService;
-        this.activityService = activityService;
         this.friendService = friendService;
     }
 
     @GetMapping("/profile")
     public String profile(Model model) {
         User currentUser = userService.getCurrentUser();
-        Long userId = currentUser.getId();
 
-        List<TravelGroupMember> memberships = userService.getCurrentUserTravelGroups();
-        boolean hasMemberships = memberships != null && !memberships.isEmpty();
+        ProfilePageDto profile = userService.getOwnProfileData(currentUser.getId());
 
-        List<TravelGroup> createdGroups = travelGroupService.getGroupsCreatedByUser(userId);
-        List<Activity> createdActivities = activityService.getActivitiesCreatedByUser(userId);
-
-        model.addAttribute("user", currentUser);
-        model.addAttribute("memberships", memberships);
-        model.addAttribute("hasMemberships", hasMemberships);
-        model.addAttribute("createdGroups", createdGroups);
-        model.addAttribute("createdActivities", createdActivities);
+        model.addAttribute("user", profile.user());
+        model.addAttribute("memberships", profile.memberships());
+        model.addAttribute("hasMemberships", profile.hasMemberships());
+        model.addAttribute("createdGroups", profile.createdGroups());
+        model.addAttribute("createdActivities", profile.createdActivities());
         model.addAttribute("profileTitle", "My Information");
         model.addAttribute("isOwnProfile", true);
 

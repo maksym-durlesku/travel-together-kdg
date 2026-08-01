@@ -3,34 +3,41 @@ package kdg.be.com.integration4.service;
 import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
 import kdg.be.com.integration4.controller.exceptions.UnauthorizedActionException;
 import kdg.be.com.integration4.controller.exceptions.ValidationException;
+import kdg.be.com.integration4.controller.viewmodel.ChatMessageViewModel;
 import kdg.be.com.integration4.domain.Chat;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.repository.ChatRepository;
 import kdg.be.com.integration4.repository.FriendRepository;
+import kdg.be.com.integration4.repository.MessageRepository;
 import kdg.be.com.integration4.repository.UserRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import kdg.be.com.integration4.service.dto.ChatPageDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
 public class ChatService {
-
     private final ChatRepository chatRepository;
     private final AuthenticatedUserService authenticatedUserService;
     private final FriendRepository friendRepository;
     private final UserRepository userRepository;
+    private final MessageRepository messageRepository;
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
     public ChatService(ChatRepository chatRepository,
                        AuthenticatedUserService authenticatedUserService,
                        FriendRepository friendRepository,
-                       UserRepository userRepository) {
+                       UserRepository userRepository,
+                       MessageRepository messageRepository) {
         this.chatRepository = chatRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.friendRepository = friendRepository;
         this.userRepository = userRepository;
+        this.messageRepository = messageRepository;
     }
 
     @Transactional
@@ -91,6 +98,34 @@ public class ChatService {
             throw new UnauthorizedActionException("You cannot delete this chat.");
         }
 
-        chatRepository.delete(chat);
+        chatRepository.deleteChatById(chat.getId());
+    }
+
+    @Transactional(readOnly = true)
+    public ChatPageDto getChatPageData(Long chatId, Long currentUserId) {
+
+        Chat chat = chatRepository.findByIdAndParticipantId(chatId, currentUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("Chat not found."));
+
+        User currentUser = chat.getUserOne().getId().equals(currentUserId)
+                ? chat.getUserOne()
+                : chat.getUserTwo();
+
+        User selectedUser = chat.getUserOne().getId().equals(currentUserId)
+                ? chat.getUserTwo()
+                : chat.getUserOne();
+
+        List<ChatMessageViewModel> messages = messageRepository
+                .findByChatIdOrderBySentAtAsc(chatId).stream()
+                .map(message -> new ChatMessageViewModel(
+                        message.getId(),
+                        message.getSender().getId(),
+                        message.getSender().getFirstName() + " " + message.getSender().getLastName(),
+                        message.getContent(),
+                        message.getSentAt().format(TIME_FORMATTER)
+                ))
+                .toList();
+
+        return new ChatPageDto(chat.getId(), currentUser, selectedUser, messages);
     }
 }

@@ -15,50 +15,25 @@ import java.util.List;
 @Controller
 @RequestMapping("/friends")
 public class FriendController {
-
     private final FriendService friendService;
-    private final NotificationService notificationService;
     private final UserService userService;
 
     public FriendController(FriendService friendService,
-                            NotificationService notificationService,
                             UserService userService) {
         this.friendService = friendService;
-        this.notificationService = notificationService;
         this.userService = userService;
     }
 
     @PostMapping("/request/{userId}")
     public String sendRequest(@PathVariable Long userId) {
-        Friend friend = friendService.sendFriendRequest(userId);
-
-        notificationService.createNotification(
-                friend.getReceiver(),
-                friend.getSender().getFirstName() + " sent you a friend request",
-                NotificationType.FRIEND_REQUEST,
-                "/profile/" + friend.getSender().getId()
-        );
-
+        friendService.sendFriendRequest(userId);
         return "redirect:/users";
     }
 
     @PostMapping("/accept/{friendId}")
     public String accept(@PathVariable Long friendId) {
-        try {
-            Friend friend = friendService.acceptRequest(friendId);
-
-            notificationService.createNotification(
-                    friend.getSender(),
-                    friend.getReceiver().getFirstName() + " accepted your friend request",
-                    NotificationType.FRIEND_ACCEPTED,
-                    "/profile/" + friend.getReceiver().getId()
-            );
-
-            return "redirect:/friends";
-
-        } catch (Exception e) {
-            return "redirect:/profile";
-        }
+        friendService.acceptRequest(friendId);
+        return "redirect:/friends";
     }
 
     @PostMapping("/decline/{friendId}")

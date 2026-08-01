@@ -6,10 +6,12 @@ import kdg.be.com.integration4.controller.exceptions.UnauthorizedActionException
 import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.Friend;
 import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.domain.enums.RelationshipStatus;
 import kdg.be.com.integration4.repository.FriendRepository;
 import kdg.be.com.integration4.repository.UserRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import org.aspectj.weaver.ast.Not;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,13 +26,16 @@ public class FriendService {
     private final FriendRepository friendRepository;
     private final UserRepository userRepository;
     private final AuthenticatedUserService authenticatedUserService;
+    private final NotificationService notificationService;
 
     public FriendService(FriendRepository friendRepository,
                          UserRepository userRepository,
-                         AuthenticatedUserService authenticatedUserService) {
+                         AuthenticatedUserService authenticatedUserService,
+                         NotificationService notificationService) {
         this.friendRepository = friendRepository;
         this.userRepository = userRepository;
         this.authenticatedUserService = authenticatedUserService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -53,11 +58,20 @@ public class FriendService {
         friend.setRelationshipStatus(RelationshipStatus.PENDING);
         friend.setCreatedAt(LocalDateTime.now());
 
-        return friendRepository.save(friend);
+        Friend savedFriend = friendRepository.save(friend);
+
+        notificationService.createNotification(
+                receiver,
+                sender.getFirstName() + " sent you a friend request",
+                NotificationType.FRIEND_REQUEST,
+                "/profile/" + sender.getId()
+        );
+
+        return savedFriend;
     }
 
     @Transactional
-    public Friend acceptRequest(Long friendId) {
+    public void acceptRequest(Long friendId) {
         User currentUser = authenticatedUserService.getCurrentUser();
 
         Friend friend = friendRepository.findById(friendId)
@@ -69,7 +83,14 @@ public class FriendService {
 
         friend.setRelationshipStatus(RelationshipStatus.ACCEPTED);
 
-        return friendRepository.save(friend);
+        friendRepository.save(friend);
+
+        notificationService.createNotification(
+                friend.getSender(),
+                currentUser.getFirstName() + " accepted your friend request",
+                NotificationType.FRIEND_ACCEPTED,
+                "/profile/" + currentUser.getId()
+        );
     }
 
     @Transactional
