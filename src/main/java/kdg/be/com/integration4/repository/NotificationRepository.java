@@ -8,7 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-public interface NotificationRepository extends JpaRepository<Notification, Long> {
+public interface NotificationRepository
+        extends JpaRepository<Notification, Long> {
 
     @Query("""
         select n
@@ -18,7 +19,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     """)
     List<Notification> findAllByUserId(Long userId);
 
-
     @Query("""
         select count(n)
         from Notification n
@@ -26,7 +26,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
           and n.isRead = false
     """)
     long countUnreadByUserId(Long userId);
-
 
     @Query("""
         select n
@@ -37,20 +36,11 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     """)
     List<Notification> findUnreadByUserId(Long userId);
 
-
     @Transactional
     @Modifying
     @Query("""
-    delete from Notification n
-    where n.user.id = :userId
-      and n.notificationType = 'MESSAGE'
-      and n.link = :link
-      and n.isRead = false
-""")
-    void deleteUnreadMessageNotificationsForLink(Long userId, String link);
-
-    @Transactional
-    @Modifying
-    @Query("delete from Notification n where n.user.id = :userId")
+        delete from Notification n
+        where n.user.id = :userId
+    """)
     void deleteAllNotificationsByUserId(Long userId);
 }

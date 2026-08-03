@@ -27,26 +27,38 @@ function scrollMessagesToBottom() {
         return;
     }
 
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    messagesContainer.scrollTop =
+        messagesContainer.scrollHeight;
 }
 
 function removeEmptyMessage() {
-    const emptyMessage = messagesContainer?.querySelector('.chat-empty');
+    const emptyMessage =
+        messagesContainer?.querySelector('.chat-empty');
+
     emptyMessage?.remove();
 }
 
 function formatTime(date) {
-    const d = new Date(date);
+    const parsedDate = new Date(date);
 
-    return d.getHours().toString().padStart(2, '0') + ':' +
-        d.getMinutes().toString().padStart(2, '0');
+    return parsedDate.getHours()
+            .toString()
+            .padStart(2, '0')
+        + ':'
+        + parsedDate.getMinutes()
+            .toString()
+            .padStart(2, '0');
 }
 
 function renderMessage(message) {
-    const isOwn = Number(message.senderId) === CURRENT_USER_ID;
+    const isOwn =
+        Number(message.senderId) === CURRENT_USER_ID;
 
     const wrapper = document.createElement('div');
-    wrapper.className = `message-row ${isOwn ? 'own-message' : 'other-message'}`;
+    wrapper.className =
+        `message-row ${
+            isOwn ? 'own-message' : 'other-message'
+        }`;
 
     const bubble = document.createElement('div');
     bubble.className = 'message-bubble';
@@ -55,6 +67,7 @@ function renderMessage(message) {
         const sender = document.createElement('div');
         sender.className = 'message-sender';
         sender.textContent = message.senderName;
+
         bubble.appendChild(sender);
     }
 
@@ -81,13 +94,17 @@ function renderMessages(messages) {
     if (!messages || messages.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'chat-empty';
-        empty.textContent = 'No messages yet. Start the conversation.';
+        empty.textContent =
+            'No messages yet. Start the conversation.';
+
         messagesContainer.appendChild(empty);
         return;
     }
 
     messages.forEach(message => {
-        messagesContainer.appendChild(renderMessage(message));
+        messagesContainer.appendChild(
+            renderMessage(message)
+        );
     });
 
     if (shouldScroll) {
@@ -96,7 +113,9 @@ function renderMessages(messages) {
 }
 
 async function loadMessages() {
-    const response = await fetch(`/api/chats/${chatId}/messages`);
+    const response = await fetch(
+        `/api/chats/${chatId}/messages`
+    );
 
     if (!response.ok) {
         return;
@@ -116,20 +135,27 @@ async function sendMessage() {
     sendBtn.disabled = true;
 
     try {
-        const response = await fetch(`/api/chats/${chatId}/messages`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'text/plain',
-                [csrfHeaderName]: csrfToken
-            },
-            body: content
-        });
+        const response = await fetch(
+            `/api/chats/${chatId}/messages`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'text/plain',
+                    [csrfHeaderName]: csrfToken
+                },
+                body: content
+            }
+        );
 
         if (response.ok) {
             const message = await response.json();
 
             removeEmptyMessage();
-            messagesContainer.appendChild(renderMessage(message));
+
+            messagesContainer.appendChild(
+                renderMessage(message)
+            );
+
             scrollMessagesToBottom();
 
             input.value = '';
@@ -145,7 +171,7 @@ async function sendMessage() {
     }
 }
 
-form?.addEventListener('submit', async (event) => {
+form?.addEventListener('submit', async event => {
     event.preventDefault();
     await sendMessage();
 });
@@ -156,20 +182,3 @@ window.addEventListener('load', async () => {
 });
 
 setInterval(loadMessages, 3000);
-
-// Add at the bottom of chat.js
-document.addEventListener('DOMContentLoaded', () => {
-    if (chatId) fetch(`/api/presence/chat/${chatId}`, { method: 'POST' });
-});
-
-// With this — runs immediately since module loads after DOM is ready:
-if (chatId) {
-    fetch(`/api/presence/chat/${chatId}`, {
-        method: 'POST',
-        headers: { [csrfHeaderName]: csrfToken }
-    });
-}
-
-window.addEventListener('beforeunload', () => {
-    navigator.sendBeacon(`/api/presence/leave?_csrf=${csrfToken}`);
-});

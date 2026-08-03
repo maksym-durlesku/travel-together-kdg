@@ -13,7 +13,6 @@ import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
 import kdg.be.com.integration4.repository.TravelGroupMessageRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
-import kdg.be.com.integration4.util.ActiveChatTracker;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,31 +27,32 @@ public class TravelGroupMessageService {
     private final TravelGroupMemberRepository memberRepository;
     private final AuthenticatedUserService authenticatedUserService;
     private final NotificationRepository notificationRepository;
-    private final ActiveChatTracker activeChatTracker;
 
-    public TravelGroupMessageService(TravelGroupMessageRepository messageRepository,
-                                     TravelGroupRepository travelGroupRepository,
-                                     AuthenticatedUserService authenticatedUserService,
-                                     TravelGroupMemberRepository memberRepository,
-                                     NotificationRepository notificationRepository,
-                                     ActiveChatTracker activeChatTracker) {
+    public TravelGroupMessageService(
+            TravelGroupMessageRepository messageRepository,
+            TravelGroupRepository travelGroupRepository,
+            AuthenticatedUserService authenticatedUserService,
+            TravelGroupMemberRepository memberRepository,
+            NotificationRepository notificationRepository
+    ) {
         this.messageRepository = messageRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.memberRepository = memberRepository;
         this.notificationRepository = notificationRepository;
-        this.activeChatTracker = activeChatTracker;
     }
 
     @Transactional(readOnly = true)
     public List<TravelGroupMessage> getMessages(Long groupId) {
         TravelGroup group = travelGroupRepository.findById(groupId)
-                .orElseThrow(() -> new ResourceNotFoundException("Group not found."));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Group not found."));
 
         User currentUser = authenticatedUserService.getCurrentUser();
 
         boolean isMember = memberRepository.isUserInGroup(
-                currentUser.getId(), groupId
+                currentUser.getId(),
+                groupId
         );
 
         if (!isMember) {
@@ -63,19 +63,25 @@ public class TravelGroupMessageService {
     }
 
     @Transactional
-    public TravelGroupMessage sendMessageAndReturn(Long groupId, String content) {
+    public TravelGroupMessage sendMessageAndReturn(
+            Long groupId,
+            String content
+    ) {
         User currentUser = authenticatedUserService.getCurrentUser();
 
         boolean isMember = memberRepository.isUserInGroup(
-                currentUser.getId(), groupId
+                currentUser.getId(),
+                groupId
         );
 
         if (!isMember) {
             throw new UnauthorizedActionException("Access denied.");
         }
 
-        TravelGroup group = travelGroupRepository.findByIdWithDetails(groupId)
-                .orElseThrow(() -> new ResourceNotFoundException("Group not found."));
+        TravelGroup group = travelGroupRepository
+                .findByIdWithDetails(groupId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Group not found."));
 
         if (content == null || content.isBlank()) {
             throw new ValidationException("Message cannot be empty.");
@@ -87,14 +93,18 @@ public class TravelGroupMessageService {
         message.setContent(content.trim());
         message.setSentAt(LocalDateTime.now());
 
-        TravelGroupMessage savedMessage = messageRepository.save(message);
+        TravelGroupMessage savedMessage =
+                messageRepository.save(message);
 
         notifyOtherGroupMembersAboutMessage(group, currentUser);
 
         return savedMessage;
     }
 
-    private void notifyOtherGroupMembersAboutMessage(TravelGroup group, User sender) {
+    private void notifyOtherGroupMembersAboutMessage(
+            TravelGroup group,
+            User sender
+    ) {
         String senderName = getFullName(sender);
         String groupName = getGroupName(group);
         String link = "/travel-groups/" + group.getId() + "/chat";
@@ -102,18 +112,26 @@ public class TravelGroupMessageService {
         memberRepository.findAllByTravelGroupIdWithUser(group.getId())
                 .stream()
                 .map(member -> member.getUser())
-                .filter(user -> user != null && user.getId() != null)
-                .filter(user -> !user.getId().equals(sender.getId()))
-                .filter(user -> !activeChatTracker.isViewingGroupChat(user.getId(), group.getId()))
+                .filter(user ->
+                        user != null && user.getId() != null)
+                .filter(user ->
+                        !user.getId().equals(sender.getId()))
                 .forEach(user -> {
-
                     Notification notification = new Notification();
                     notification.setUser(user);
-                    notification.setContent(senderName + " sent a new message in " + groupName + ".");
-                    notification.setNotificationType(NotificationType.MESSAGE);
+                    notification.setContent(
+                            senderName
+                                    + " sent a new message in "
+                                    + groupName
+                                    + "."
+                    );
+                    notification.setNotificationType(
+                            NotificationType.MESSAGE
+                    );
                     notification.setLink(link);
                     notification.setReceivedAt(LocalDateTime.now());
                     notification.setRead(false);
+
                     notificationRepository.save(notification);
                 });
     }
@@ -129,12 +147,18 @@ public class TravelGroupMessageService {
     }
 
     private String getFullName(User user) {
-        String firstName = user.getFirstName() == null ? "" : user.getFirstName();
-        String lastName = user.getLastName() == null ? "" : user.getLastName();
+        String firstName =
+                user.getFirstName() == null ? "" : user.getFirstName();
+
+        String lastName =
+                user.getLastName() == null ? "" : user.getLastName();
+
         String fullName = (firstName + " " + lastName).trim();
 
         if (fullName.isBlank()) {
-            return user.getEmail() == null ? "Someone" : user.getEmail();
+            return user.getEmail() == null
+                    ? "Someone"
+                    : user.getEmail();
         }
 
         return fullName;

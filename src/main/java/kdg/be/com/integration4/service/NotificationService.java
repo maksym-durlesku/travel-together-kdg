@@ -23,15 +23,23 @@ public class NotificationService {
     private final AuthenticatedUserService authenticatedUserService;
     private final NotificationDtoMapper mapper;
 
-    public NotificationService(NotificationRepository notificationRepository,
-                               AuthenticatedUserService authenticatedUserService, NotificationDtoMapper mapper) {
+    public NotificationService(
+            NotificationRepository notificationRepository,
+            AuthenticatedUserService authenticatedUserService,
+            NotificationDtoMapper mapper
+    ) {
         this.notificationRepository = notificationRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.mapper = mapper;
     }
 
     @Transactional
-    public void createNotification(User user, String content, NotificationType type, String link) {
+    public void createNotification(
+            User user,
+            String content,
+            NotificationType type,
+            String link
+    ) {
         Notification notification = new Notification();
         notification.setUser(user);
         notification.setContent(content);
@@ -46,12 +54,19 @@ public class NotificationService {
     @Transactional(readOnly = true)
     public Notification getUserNotification(Long id) {
         Notification notification = notificationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Notification not found."));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Notification not found."
+                        ));
 
-        User currentUser = authenticatedUserService.getCurrentUser();
+        User currentUser =
+                authenticatedUserService.getCurrentUser();
 
-        if (!notification.getUser().getId().equals(currentUser.getId())) {
-            throw new UnauthorizedActionException("Not your notification.");
+        if (!notification.getUser().getId()
+                .equals(currentUser.getId())) {
+            throw new UnauthorizedActionException(
+                    "Not your notification."
+            );
         }
 
         return notification;
@@ -72,7 +87,9 @@ public class NotificationService {
 
     @Transactional(readOnly = true)
     public NotificationSummaryDto getNavbarNotifications(Long userId) {
-        List<Notification> unread = notificationRepository.findUnreadByUserId(userId);
+        List<Notification> unread =
+                notificationRepository.findUnreadByUserId(userId);
+
         return new NotificationSummaryDto(
                 (long) unread.size(),
                 unread.stream().limit(5).toList()
@@ -80,25 +97,35 @@ public class NotificationService {
     }
 
     @Transactional(readOnly = true)
-    public NotificationSummaryDto getNavbarNotificationsForCurrentUser() {
-        User currentUser = authenticatedUserService.getCurrentUser();
+    public NotificationSummaryDto
+    getNavbarNotificationsForCurrentUser() {
+        User currentUser =
+                authenticatedUserService.getCurrentUser();
+
         return getNavbarNotifications(currentUser.getId());
     }
 
     @Transactional
     public void markAsRead(Long notificationId) {
-        Notification notification = notificationRepository.findById(notificationId)
-                .orElseThrow(() -> new ResourceNotFoundException("Notification not found."));
+        Notification notification =
+                notificationRepository.findById(notificationId)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException(
+                                        "Notification not found."
+                                ));
 
         notification.setRead(true);
     }
 
     @Transactional
     public void markAllAsRead() {
-        User currentUser = authenticatedUserService.getCurrentUser();
+        User currentUser =
+                authenticatedUserService.getCurrentUser();
 
         List<Notification> notifications =
-                notificationRepository.findAllByUserId(currentUser.getId());
+                notificationRepository.findAllByUserId(
+                        currentUser.getId()
+                );
 
         for (Notification notification : notifications) {
             notification.setRead(true);
@@ -107,25 +134,33 @@ public class NotificationService {
 
     @Transactional
     public void deleteNotification(Long id) {
-        Notification notification = notificationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Notification not found."));
+        Notification notification =
+                notificationRepository.findById(id)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException(
+                                        "Notification not found."
+                                ));
 
-        User currentUser = authenticatedUserService.getCurrentUser();
+        User currentUser =
+                authenticatedUserService.getCurrentUser();
 
-        if (!notification.getUser().getId().equals(currentUser.getId())) {
-            throw new UnauthorizedActionException("Not your notification.");
+        if (!notification.getUser().getId()
+                .equals(currentUser.getId())) {
+            throw new UnauthorizedActionException(
+                    "Not your notification."
+            );
         }
 
         notificationRepository.delete(notification);
     }
 
-    public void deleteUnreadMessageNotificationsForLink(Long userId, String link) {
-        notificationRepository.deleteUnreadMessageNotificationsForLink(userId, link);
-    }
-
     @Transactional
     public void deleteAllNotifications() {
-        User currentUser = authenticatedUserService.getCurrentUser();
-        notificationRepository.deleteAllNotificationsByUserId(currentUser.getId());
+        User currentUser =
+                authenticatedUserService.getCurrentUser();
+
+        notificationRepository.deleteAllNotificationsByUserId(
+                currentUser.getId()
+        );
     }
 }
