@@ -7,11 +7,14 @@ import kdg.be.com.integration4.service.AdminAnalyticsService;
 import kdg.be.com.integration4.service.ReportService;
 import kdg.be.com.integration4.service.UserService;
 import kdg.be.com.integration4.webapi.dto.activity.ModeratorActivityDto;
+import kdg.be.com.integration4.webapi.dto.activity.ModeratorActivityMapper;
 import kdg.be.com.integration4.webapi.dto.analytics.AdminAnalyticsDto;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2OverTimeDto;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2PerActivityDto;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2PerUserDto;
 import kdg.be.com.integration4.webapi.dto.users.AdminActionDto;
+import kdg.be.com.integration4.webapi.dto.users.AdminRoleUpdateDto;
+import kdg.be.com.integration4.webapi.dto.users.ReportStatusUpdateDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -26,21 +29,23 @@ public class AdminApiController {
     private final ReportService reportService;
     private final AdminAnalyticsService adminAnalyticsService;
     private final ActivityService activityService;
+    private final ModeratorActivityMapper moderatorActivityMapper;
 
     public AdminApiController(UserService userService,
                               ReportService reportService,
                               AdminAnalyticsService adminAnalyticsService,
-                              ActivityService activityService) {
+                              ActivityService activityService,
+                              ModeratorActivityMapper moderatorActivityMapper) {
         this.userService = userService;
         this.reportService = reportService;
         this.adminAnalyticsService = adminAnalyticsService;
         this.activityService = activityService;
+        this.moderatorActivityMapper = moderatorActivityMapper;
     }
 
     @PatchMapping("/users/{id}/role")
-    public ResponseEntity<AdminActionDto> changeRole(@PathVariable Long id,
-                                                     @RequestBody String role) {
-        userService.changeUserRole(id, UserRole.valueOf(role));
+    public ResponseEntity<AdminActionDto> changeRole(@PathVariable Long id, @RequestBody AdminRoleUpdateDto dto) {
+        userService.changeUserRole(id, UserRole.valueOf(dto.role()));
         return ResponseEntity.ok(new AdminActionDto("updated"));
     }
 
@@ -51,10 +56,9 @@ public class AdminApiController {
     }
 
     @PatchMapping("/reports/{id}/status")
-    public ResponseEntity<AdminActionDto> updateStatus(@PathVariable Long id,
-                                                       @RequestBody String status) {
-        reportService.updateStatus(id, status);
-        return ResponseEntity.ok(new AdminActionDto(status));
+    public ResponseEntity<AdminActionDto> updateStatus(@PathVariable Long id, @RequestBody ReportStatusUpdateDto dto) {
+        reportService.updateStatus(id, dto.status());
+        return ResponseEntity.ok(new AdminActionDto(dto.status()));
     }
 
     @PostMapping("/reports/{id}/ban")
@@ -101,7 +105,7 @@ public class AdminApiController {
     public List<ModeratorActivityDto> getPendingActivities(@RequestParam(required = false) Integer limit) {
         List<ModeratorActivityDto> activities = activityService.getPendingVerificationActivities()
                 .stream()
-                .map(ModeratorActivityDto::fromActivity)
+                .map(moderatorActivityMapper::toModeratorActivityDto)
                 .toList();
 
         return limitList(activities, limit);

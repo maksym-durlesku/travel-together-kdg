@@ -5,6 +5,7 @@ import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.RelationshipStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -44,28 +45,38 @@ public interface FriendRepository extends JpaRepository<Friend, Long> {
     JOIN FETCH f.sender
     JOIN FETCH f.receiver
     WHERE (f.sender = :user OR f.receiver = :user)
-      AND f.relationshipStatus = kdg.be.com.integration4.domain.enums.RelationshipStatus.ACCEPTED
+      AND f.relationshipStatus = :status
     """)
-    List<Friend> findFriends(User user);
+    List<Friend> findFriends(
+            @Param("user") User user,
+            @Param("status") RelationshipStatus status
+    );
 
 
     @Query("""
     SELECT f FROM Friend f
     WHERE ((f.sender = :user1 AND f.receiver = :user2)
         OR (f.sender = :user2 AND f.receiver = :user1))
-      AND f.relationshipStatus = kdg.be.com.integration4.domain.enums.RelationshipStatus.ACCEPTED
+      AND f.relationshipStatus = :status
     """)
-    Optional<Friend> areFriends(User user1, User user2);
+    Optional<Friend> areFriends(
+            @Param("user1") User user1,
+            @Param("user2") User user2,
+            @Param("status") RelationshipStatus status
+    );
 
     @Query("""
-SELECT f FROM Friend f
-JOIN FETCH f.sender
-JOIN FETCH f.receiver
-WHERE (f.sender = :user OR f.receiver = :user)
-  AND f.relationshipStatus = kdg.be.com.integration4.domain.enums.RelationshipStatus.ACCEPTED
-  AND f.favorite = true
+    SELECT f FROM Friend f
+    JOIN FETCH f.sender
+    JOIN FETCH f.receiver
+    WHERE (f.sender = :user OR f.receiver = :user)
+    AND f.relationshipStatus = :status
+    AND f.favorite = true
 """)
-    List<Friend> findFavoriteFriends(User user);
+    List<Friend> findFavoriteFriends(
+            @Param("user") User user,
+            @Param("status") RelationshipStatus status
+    );
 
     @Query("""
     SELECT f FROM Friend f

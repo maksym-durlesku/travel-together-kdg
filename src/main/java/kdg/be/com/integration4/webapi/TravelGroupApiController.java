@@ -8,7 +8,6 @@ import kdg.be.com.integration4.service.TravelGroupService;
 import kdg.be.com.integration4.webapi.dto.travelGroup.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,12 +18,18 @@ public class TravelGroupApiController {
 
     private final TravelGroupService travelGroupService;
     private final AuthenticatedUserService authenticatedUserService;
+    private final TravelGroupMapper travelGroupMapper;
+    private final TravelGroupDetailsMapper travelGroupDetailsMapper;
 
     public TravelGroupApiController(TravelGroupService travelGroupService,
-                                    AuthenticatedUserService authenticatedUserService) {
+                                    AuthenticatedUserService authenticatedUserService,
+                                    TravelGroupMapper travelGroupMapper,
+                                    TravelGroupDetailsMapper travelGroupDetailsMapper) {
 
         this.travelGroupService = travelGroupService;
         this.authenticatedUserService = authenticatedUserService;
+        this.travelGroupMapper = travelGroupMapper;
+        this.travelGroupDetailsMapper = travelGroupDetailsMapper;
     }
 
     @PostMapping
@@ -38,7 +43,7 @@ public class TravelGroupApiController {
         );
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(TravelGroupDto.fromTravelGroup(createdTravelGroup));
+                .body(travelGroupMapper.toTravelGroupDto(createdTravelGroup));
     }
 
     @GetMapping("/transport-type")
@@ -60,7 +65,7 @@ public class TravelGroupApiController {
 
         return ResponseEntity.ok(
                 groups.stream()
-                        .map(TravelGroupDto::fromTravelGroup)
+                        .map(travelGroupMapper::toTravelGroupDto)
                         .toList()
         );
     }
@@ -86,7 +91,7 @@ public class TravelGroupApiController {
                         currentUserId
                 )
                 .stream()
-                .map(TravelGroupDto::fromTravelGroup)
+                .map(travelGroupMapper::toTravelGroupDto)
                 .toList();
 
         return ResponseEntity.ok(groups);
@@ -108,7 +113,7 @@ public class TravelGroupApiController {
                 );
 
         return ResponseEntity.ok(
-                TravelGroupDetailsDto.fromTravelGroup(
+                travelGroupDetailsMapper.toTravelGroupDetailsDto(
                         updatedTravelGroup
                 )
         );
@@ -139,7 +144,7 @@ public class TravelGroupApiController {
     }
 
     @PostMapping("/{id}/location")
-    public ResponseEntity<Void> shareLocation(@PathVariable Long id, @RequestBody ShareLocationDto dto) {
+    public ResponseEntity<Void> shareLocation(@PathVariable Long id, @RequestBody ShareLocationRequestDto dto) {
 
         travelGroupService.shareLocation(
                 id,
@@ -151,7 +156,7 @@ public class TravelGroupApiController {
     }
 
     @GetMapping("/{id}/locations")
-    public ResponseEntity<List<SharedLocationDto>> getLocations(@PathVariable Long id) {
+    public ResponseEntity<List<SharedLocationResponseDto>> getLocations(@PathVariable Long id) {
 
         return ResponseEntity.ok(
                 travelGroupService.getSharedLocations(id)

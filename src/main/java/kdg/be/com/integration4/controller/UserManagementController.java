@@ -1,9 +1,7 @@
 package kdg.be.com.integration4.controller;
 
 import kdg.be.com.integration4.domain.enums.UserRole;
-import kdg.be.com.integration4.repository.UserRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
-import kdg.be.com.integration4.security.AuthorizationService;
 import kdg.be.com.integration4.service.ReportService;
 import kdg.be.com.integration4.service.UserService;
 import org.springframework.security.access.prepost.PreAuthorize;

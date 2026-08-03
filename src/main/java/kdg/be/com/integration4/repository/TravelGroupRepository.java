@@ -4,6 +4,7 @@ import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -70,4 +71,29 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
 """)
     List<TravelGroup> findAllByCreatorIdWithParticipants(Long userId);
 
+    @Query("""
+SELECT DISTINCT g
+FROM TravelGroup g
+JOIN FETCH g.activity a
+WHERE (:search = '' OR
+       LOWER(a.title) LIKE LOWER(CONCAT('%', :search, '%'))
+       OR LOWER(a.description) LIKE LOWER(CONCAT('%', :search, '%'))
+       OR LOWER(a.locationLabel) LIKE LOWER(CONCAT('%', :search, '%')))
+AND (:transportType IS NULL OR g.transportType = :transportType)
+AND (:creatorId IS NULL OR g.creator.id = :creatorId)
+AND (:joined = false OR EXISTS (
+       SELECT m
+       FROM TravelGroupMember m
+       WHERE m.travelGroup.id = g.id
+       AND m.user.id = :currentUserId
+))
+ORDER BY a.startTime
+""")
+    List<TravelGroup> findFilteredGroups(
+            @Param("search") String search,
+            @Param("transportType") TransportType transportType,
+            @Param("creatorId") Long creatorId,
+            @Param("joined") boolean joined,
+            @Param("currentUserId") Long currentUserId
+    );
 }

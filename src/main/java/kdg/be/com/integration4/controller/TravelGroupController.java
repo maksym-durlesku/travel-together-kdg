@@ -3,14 +3,11 @@ package kdg.be.com.integration4.controller;
 import kdg.be.com.integration4.controller.viewmodel.TravelGroupViewModel;
 import kdg.be.com.integration4.domain.Route;
 import kdg.be.com.integration4.domain.TravelGroup;
-import kdg.be.com.integration4.domain.TravelGroupMember;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
-import kdg.be.com.integration4.security.AuthorizationService;
 import kdg.be.com.integration4.service.ActivityService;
-import kdg.be.com.integration4.service.RouteService;
 import kdg.be.com.integration4.service.TravelGroupMessageService;
 import kdg.be.com.integration4.service.TravelGroupService;
 import kdg.be.com.integration4.service.dto.TravelGroupDetailsDto;
@@ -147,19 +144,13 @@ public class TravelGroupController {
 
         model.addAttribute("fromLat", route.getFromLat());
         model.addAttribute("fromLon", route.getFromLon());
-
         model.addAttribute("toLat", route.getToLat());
         model.addAttribute("toLon", route.getToLon());
-
         model.addAttribute("distanceKm", route.getDistanceKm());
         model.addAttribute("savedEmissionKg", route.getSavedEmissionKg());
-
         model.addAttribute("encodedPolyline", route.getEncodedPolyline());
-
         model.addAttribute("duration", route.getDuration());
-
         model.addAttribute("transitSteps", route.getTransitSteps());
-
         model.addAttribute(
                 "fromLocation",
                 route.getLocationList() != null
@@ -167,7 +158,6 @@ public class TravelGroupController {
                         ? route.getLocationList().get(0)
                         : "Unknown"
         );
-
         model.addAttribute(
                 "toLocation",
                 route.getLocationList() != null

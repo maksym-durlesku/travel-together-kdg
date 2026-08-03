@@ -11,7 +11,6 @@ import kdg.be.com.integration4.domain.enums.RelationshipStatus;
 import kdg.be.com.integration4.repository.FriendRepository;
 import kdg.be.com.integration4.repository.UserRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
-import org.aspectj.weaver.ast.Not;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,8 +40,7 @@ public class FriendService {
     @Transactional
     public Friend sendFriendRequest(Long receiverId) {
         User sender = authenticatedUserService.getCurrentUser();
-        User receiver = userRepository.findById(receiverId)
-                .orElseThrow(() -> new ResourceNotFoundException("Receiver not found."));
+        User receiver = userRepository.findById(receiverId).orElseThrow(() -> new ResourceNotFoundException("Receiver not found."));
 
         if (sender.getId().equals(receiver.getId())) {
             throw new ValidationException("You cannot send a friend request to yourself.");
@@ -74,8 +72,7 @@ public class FriendService {
     public void acceptRequest(Long friendId) {
         User currentUser = authenticatedUserService.getCurrentUser();
 
-        Friend friend = friendRepository.findById(friendId)
-                .orElseThrow(() -> new ResourceNotFoundException("Friend request not found."));
+        Friend friend = friendRepository.findById(friendId).orElseThrow(() -> new ResourceNotFoundException("Friend request not found."));
 
         if (!friend.getReceiver().getId().equals(currentUser.getId())) {
             throw new UnauthorizedActionException("This is not your friend request.");
@@ -97,8 +94,7 @@ public class FriendService {
     public void declineRequest(Long friendId) {
         User currentUser = authenticatedUserService.getCurrentUser();
 
-        Friend friend = friendRepository.findById(friendId)
-                .orElseThrow(() -> new ResourceNotFoundException("Friend request not found."));
+        Friend friend = friendRepository.findById(friendId).orElseThrow(() -> new ResourceNotFoundException("Friend request not found."));
 
         if (!friend.getReceiver().getId().equals(currentUser.getId())) {
             throw new UnauthorizedActionException("This is not your friend request.");
@@ -110,7 +106,7 @@ public class FriendService {
     @Transactional(readOnly = true)
     public List<Friend> getFriends() {
         User currentUser = authenticatedUserService.getCurrentUser();
-        return friendRepository.findFriends(currentUser);
+        return friendRepository.findFriends(currentUser, RelationshipStatus.ACCEPTED);
     }
 
     @Transactional(readOnly = true)
@@ -221,6 +217,6 @@ public class FriendService {
 
         User currentUser = authenticatedUserService.getCurrentUser();
 
-        return friendRepository.findFavoriteFriends(currentUser);
+        return friendRepository.findFavoriteFriends(currentUser, RelationshipStatus.ACCEPTED);
     }
 }

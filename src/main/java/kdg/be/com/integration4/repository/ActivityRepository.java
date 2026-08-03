@@ -57,4 +57,25 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
         order by a.createdAt asc
     """)
     List<Activity> findUnverifiedActivitiesWithCreator();
+
+    @Query("""
+SELECT a FROM Activity a
+WHERE (:search = '' OR
+       LOWER(a.title) LIKE LOWER(CONCAT('%', :search, '%'))
+       OR LOWER(a.description) LIKE LOWER(CONCAT('%', :search, '%'))
+       OR LOWER(a.locationLabel) LIKE LOWER(CONCAT('%', :search, '%')))
+AND (:verified IS NULL OR a.verified = :verified)
+AND (:creatorId IS NULL OR a.creator.id = :creatorId)
+AND (:upcoming = false OR a.startTime > :now)
+AND (:past = false OR a.startTime <= :now)
+ORDER BY a.startTime
+""")
+    List<Activity> findFilteredActivities(
+            @Param("search") String search,
+            @Param("verified") Boolean verified,
+            @Param("creatorId") Long creatorId,
+            @Param("upcoming") boolean upcoming,
+            @Param("past") boolean past,
+            @Param("now") LocalDateTime now
+    );
 }

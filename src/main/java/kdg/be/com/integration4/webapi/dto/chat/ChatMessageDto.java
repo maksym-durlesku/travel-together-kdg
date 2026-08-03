@@ -1,4 +1,4 @@
-package kdg.be.com.integration4.webapi.dto.users;
+package kdg.be.com.integration4.webapi.dto.chat;
 
 import java.time.LocalDateTime;
 

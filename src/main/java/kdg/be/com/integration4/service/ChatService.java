@@ -6,6 +6,7 @@ import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.controller.viewmodel.ChatMessageViewModel;
 import kdg.be.com.integration4.domain.Chat;
 import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.enums.RelationshipStatus;
 import kdg.be.com.integration4.repository.ChatRepository;
 import kdg.be.com.integration4.repository.FriendRepository;
 import kdg.be.com.integration4.repository.MessageRepository;
@@ -50,7 +51,8 @@ public class ChatService {
             throw new ValidationException("You cannot create a chat with yourself.");
         }
 
-        if (friendRepository.areFriends(currentUser, otherUser).isEmpty()) {
+        if (friendRepository.areFriends(currentUser, otherUser, RelationshipStatus.ACCEPTED
+        ).isEmpty()) {
             throw new UnauthorizedActionException("You can chat only with friends.");
         }
 
@@ -104,19 +106,11 @@ public class ChatService {
     @Transactional(readOnly = true)
     public ChatPageDto getChatPageData(Long chatId, Long currentUserId) {
 
-        Chat chat = chatRepository.findByIdAndParticipantId(chatId, currentUserId)
-                .orElseThrow(() -> new ResourceNotFoundException("Chat not found."));
-
-        User currentUser = chat.getUserOne().getId().equals(currentUserId)
-                ? chat.getUserOne()
-                : chat.getUserTwo();
-
-        User selectedUser = chat.getUserOne().getId().equals(currentUserId)
-                ? chat.getUserTwo()
-                : chat.getUserOne();
-
+        Chat chat = chatRepository.findByIdAndParticipantId(chatId, currentUserId).orElseThrow(() -> new ResourceNotFoundException("Chat not found."));
+        User currentUser = chat.getUserOne().getId().equals(currentUserId) ? chat.getUserOne() : chat.getUserTwo();
+        User selectedUser = chat.getUserOne().getId().equals(currentUserId) ? chat.getUserTwo() : chat.getUserOne();
         List<ChatMessageViewModel> messages = messageRepository
-                .findByChatIdOrderBySentAtAsc(chatId).stream()
+                .findAllByChatIdOrderBySentAtAsc(chatId).stream()
                 .map(message -> new ChatMessageViewModel(
                         message.getId(),
                         message.getSender().getId(),

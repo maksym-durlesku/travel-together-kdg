@@ -4,200 +4,99 @@ import kdg.be.com.integration4.controller.exceptions.ExternalServiceException;
 import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
 import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.Route;
-import kdg.be.com.integration4.domain.RouteTransitStep;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.repository.RouteRepository;
+import kdg.be.com.integration4.service.client.TransitClient;
+import kdg.be.com.integration4.service.google.DistanceParser;
+import kdg.be.com.integration4.service.google.GoogleTransportMapper;
+import kdg.be.com.integration4.service.google.RouteMapper;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2ResultDto;
 import kdg.be.com.integration4.webapi.dto.googlemaps.RouteResponseDto;
-import kdg.be.com.integration4.webapi.dto.googlemaps.TransitStepDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestClientException;
-import tools.jackson.core.JacksonException;
-
-import java.util.ArrayList;
-import java.util.List;
+import org.springframework.web.reactive.function.client.WebClientException;
 
 @Service
 public class RouteService {
 
     private final RouteRepository routeRepository;
     private final Co2Service co2Service;
-    private final GoogleMapsService googleMapsService;
+    private final TransitClient transitClient;
+    private final RouteMapper routeMapper;
+    private final GoogleTransportMapper googleTransportMapper;
+    private final DistanceParser distanceParser;
 
     public RouteService(RouteRepository routeRepository,
                         Co2Service co2Service,
-                        GoogleMapsService googleMapsService) {
+                        TransitClient transitClient,
+                        RouteMapper routeMapper,
+                        GoogleTransportMapper googleTransportMapper,
+                        DistanceParser distanceParser) {
 
         this.routeRepository = routeRepository;
         this.co2Service = co2Service;
-        this.googleMapsService = googleMapsService;
+        this.transitClient = transitClient;
+        this.routeMapper = routeMapper;
+        this.googleTransportMapper = googleTransportMapper;
+        this.distanceParser = distanceParser;
     }
 
     @Transactional
-    public Route createRoute(Route route,
-                             double fromLat,
+    public Route createRoute(double fromLat,
                              double fromLon,
                              double toLat,
                              double toLon,
                              int participants,
                              TransportType transportType) {
 
+        Route route = new Route();
+
         if (participants <= 0) {
             throw new ValidationException("Participants must be greater than 0.");
         }
-
         if (transportType == null) {
             throw new ValidationException("Transport type is required.");
         }
-
         try {
-            String mode = switch (transportType) {
-                case WALK -> "walking";
-                case CYCLE -> "bicycling";
-                case PUBLIC_TRANSPORT -> "transit";
-                case CARPOOL -> "driving";
-            };
-
-            RouteResponseDto googleRoute = googleMapsService.getRoute(
+            String mode = googleTransportMapper.toGoogleMode(transportType);
+            RouteResponseDto googleRoute = transitClient.getRoute(
                     fromLat + "," + fromLon,
                     toLat + "," + toLon,
                     mode
             );
-
-            double distance = parseDistanceKm(googleRoute.getDistance());
-
-            double baseline = co2Service.calculateBaseline(distance, participants);
-
-            double actual = co2Service.calculateActual(
+            double distance = distanceParser.parseKm(
+                    googleRoute.distance()
+            );
+            updateEmissions(
+                    route,
                     distance,
-                    transportType,
-                    participants
+                    participants,
+                    transportType
             );
-
-            double savings = co2Service.calculateSavings(baseline, actual);
-
-            route.setDistanceKm(distance);
-
-            route.setBaselineEmissionKg(baseline);
-            route.setActualEmissionKg(actual);
-            route.setSavedEmissionKg(savings);
-
-            route.setFromLat(fromLat);
-            route.setFromLon(fromLon);
-
-            route.setToLat(toLat);
-            route.setToLon(toLon);
-
-            route.setEncodedPolyline(googleRoute.getPolyline());
-            route.setDuration(googleRoute.getDuration());
-
-            setTransportTypeList(route, transportType);
-
-            setLocationList(
+            routeMapper.updateRoute(
                     route,
-                    googleRoute.getStartAddress(),
-                    googleRoute.getEndAddress()
+                    googleRoute,
+                    distance,
+                    fromLat,
+                    fromLon,
+                    toLat,
+                    toLon,
+                    transportType
             );
-
-            setTransitSteps(
-                    route,
-                    googleRoute.getTransitSteps()
-            );
-
             return routeRepository.save(route);
-
-        } catch (RestClientException e) {
+        } catch (WebClientException e) {
             throw new ExternalServiceException("Could not reach Google Maps API: " + e.getMessage());
         } catch (NumberFormatException e) {
             throw new ValidationException("Could not parse distance from Google Maps response: " + e.getMessage());
         }
     }
 
-    private double parseDistanceKm(String distanceText) {
 
-        if (distanceText == null || distanceText.isBlank()) {
-            return 0.0;
-        }
-
-        return Double.parseDouble(
-                distanceText
-                        .replace(" km", "")
-                        .replace("km", "")
-                        .replace(",", ".")
-                        .trim()
-        );
-    }
-
-    private void setTransportTypeList(Route route,
-                                      TransportType transportType) {
-
-        if (route.getTransportTypeList() == null) {
-            route.setTransportTypeList(new ArrayList<>());
-        } else {
-            route.getTransportTypeList().clear();
-        }
-
-        route.getTransportTypeList().add(transportType);
-    }
-
-    private void setLocationList(Route route,
-                                 String startAddress,
-                                 String endAddress) {
-
-        if (route.getLocationList() == null) {
-            route.setLocationList(new ArrayList<>());
-        } else {
-            route.getLocationList().clear();
-        }
-
-        route.getLocationList().add(
-                startAddress != null ? startAddress : ""
-        );
-
-        route.getLocationList().add(
-                endAddress != null ? endAddress : ""
-        );
-    }
-
-    private void setTransitSteps(Route route,
-                                 List<TransitStepDto> transitDtos) {
-
-        if (route.getTransitSteps() == null) {
-            route.setTransitSteps(new ArrayList<>());
-        } else {
-            route.getTransitSteps().clear();
-        }
-
-        if (transitDtos == null) {
-            return;
-        }
-
-        for (TransitStepDto step : transitDtos) {
-
-            RouteTransitStep transitStep =
-                    new RouteTransitStep(
-                            step.getTravelMode(),
-                            step.getVehicle(),
-                            step.getLine(),
-                            step.getDepartureStop(),
-                            step.getArrivalStop(),
-                            step.getDuration(),
-                            step.getNumStops(),
-                            step.getDepartureTime(),
-                            step.getArrivalTime()
-                    );
-
-            route.getTransitSteps().add(transitStep);
-        }
-    }
 
     @Transactional(readOnly = true)
     public Route getRouteById(Long id) {
-
         Route route = routeRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Route not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Route not found."));
 
         if (route.getLocationList() != null) {
             route.getLocationList().size();
@@ -234,22 +133,48 @@ public class RouteService {
         if (route == null || participants <= 0) {
             return;
         }
-        if (route.getTransportTypeList() == null || route.getTransportTypeList().isEmpty()) {
+
+        if (route.getTransportTypeList() == null
+                || route.getTransportTypeList().isEmpty()) {
             return;
         }
+
         TransportType transportType = route.getTransportTypeList().get(0);
+
         double distance = route.getDistanceKm() != null ? route.getDistanceKm() : 0.0;
-        double baseline = co2Service.calculateBaseline(distance, participants);
-        double actual = co2Service.calculateActual(distance, transportType, participants);
-        double savings = co2Service.calculateSavings(baseline, actual);
-        route.setBaselineEmissionKg(baseline);
-        route.setActualEmissionKg(actual);
-        route.setSavedEmissionKg(savings);
+
+        updateEmissions(
+                route,
+                distance,
+                participants,
+                transportType
+        );
+
         routeRepository.save(route);
     }
 
     @Transactional
     public Route save(Route route) {
         return routeRepository.save(route);
+    }
+
+    private void updateEmissions(Route route,
+                                 double distance,
+                                 int participants,
+                                 TransportType transportType) {
+
+        double baseline = co2Service.calculateBaseline(distance, participants);
+
+        double actual = co2Service.calculateActual(
+                distance,
+                transportType,
+                participants
+        );
+
+        double savings = co2Service.calculateSavings(baseline, actual);
+
+        route.setBaselineEmissionKg(baseline);
+        route.setActualEmissionKg(actual);
+        route.setSavedEmissionKg(savings);
     }
 }

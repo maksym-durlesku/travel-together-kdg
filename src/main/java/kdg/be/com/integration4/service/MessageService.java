@@ -45,9 +45,7 @@ public class MessageService {
 
         messageRepository.save(message);
 
-        User receiver = chat.getUserOne().getId().equals(sender.getId())
-                ? chat.getUserTwo()
-                : chat.getUserOne();
+        User receiver = chat.getUserOne().getId().equals(sender.getId()) ? chat.getUserTwo() : chat.getUserOne();
 
         if (!activeChatTracker.isViewingChat(receiver.getId(), chat.getId())) {
             Notification notification = new Notification();

@@ -12,24 +12,15 @@ import org.springframework.web.bind.annotation.*;
 public class FriendApiController {
 
     private final FriendService friendService;
-    private final NotificationService notificationService;
 
-    public FriendApiController(FriendService friendService,
-                               NotificationService notificationService) {
+    public FriendApiController(FriendService friendService) {
         this.friendService = friendService;
-        this.notificationService = notificationService;
     }
 
     @PostMapping("/request/{userId}")
     public ResponseEntity<String> sendRequest(@PathVariable Long userId) {
-        Friend friend = friendService.sendFriendRequest(userId);
 
-        notificationService.createNotification(
-                friend.getReceiver(),
-                friend.getSender().getFirstName() + " sent you a friend request",
-                NotificationType.FRIEND_REQUEST,
-                "/profile/" + friend.getSender().getId()
-        );
+        friendService.sendFriendRequest(userId);
 
         return ResponseEntity.ok("OUTGOING");
     }

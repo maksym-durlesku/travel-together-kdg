@@ -6,7 +6,9 @@ import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.service.ChatService;
 import kdg.be.com.integration4.service.MessageService;
 import kdg.be.com.integration4.service.UserService;
-import kdg.be.com.integration4.webapi.dto.users.ChatMessageDto;
+import kdg.be.com.integration4.webapi.dto.chat.ChatMessageDto;
+import kdg.be.com.integration4.webapi.dto.chat.ChatMessageMapper;
+import kdg.be.com.integration4.webapi.dto.chat.SendMessageDto;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,45 +20,39 @@ public class ChatApiController {
     private final MessageService messageService;
     private final ChatService chatService;
     private final UserService userService;
+    private final ChatMessageMapper chatMessageMapper;
 
     public ChatApiController(MessageService messageService,
                              ChatService chatService,
-                             UserService userService) {
+                             UserService userService,
+                             ChatMessageMapper chatMessageMapper) {
         this.messageService = messageService;
         this.chatService = chatService;
         this.userService = userService;
+        this.chatMessageMapper = chatMessageMapper;
     }
 
     @GetMapping
     public List<ChatMessageDto> getMessages(@PathVariable Long chatId) {
         chatService.getChatForCurrentUser(chatId);
 
-        return messageService.getMessagesForChat(chatId).stream()
-                .map(m -> new ChatMessageDto(
-                        m.getId(),
-                        m.getContent(),
-                        m.getSender().getFirstName() + " " + m.getSender().getLastName(),
-                        m.getSender().getId(),
-                        m.getSentAt()
-                ))
+        return messageService.getMessagesForChat(chatId)
+                .stream()
+                .map(chatMessageMapper::toDto)
                 .toList();
     }
 
     @PostMapping
     public ChatMessageDto sendMessage(@PathVariable Long chatId,
-                                      @RequestBody String content) {
+                                      @RequestBody SendMessageDto dto) {
 
         User currentUser = userService.getCurrentUser();
         Chat chat = chatService.getChatForCurrentUser(chatId);
-
-        Message message = messageService.sendMessage(chat, currentUser, content);
-
-        return new ChatMessageDto(
-                message.getId(),
-                message.getContent(),
-                message.getSender().getFirstName() + " " + message.getSender().getLastName(),
-                message.getSender().getId(),
-                message.getSentAt()
+        Message message = messageService.sendMessage(
+                chat,
+                currentUser,
+                dto.content()
         );
+        return chatMessageMapper.toDto(message);
     }
 }

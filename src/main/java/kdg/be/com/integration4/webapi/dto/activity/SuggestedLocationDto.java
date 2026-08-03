@@ -5,15 +5,15 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
-@Getter
-@Setter
-public class SuggestedLocationDto {
-    @NotBlank(message = "This field is required")
-    private String label;
+public record SuggestedLocationDto(
 
-    @NotNull(message = "Please select a location from suggestions")
-    private Double latitude;
+        @NotBlank(message = "This field is required")
+        String label,
 
-    @NotNull(message = "Please select a location from suggestions")
-    private Double longitude;
-}
+        @NotNull(message = "Please select a location from suggestions")
+        Double latitude,
+
+        @NotNull(message = "Please select a location from suggestions")
+        Double longitude
+
+) {}

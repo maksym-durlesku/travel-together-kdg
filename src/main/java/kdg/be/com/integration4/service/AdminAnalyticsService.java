@@ -3,7 +3,6 @@ package kdg.be.com.integration4.service;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.enums.AnalyticsPeriod;
 import kdg.be.com.integration4.domain.enums.TransportType;
-import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
 import kdg.be.com.integration4.webapi.dto.analytics.AdminAnalyticsDto;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2OverTimeDto;
@@ -89,20 +88,14 @@ public class AdminAnalyticsService {
 
         for (TravelGroup g : groups) {
             if (g.getRoute() == null || g.getCreatedAt() == null) continue;
-
             String key = getTimeKey(g.getCreatedAt(), period);
-
             co2Map.putIfAbsent(key, new double[]{0.0, 0.0});
             metaMap.putIfAbsent(key, new int[]{0, 0});
-
             Double baseline = g.getRoute().getBaselineEmissionKg();
             Double actual = g.getRoute().getActualEmissionKg();
-
             co2Map.get(key)[0] += (baseline != null ? baseline : 0.0);
             co2Map.get(key)[1] += (actual != null ? actual : 0.0);
-
             metaMap.get(key)[0] += 1;
-
             int users = g.getParticipants() != null ? g.getParticipants().size() : 0;
             metaMap.get(key)[1] += users;
         }
@@ -175,10 +168,7 @@ public class AdminAnalyticsService {
             String name = g.getActivity().getTitle();
             Double saved = g.getRoute().getSavedEmissionKg();
 
-            map.put(name,
-                    map.getOrDefault(name, 0.0)
-                            + (saved != null ? saved : 0.0)
-            );
+            map.put(name, map.getOrDefault(name, 0.0) + (saved != null ? saved : 0.0));
         }
 
         return map.entrySet().stream()

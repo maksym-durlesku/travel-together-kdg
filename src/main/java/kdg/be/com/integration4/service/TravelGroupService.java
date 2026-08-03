@@ -10,7 +10,7 @@ import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.repository.*;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.service.dto.TravelGroupDetailsDto;
-import kdg.be.com.integration4.webapi.dto.travelGroup.SharedLocationDto;
+import kdg.be.com.integration4.webapi.dto.travelGroup.SharedLocationResponseDto;
 import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupMembershipDto;
 import kdg.be.com.integration4.webapi.dto.users.MemberDto;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -68,56 +67,15 @@ public class TravelGroupService {
                 ? "ALL"
                 : transportType.toUpperCase();
 
-        return travelGroupRepository.findAllWithActivity()
-                .stream()
-                .filter(group -> matchesSearch(group, cleanSearch))
-                .filter(group -> matchesTransportType(group, transportFilter))
-                .filter(group -> matchesCreator(group, mine, currentUserId))
-                .filter(group -> matchesJoined(group, joined, currentUserId))
-                .sorted(Comparator.comparing(
-                        group -> group.getActivity() != null && group.getActivity().getStartTime() != null
-                                ? group.getActivity().getStartTime()
-                                : LocalDateTime.MAX
-                ))
-                .toList();
-    }
-
-    private boolean matchesSearch(TravelGroup group, String search) {
-        if (search == null || search.isBlank()) return true;
-
-        Activity activity = group.getActivity();
-
-        return containsIgnoreCase(group.getTransportType() != null ? group.getTransportType().name() : null, search)
-                || containsIgnoreCase(activity != null ? activity.getTitle() : null, search)
-                || containsIgnoreCase(activity != null ? activity.getDescription() : null, search)
-                || containsIgnoreCase(activity != null ? activity.getLocationLabel() : null, search);
-    }
-
-    private boolean matchesTransportType(TravelGroup group, String transportFilter) {
-        if (transportFilter == null || transportFilter.equals("ALL")) return true;
-
-        return group.getTransportType() != null
-                && group.getTransportType().name().equals(transportFilter);
-    }
-
-    private boolean matchesCreator(TravelGroup group, boolean mine, Long currentUserId) {
-        if (!mine) return true;
-
-        return group.getCreator() != null
-                && group.getCreator().getId() != null
-                && group.getCreator().getId().equals(currentUserId);
-    }
-
-    private boolean matchesJoined(TravelGroup group, boolean joined, Long currentUserId) {
-        if (!joined) return true;
-
-        if (group.getId() == null || currentUserId == null) return false;
-
-        return travelGroupMemberRepository.isUserInGroup(currentUserId, group.getId());
-    }
-
-    private boolean containsIgnoreCase(String value, String search) {
-        return value != null && value.toLowerCase().contains(search);
+        return travelGroupRepository.findFilteredGroups(
+                cleanSearch,
+                transportFilter.equals("ALL")
+                        ? null
+                        : TransportType.valueOf(transportFilter),
+                mine ? currentUserId : null,
+                joined,
+                currentUserId
+        );
     }
 
     @Transactional(readOnly = true)
@@ -149,7 +107,6 @@ public class TravelGroupService {
                 .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
 
         Route route = routeService.createRoute(
-                new Route(),
                 fromLat,
                 fromLon,
                 activity.getLatitude(),
@@ -224,7 +181,6 @@ public class TravelGroupService {
         }
 
         Route savedRoute = routeService.createRoute(
-                route,
                 fromLat,
                 fromLon,
                 activity.getLatitude(),
@@ -501,7 +457,7 @@ public class TravelGroupService {
     }
 
     @Transactional(readOnly = true)
-    public List<SharedLocationDto> getSharedLocations(Long travelGroupId) {
+    public List<SharedLocationResponseDto> getSharedLocations(Long travelGroupId) {
 
         User currentUser =
                 authenticatedUserService.getCurrentUser();
@@ -519,7 +475,7 @@ public class TravelGroupService {
                 .findAllByTravelGroupIdWithUser(travelGroupId)
                 .stream()
                 .filter(m -> m.getSharedLatitude() != null)
-                .map(m -> new SharedLocationDto(
+                .map(m -> new SharedLocationResponseDto(
                         m.getUser().getId(),
                         m.getUser().getFirstName() + " " +
                                 m.getUser().getLastName(),

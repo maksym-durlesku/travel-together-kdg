@@ -6,10 +6,10 @@ import kdg.be.com.integration4.controller.viewmodel.SuggestedTravelFriendViewMod
 import kdg.be.com.integration4.controller.viewmodel.UpcomingActivityViewModel;
 import kdg.be.com.integration4.domain.Activity;
 import kdg.be.com.integration4.domain.Friend;
-import kdg.be.com.integration4.domain.Route;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.TravelGroupMember;
 import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.enums.RelationshipStatus;
 import kdg.be.com.integration4.repository.ActivityRepository;
 import kdg.be.com.integration4.repository.FriendRepository;
 import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
@@ -45,53 +45,36 @@ public class DashboardService {
     public DashboardViewModel getDashboardForUser(User currentUser) {
         LocalDateTime now = LocalDateTime.now();
 
-        List<TravelGroupMember> currentUserUpcomingMemberships =
-                travelGroupMemberRepository.findUpcomingByUserId(currentUser.getId(), now);
-
-        List<Activity> currentUserCreatedUpcomingActivities =
-                activityRepository.findUpcomingCreatedByUserId(currentUser.getId(), now);
-
-        List<Friend> acceptedFriendRelationships = friendRepository.findFriends(currentUser);
-
+        List<TravelGroupMember> currentUserUpcomingMemberships = travelGroupMemberRepository.findUpcomingByUserId(currentUser.getId(), now);
+        List<Activity> currentUserCreatedUpcomingActivities = activityRepository.findUpcomingCreatedByUserId(currentUser.getId(), now);
+        List<Friend> acceptedFriendRelationships = friendRepository.findFriends(currentUser, RelationshipStatus.ACCEPTED);
         List<User> acceptedFriends = acceptedFriendRelationships.stream()
                 .map(friend -> getOtherUser(friend, currentUser))
                 .toList();
-
         List<Long> acceptedFriendIds = acceptedFriends.stream()
                 .map(User::getId)
                 .toList();
-
         List<TravelGroupMember> friendUpcomingMemberships = acceptedFriendIds.isEmpty()
                 ? List.of()
                 : travelGroupMemberRepository.findUpcomingByUserIds(acceptedFriendIds, now);
-
         List<Activity> friendCreatedUpcomingActivities = acceptedFriendIds.isEmpty()
                 ? List.of()
                 : activityRepository.findUpcomingCreatedByUserIds(acceptedFriendIds, now);
-
         List<TravelGroupMember> sameGroupMembers =
                 travelGroupMemberRepository.findMembersFromGroupsJoinedByUser(currentUser.getId());
-
-
-        List<UpcomingActivityViewModel> upcomingActivities =
-                buildUpcomingActivities(
+        List<UpcomingActivityViewModel> upcomingActivities = buildUpcomingActivities(
                         currentUserUpcomingMemberships,
                         currentUserCreatedUpcomingActivities
                 );
-
-        List<SuggestedTravelFriendViewModel> suggestedTravelFriends =
-                buildSuggestedTravelFriendsFromJoinedGroups(
+        List<SuggestedTravelFriendViewModel> suggestedTravelFriends = buildSuggestedTravelFriendsFromJoinedGroups(
                         currentUser,
                         sameGroupMembers
                 );
-
-        List<FriendActivityViewModel> friendActivities =
-                buildFriendActivities(
+        List<FriendActivityViewModel> friendActivities = buildFriendActivities(
                         currentUser,
                         friendUpcomingMemberships,
                         friendCreatedUpcomingActivities
                 );
-
         return new DashboardViewModel(
                 getFullName(currentUser),
                 upcomingActivities,
@@ -209,8 +192,7 @@ public class DashboardService {
             List<TravelGroupMember> memberships,
             List<Activity> createdActivities
     ) {
-        Map<String, FriendActivityViewModel> activitiesByKey =
-                new LinkedHashMap<>();
+        Map<String, FriendActivityViewModel> activitiesByKey = new LinkedHashMap<>();
 
         memberships.stream()
                 .filter(member -> member.getUser() != null)
@@ -229,8 +211,7 @@ public class DashboardService {
                     TravelGroup travelGroup = member.getTravelGroup();
                     Activity activity = travelGroup.getActivity();
 
-                    String key =
-                            friend.getId() + "-" + activity.getId();
+                    String key = friend.getId() + "-" + activity.getId();
 
                     activitiesByKey.putIfAbsent(
                             key,

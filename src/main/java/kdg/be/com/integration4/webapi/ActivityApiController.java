@@ -6,13 +6,9 @@ import kdg.be.com.integration4.domain.enums.ActivityTimeFilter;
 import kdg.be.com.integration4.domain.enums.ActivityVerificationFilter;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.service.ActivityService;
-import kdg.be.com.integration4.webapi.dto.activity.ActivityDto;
-import kdg.be.com.integration4.webapi.dto.activity.AddActivityDto;
-import kdg.be.com.integration4.webapi.dto.activity.UpdateActivityDto;
-import kdg.be.com.integration4.webapi.dto.activity.VerifyDto;
+import kdg.be.com.integration4.webapi.dto.activity.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,26 +19,29 @@ public class ActivityApiController {
 
     private final ActivityService activityService;
     private final AuthenticatedUserService authenticatedUserService;
+    private final ActivityMapper activityMapper;
 
     public ActivityApiController(ActivityService activityService,
-                                 AuthenticatedUserService authenticatedUserService) {
+                                 AuthenticatedUserService authenticatedUserService,
+                                 ActivityMapper activityMapper) {
         this.activityService = activityService;
         this.authenticatedUserService = authenticatedUserService;
+        this.activityMapper = activityMapper;
     }
 
     @GetMapping
     public ResponseEntity<List<ActivityDto>> getAllActivities() {
-        List<Activity> activities = activityService.getAllActivities();
+
+        List<ActivityDto> activities = activityService.getAllActivities()
+                .stream()
+                .map(activityMapper::toActivityDto)
+                .toList();
 
         if (activities.isEmpty()) {
             return ResponseEntity.noContent().build();
         }
 
-        List<ActivityDto> dtos = activities.stream()
-                .map(ActivityDto::fromActivity)
-                .toList();
-
-        return ResponseEntity.ok(dtos);
+        return ResponseEntity.ok(activities);
     }
 
     @GetMapping("/filter")
@@ -66,7 +65,7 @@ public class ActivityApiController {
                         currentUserId
                 )
                 .stream()
-                .map(ActivityDto::fromActivity)
+                .map(activityMapper::toActivityDto)
                 .toList();
 
         return ResponseEntity.ok(activities);
@@ -81,13 +80,13 @@ public class ActivityApiController {
     @PostMapping
     public ResponseEntity<ActivityDto> createActivity(@RequestBody @Valid AddActivityDto dto) {
          return ResponseEntity.status(HttpStatus.CREATED)
-            .body(ActivityDto.fromActivity(
+            .body(activityMapper.toActivityDto(
                     activityService.createActivity(
                             dto.title(),
                             dto.description(),
-                            dto.location().getLatitude(),
-                            dto.location().getLongitude(),
-                            dto.location().getLabel(),
+                            dto.location().latitude(),
+                            dto.location().longitude(),
+                            dto.location().label(),
                             dto.startTime(),
                             dto.endTime(),
                             dto.verified()
@@ -103,15 +102,15 @@ public class ActivityApiController {
                 id,
                 dto.title(),
                 dto.description(),
-                dto.location().getLatitude(),
-                dto.location().getLongitude(),
-                dto.location().getLabel(),
+                dto.location().latitude(),
+                dto.location().longitude(),
+                dto.location().label(),
                 dto.startTime(),
                 dto.endTime(),
                 dto.verified()
         );
 
-        return ResponseEntity.ok(ActivityDto.fromActivity(updatedActivity));
+        return ResponseEntity.ok(activityMapper.toActivityDto(updatedActivity));
     }
 
     @PatchMapping("/{id}/verify")

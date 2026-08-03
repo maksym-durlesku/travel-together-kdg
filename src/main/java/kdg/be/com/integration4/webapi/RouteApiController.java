@@ -6,6 +6,8 @@ import kdg.be.com.integration4.service.RouteService;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2ResultDto;
 import kdg.be.com.integration4.webapi.dto.googlemaps.RouteResponseDto;
 import kdg.be.com.integration4.webapi.dto.route.CreateRouteDto;
+import kdg.be.com.integration4.webapi.dto.route.RouteDto;
+import kdg.be.com.integration4.webapi.dto.route.RouteDtoMapper;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,10 +16,12 @@ public class RouteApiController {
 
     private final RouteService routeService;
     private final GoogleMapsService googleMapsService;
+    private final RouteDtoMapper routeMapper;
 
-    public RouteApiController(RouteService routeService, GoogleMapsService googleMapsService) {
+    public RouteApiController(RouteService routeService, GoogleMapsService googleMapsService, RouteDtoMapper routeMapper) {
         this.routeService = routeService;
         this.googleMapsService = googleMapsService;
+        this.routeMapper = routeMapper;
     }
 
     @GetMapping("/{id}/co2")
@@ -26,17 +30,14 @@ public class RouteApiController {
     }
 
     @GetMapping("/{id}")
-    public Route getRouteById(@PathVariable Long id) {
-        return routeService.getRouteById(id);
+    public RouteDto getRouteById(@PathVariable Long id) {
+        return routeMapper.toDto(routeService.getRouteById(id));
     }
 
     @PostMapping
     public Co2ResultDto createRoute(@RequestBody CreateRouteDto dto) {
 
-        Route route = new Route();
-
         Route savedRoute = routeService.createRoute(
-                route,
                 dto.fromLat(),
                 dto.fromLon(),
                 dto.toLat(),

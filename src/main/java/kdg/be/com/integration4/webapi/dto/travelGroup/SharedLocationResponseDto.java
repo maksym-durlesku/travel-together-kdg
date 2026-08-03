@@ -2,7 +2,7 @@ package kdg.be.com.integration4.webapi.dto.travelGroup;
 
 import java.time.LocalDateTime;
 
-public record SharedLocationDto(
+public record SharedLocationResponseDto(
         Long userId,
         String userName,
         Double latitude,

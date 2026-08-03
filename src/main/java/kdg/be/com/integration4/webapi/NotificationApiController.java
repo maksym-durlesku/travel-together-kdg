@@ -1,10 +1,8 @@
 package kdg.be.com.integration4.webapi;
 
-import kdg.be.com.integration4.domain.User;
-import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.service.NotificationService;
 import kdg.be.com.integration4.webapi.dto.notifications.NotificationDto;
-import kdg.be.com.integration4.webapi.dto.notifications.NotificationMapper;
+import kdg.be.com.integration4.webapi.dto.notifications.NotificationDtoMapper;
 import kdg.be.com.integration4.webapi.dto.notifications.NotificationSummaryDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,10 +14,10 @@ import java.util.Map;
 @RequestMapping("/api/notifications")
 public class NotificationApiController {
     private final NotificationService notificationService;
-    private final NotificationMapper notificationMapper;
+    private final NotificationDtoMapper notificationMapper;
 
     public NotificationApiController(NotificationService notificationService,
-                                      NotificationMapper notificationMapper) {
+                                      NotificationDtoMapper notificationMapper) {
         this.notificationService = notificationService;
         this.notificationMapper = notificationMapper;
     }

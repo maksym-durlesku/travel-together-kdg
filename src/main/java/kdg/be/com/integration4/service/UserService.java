@@ -95,7 +95,7 @@ public class UserService {
         travelGroupMessageRepository.deleteAllBySender_Id(id);
         reportRepository.deleteAllByReportedBy_Id(id);
         reportRepository.deleteAllByReportedUser_Id(id);
-        notificationRepository.deleteAllByUser_Id(id);
+        notificationRepository.deleteAllNotificationsByUserId(id);
         userRelationshipRepository.deleteAllBySender_Id(id);
         userRelationshipRepository.deleteAllByReceiver_Id(id);
         List<TravelGroup> groups = travelGroupRepository.findAllByCreator_Id(id);
@@ -128,15 +128,11 @@ public class UserService {
     @Transactional(readOnly = true)
     public ProfilePageDto getOwnProfileData(Long userId) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-
+        User user = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found."));
         List<TravelGroupMember> memberships = travelGroupMemberRepository.findAllByUserIdWithTravelGroup(userId);
         boolean hasMemberships = !memberships.isEmpty();
-
         List<TravelGroup> createdGroups = travelGroupRepository.findAllByCreatorIdWithDetails(userId);
         List<Activity> createdActivities = activityRepository.findAllByCreatorId(userId);
-
         return new ProfilePageDto(user, memberships, hasMemberships, createdGroups, createdActivities);
     }
 }

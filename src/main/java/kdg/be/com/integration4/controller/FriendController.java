@@ -2,9 +2,7 @@ package kdg.be.com.integration4.controller;
 
 import kdg.be.com.integration4.domain.Friend;
 import kdg.be.com.integration4.domain.User;
-import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.service.FriendService;
-import kdg.be.com.integration4.service.NotificationService;
 import kdg.be.com.integration4.service.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

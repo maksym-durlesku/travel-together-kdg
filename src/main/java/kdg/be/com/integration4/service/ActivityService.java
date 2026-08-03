@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -48,75 +47,25 @@ public class ActivityService {
     }
 
     @Transactional(readOnly = true)
-    public List<Activity> getFilteredActivities(String search,
-                                                ActivityVerificationFilter verification,
-                                                ActivityTimeFilter time,
-                                                boolean mine,
-                                                Long currentUserId) {
-        LocalDateTime now = LocalDateTime.now();
-
+    public List<Activity> getFilteredActivities(String search, ActivityVerificationFilter verification, ActivityTimeFilter time, boolean mine, Long currentUserId) {
         String cleanSearch = search == null ? "" : search.trim().toLowerCase();
-
-        ActivityVerificationFilter verificationFilter = verification == null
-                ? ActivityVerificationFilter.ALL
-                : verification;
-
-        ActivityTimeFilter timeFilter = time == null
-                ? ActivityTimeFilter.ALL
-                : time;
-
-        return activityRepository.findAll()
-                .stream()
-                .filter(activity -> matchesSearch(activity, cleanSearch))
-                .filter(activity -> matchesVerification(activity, verificationFilter))
-                .filter(activity -> matchesTime(activity, timeFilter, now))
-                .filter(activity -> matchesCreator(activity, mine, currentUserId))
-                .sorted(Comparator.comparing(Activity::getStartTime))
-                .toList();
-    }
-
-    private boolean matchesSearch(Activity activity, String search) {
-        if (search == null || search.isBlank()) {
-            return true;
+        Boolean verified = null;
+        if (verification == ActivityVerificationFilter.VERIFIED) {
+            verified = true;
         }
-
-        return containsIgnoreCase(activity.getTitle(), search)
-                || containsIgnoreCase(activity.getDescription(), search)
-                || containsIgnoreCase(activity.getLocationLabel(), search);
-    }
-
-    private boolean matchesVerification(Activity activity, ActivityVerificationFilter verificationFilter) {
-        return switch (verificationFilter) {
-            case VERIFIED -> activity.isVerified();
-            case UNVERIFIED -> !activity.isVerified();
-            case ALL -> true;
-        };
-    }
-
-    private boolean matchesTime(Activity activity, ActivityTimeFilter timeFilter, LocalDateTime now) {
-        if (activity.getStartTime() == null) {
-            return false;
+        if (verification == ActivityVerificationFilter.UNVERIFIED) {
+            verified = false;
         }
-
-        return switch (timeFilter) {
-            case UPCOMING -> activity.getStartTime().isAfter(now);
-            case PAST -> !activity.getStartTime().isAfter(now);
-            case ALL -> true;
-        };
-    }
-
-    private boolean matchesCreator(Activity activity, boolean mine, Long currentUserId) {
-        if (!mine) {
-            return true;
-        }
-
-        return activity.getCreator() != null
-                && activity.getCreator().getId() != null
-                && activity.getCreator().getId().equals(currentUserId);
-    }
-
-    private boolean containsIgnoreCase(String value, String search) {
-        return value != null && value.toLowerCase().contains(search);
+        boolean upcoming = time == ActivityTimeFilter.UPCOMING;
+        boolean past = time == ActivityTimeFilter.PAST;
+        return activityRepository.findFilteredActivities(
+                cleanSearch,
+                verified,
+                mine ? currentUserId : null,
+                upcoming,
+                past,
+                LocalDateTime.now()
+        );
     }
 
     @Transactional
@@ -173,8 +122,7 @@ public class ActivityService {
                                    LocalDateTime endTime,
                                    boolean verified) {
 
-        Activity activity = activityRepository.findById(activityId)
-                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
+        Activity activity = activityRepository.findById(activityId).orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
 
         boolean wasVerified = activity.isVerified();
 
@@ -204,8 +152,7 @@ public class ActivityService {
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN', 'SUPER_ADMIN')")
     public Activity updateVerified(Long activityId, boolean verified) {
 
-        Activity activity = activityRepository.findByIdWithCreator(activityId)
-                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
+        Activity activity = activityRepository.findByIdWithCreator(activityId).orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
 
         boolean wasVerified = activity.isVerified();
         activity.setVerified(verified);
@@ -220,8 +167,7 @@ public class ActivityService {
     @Transactional
     @PreAuthorize("@authorizationService.canDeleteActivity(#id)")
     public void deleteActivity(Long id) {
-        Activity activity = activityRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
+        Activity activity = activityRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
         List<TravelGroup> travelGroups = travelGroupRepository.findByActivityId(id);
 
         for (TravelGroup travelGroup : travelGroups) {
@@ -253,23 +199,12 @@ public class ActivityService {
         }
 
         Notification notification = new Notification();
-
         notification.setUser(activity.getCreator());
-
-        notification.setContent(
-                "Your activity \"" + activity.getTitle() + "\" was verified."
-        );
-
+        notification.setContent("Your activity \"" + activity.getTitle() + "\" was verified.");
         notification.setNotificationType(NotificationType.MESSAGE);
-
-        notification.setLink(
-                "/activities/" + activity.getId()
-        );
-
+        notification.setLink("/activities/" + activity.getId());
         notification.setReceivedAt(LocalDateTime.now());
-
         notification.setRead(false);
-
         notificationRepository.save(notification);
     }
 }

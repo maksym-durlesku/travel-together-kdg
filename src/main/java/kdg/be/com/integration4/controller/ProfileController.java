@@ -1,13 +1,8 @@
 package kdg.be.com.integration4.controller;
 
-import kdg.be.com.integration4.domain.Activity;
-import kdg.be.com.integration4.domain.TravelGroup;
-import kdg.be.com.integration4.domain.TravelGroupMember;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.TransportType;
-import kdg.be.com.integration4.service.ActivityService;
 import kdg.be.com.integration4.service.FriendService;
-import kdg.be.com.integration4.service.TravelGroupService;
 import kdg.be.com.integration4.service.UserService;
 import kdg.be.com.integration4.service.dto.ProfilePageDto;
 import org.springframework.stereotype.Controller;

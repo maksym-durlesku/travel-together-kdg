@@ -1,8 +1,6 @@
 package kdg.be.com.integration4.controller;
 
-import kdg.be.com.integration4.controller.viewmodel.ChatMessageViewModel;
 import kdg.be.com.integration4.domain.Chat;
-import kdg.be.com.integration4.domain.Message;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.service.ChatService;
 import kdg.be.com.integration4.service.MessageService;
@@ -13,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Controller

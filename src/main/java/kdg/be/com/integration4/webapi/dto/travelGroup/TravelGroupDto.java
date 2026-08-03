@@ -13,17 +13,4 @@ public record TravelGroupDto(
         String activityTitle,
         String locationLabel,
         LocalDateTime activityStartTime
-) {
-    public static TravelGroupDto fromTravelGroup(TravelGroup travelGroup) {
-        return new TravelGroupDto(
-                travelGroup.getId(),
-                travelGroup.getTransportType(),
-                travelGroup.getCreatedAt(),
-
-                travelGroup.getActivity() != null ? travelGroup.getActivity().getId() : null,
-                travelGroup.getActivity() != null ? travelGroup.getActivity().getTitle() : null,
-                travelGroup.getActivity() != null ? travelGroup.getActivity().getLocationLabel() : null,
-                travelGroup.getActivity() != null ? travelGroup.getActivity().getStartTime() : null
-        );
-    }
-}
+){}
