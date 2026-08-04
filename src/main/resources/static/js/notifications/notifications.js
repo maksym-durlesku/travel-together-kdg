@@ -1,7 +1,7 @@
 import { csrfHeaderName, csrfToken } from "../csrf.js";
 
 function deleteAllNotifications() {
-    fetch('/notifications/delete-all', {
+    fetch('/api/notifications/delete-all', {
         method: 'DELETE',
         headers: {
             [csrfHeaderName]: csrfToken
