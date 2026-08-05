@@ -2,6 +2,7 @@ package kdg.be.com.integration4.repository;
 
 import kdg.be.com.integration4.domain.Message;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
@@ -17,5 +18,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             """)
     List<Message> findAllByChatIdOrderBySentAtAsc(Long chatId);
 
-    void deleteByChat_Id(Long chatId);
+    @Modifying
+    @Query("delete from Message m where m.chat.id = :chatId")
+    void deleteByChatId(Long chatId);
 }

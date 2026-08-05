@@ -63,9 +63,4 @@ public class MessageService {
 
         return message;
     }
-
-    @Transactional
-    public void deleteMessagesByChatId(Long chatId) {
-        messageRepository.deleteByChat_Id(chatId);
-    }
 }

@@ -100,7 +100,7 @@ public class ChatService {
             throw new UnauthorizedActionException("You cannot delete this chat.");
         }
 
-        messageRepository.deleteByChat_Id(chat.getId());
+        messageRepository.deleteByChatId(chat.getId());
         chatRepository.deleteChatById(chat.getId());
     }
 
