@@ -29,7 +29,6 @@ public class Message {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "chat_id", referencedColumnName = "id", nullable = false)
-    @OnDelete(action = OnDeleteAction.CASCADE)
     private Chat chat;
 
     @Column(name = "content", nullable = false, length = 2000)

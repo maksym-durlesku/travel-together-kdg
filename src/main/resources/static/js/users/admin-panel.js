@@ -205,10 +205,12 @@ document.querySelectorAll('.save-role-btn').forEach(btn => {
         const response = await fetch(`/api/admin/users/${userId}/role`, {
             method: 'PATCH',
             headers: {
-                'Content-Type': 'text/plain',
+                'Content-Type': 'application/json',
                 [csrfHeaderName]: csrfToken
             },
-            body: role
+            body: JSON.stringify({
+                role: role
+            })
         });
 
         if (!response.ok) {

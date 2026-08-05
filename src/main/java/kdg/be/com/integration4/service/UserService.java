@@ -86,27 +86,27 @@ public class UserService {
     @Transactional
     @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentUser())")
     public void deleteUser(Long id) {
-
         Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
-
         if (currentUserId.equals(id)) {
             throw new ValidationException("You cannot delete yourself.");
         }
+        User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found."));
         travelGroupMessageRepository.deleteAllBySender_Id(id);
         reportRepository.deleteAllByReportedBy_Id(id);
         reportRepository.deleteAllByReportedUser_Id(id);
         notificationRepository.deleteAllNotificationsByUserId(id);
         userRelationshipRepository.deleteAllBySender_Id(id);
         userRelationshipRepository.deleteAllByReceiver_Id(id);
-        List<TravelGroup> groups = travelGroupRepository.findAllByCreator_Id(id);
-        for (TravelGroup group : groups) {
-            travelGroupMemberRepository.deleteAllByTravelGroup_Id(group.getId());
-            travelGroupMessageRepository.deleteAllByTravelGroup_Id(group.getId());
-        }
         travelGroupMemberRepository.deleteAllByUser_Id(id);
-        travelGroupRepository.deleteAllByCreator_Id(id);
-        activityRepository.deleteAllByCreator_Id(id);
-        userRepository.deleteById(id);
+        List<TravelGroup> createdGroups = travelGroupRepository.findAllByCreator_Id(id);
+        for (TravelGroup group : createdGroups) {
+            group.setCreator(null);
+        }
+        List<Activity> createdActivities = activityRepository.findAllByCreatorId(id);
+        for (Activity activity : createdActivities) {
+            activity.setCreator(null);
+        }
+        userRepository.delete(user);
     }
 
     public List<Activity> getUserActivities(Long userId) {
