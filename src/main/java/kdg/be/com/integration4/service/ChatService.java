@@ -77,14 +77,6 @@ public class ChatService {
                 .orElseThrow(() -> new ResourceNotFoundException("Chat not found."));
     }
 
-    @Transactional(readOnly = true)
-    public User getOtherUser(Chat chat, User currentUser) {
-        if (chat.getUserOne().getId().equals(currentUser.getId())) {
-            return chat.getUserTwo();
-        }
-        return chat.getUserOne();
-    }
-
     public List<Chat> getChatsForUser(Long userId) {
         return chatRepository.findAllUserChats(userId);
     }

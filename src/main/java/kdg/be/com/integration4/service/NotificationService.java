@@ -81,11 +81,6 @@ public class NotificationService {
     }
 
     @Transactional(readOnly = true)
-    public long getUnreadCount(Long userId) {
-        return notificationRepository.countUnreadByUserId(userId);
-    }
-
-    @Transactional(readOnly = true)
     public NotificationSummaryDto getNavbarNotifications(Long userId) {
         List<Notification> unread =
                 notificationRepository.findUnreadByUserId(userId);

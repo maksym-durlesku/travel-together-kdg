@@ -45,8 +45,6 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
 
     List<TravelGroup> findByTransportType(TransportType transportType);
 
-    void deleteAllByCreator_Id(Long creatorId);
-
     List<TravelGroup> findAllByCreator_Id(Long userId);
 
     @Query("""

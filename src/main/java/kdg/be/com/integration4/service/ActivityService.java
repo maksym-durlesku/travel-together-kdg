@@ -185,11 +185,6 @@ public class ActivityService {
         activityRepository.delete(activity);
     }
 
-    @Transactional(readOnly = true)
-    public List<Activity> getActivitiesCreatedByUser(Long userId) {
-        return activityRepository.findAllByCreatorId(userId);
-    }
-
     private void notifyCreatorIfActivityWasVerified(Activity activity,
                                                     boolean wasVerified,
                                                     boolean isVerifiedNow) {

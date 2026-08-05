@@ -19,8 +19,6 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
     """)
     Optional<Activity> findByIdWithCreator(@Param("id") Long id);
 
-    void deleteAllByCreator_Id(Long creatorId);
-
     @Query("""
         select distinct a
         from Activity a

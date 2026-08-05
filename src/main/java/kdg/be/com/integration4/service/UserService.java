@@ -63,11 +63,6 @@ public class UserService {
         return authenticatedUserService.getCurrentUser();
     }
 
-    public List<TravelGroupMember> getCurrentUserTravelGroups() {
-        User currentUser = authenticatedUserService.getCurrentUser();
-        return travelGroupMemberRepository.findAllByUserIdWithTravelGroup(currentUser.getId());
-    }
-
     @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentUser())")
     public User changeUserRole(Long targetUserId, UserRole newRole) {
         Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();

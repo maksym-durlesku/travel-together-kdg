@@ -78,23 +78,6 @@ public class TravelGroupService {
         );
     }
 
-    @Transactional(readOnly = true)
-    public TravelGroup getTravelGroupById(Long id) {
-
-        TravelGroup group = travelGroupRepository.findByIdWithDetails(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Travel group not found."));
-
-        if (group.getRoute() != null) {
-            group.getRoute().getLocationList().size();
-            group.getRoute().getTransportTypeList().size();
-            group.getRoute().getTimeList().size();
-            group.getRoute().getTransitSteps().size();
-        }
-
-        return group;
-    }
-
     @Transactional
     public TravelGroup createTravelGroup(TransportType transportType,
                                          Long activityId,
@@ -338,11 +321,6 @@ public class TravelGroupService {
     @Transactional(readOnly = true)
     public List<TravelGroup> getTravelGroupsByTransportType(TransportType transportType) {
         return travelGroupRepository.findByTransportType(transportType);
-    }
-
-    @Transactional(readOnly = true)
-    public List<TravelGroup> getGroupsCreatedByUser(Long userId) {
-        return travelGroupRepository.findAllByCreatorIdWithDetails(userId);
     }
 
     private void notifyGroupMembers(TravelGroup travelGroup,
