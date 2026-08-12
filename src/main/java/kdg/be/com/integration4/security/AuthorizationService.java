@@ -7,7 +7,6 @@ import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.repository.ActivityRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
-import kdg.be.com.integration4.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 @Service

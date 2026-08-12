@@ -19,8 +19,8 @@ public class TravelGroupDetailsMapper {
         String toLocation = null;
 
         if (route != null && route.getLocationList() != null) {
-            if (route.getLocationList().size() > 0) {
-                fromLocation = route.getLocationList().get(0);
+            if (!route.getLocationList().isEmpty()) {
+                fromLocation = route.getLocationList().getFirst();
             }
             if (route.getLocationList().size() > 1) {
                 toLocation = route.getLocationList().get(1);

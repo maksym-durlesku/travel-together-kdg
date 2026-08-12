@@ -150,7 +150,7 @@ public class ActivityService {
 
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN', 'SUPER_ADMIN')")
-    public Activity updateVerified(Long activityId, boolean verified) {
+    public void updateVerified(Long activityId, boolean verified) {
 
         Activity activity = activityRepository.findByIdWithCreator(activityId).orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
 
@@ -161,7 +161,6 @@ public class ActivityService {
 
         notifyCreatorIfActivityWasVerified(savedActivity, wasVerified, verified);
 
-        return savedActivity;
     }
 
     @Transactional

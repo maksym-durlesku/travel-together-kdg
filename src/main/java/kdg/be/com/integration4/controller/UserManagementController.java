@@ -12,9 +12,6 @@ import org.springframework.web.bind.annotation.*;
 @Controller
 @RequestMapping("/admin")
 public class UserManagementController {
-
-    private static final int ADMIN_PANEL_PREVIEW_LIMIT = 10;
-
     private final UserService userService;
     private final AuthenticatedUserService authenticatedUserService;
     private final ReportService reportService;

@@ -38,7 +38,7 @@ public class FriendService {
     }
 
     @Transactional
-    public Friend sendFriendRequest(Long receiverId) {
+    public void sendFriendRequest(Long receiverId) {
         User sender = authenticatedUserService.getCurrentUser();
         User receiver = userRepository.findById(receiverId).orElseThrow(() -> new ResourceNotFoundException("Receiver not found."));
 
@@ -56,8 +56,6 @@ public class FriendService {
         friend.setRelationshipStatus(RelationshipStatus.PENDING);
         friend.setCreatedAt(LocalDateTime.now());
 
-        Friend savedFriend = friendRepository.save(friend);
-
         notificationService.createNotification(
                 receiver,
                 sender.getFirstName() + " sent you a friend request",
@@ -65,7 +63,6 @@ public class FriendService {
                 "/profile/" + sender.getId()
         );
 
-        return savedFriend;
     }
 
     @Transactional

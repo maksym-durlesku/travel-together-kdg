@@ -139,7 +139,7 @@ public class RouteService {
             return;
         }
 
-        TransportType transportType = route.getTransportTypeList().get(0);
+        TransportType transportType = route.getTransportTypeList().getFirst();
 
         double distance = route.getDistanceKm() != null ? route.getDistanceKm() : 0.0;
 

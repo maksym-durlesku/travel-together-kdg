@@ -157,12 +157,6 @@ public class TravelGroupService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Travel group not found."));
 
-        Route route = travelGroup.getRoute();
-
-        if (route == null) {
-            route = new Route();
-        }
-
         Route savedRoute = routeService.createRoute(
                 fromLat,
                 fromLon,

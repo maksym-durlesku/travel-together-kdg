@@ -20,14 +20,6 @@ public interface NotificationRepository
     List<Notification> findAllByUserId(Long userId);
 
     @Query("""
-        select count(n)
-        from Notification n
-        where n.user.id = :userId
-          and n.isRead = false
-    """)
-    long countUnreadByUserId(Long userId);
-
-    @Query("""
         select n
         from Notification n
         where n.user.id = :userId

@@ -3,10 +3,7 @@ package kdg.be.com.integration4.service;
 import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
 import kdg.be.com.integration4.controller.exceptions.UnauthorizedActionException;
 import kdg.be.com.integration4.controller.exceptions.ValidationException;
-import kdg.be.com.integration4.domain.Notification;
-import kdg.be.com.integration4.domain.TravelGroup;
-import kdg.be.com.integration4.domain.TravelGroupMessage;
-import kdg.be.com.integration4.domain.User;
+import kdg.be.com.integration4.domain.*;
 import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.repository.NotificationRepository;
 import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
@@ -111,7 +108,7 @@ public class TravelGroupMessageService {
 
         memberRepository.findAllByTravelGroupIdWithUser(group.getId())
                 .stream()
-                .map(member -> member.getUser())
+                .map(TravelGroupMember::getUser)
                 .filter(user ->
                         user != null && user.getId() != null)
                 .filter(user ->

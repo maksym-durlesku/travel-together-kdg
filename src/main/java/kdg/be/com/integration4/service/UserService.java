@@ -64,7 +64,7 @@ public class UserService {
     }
 
     @PreAuthorize("@authorizationService.canManageRoles(@authenticatedUserService.getCurrentUser())")
-    public User changeUserRole(Long targetUserId, UserRole newRole) {
+    public void changeUserRole(Long targetUserId, UserRole newRole) {
         Long currentUserId = authenticatedUserService.getCurrentCustomUser().getUserId();
 
         if (currentUserId.equals(targetUserId)) {
@@ -75,7 +75,7 @@ public class UserService {
                 .orElseThrow(() -> new ResourceNotFoundException("Target user not found."));
 
         targetUser.setUserRole(newRole);
-        return userRepository.save(targetUser);
+        userRepository.save(targetUser);
     }
 
     @Transactional

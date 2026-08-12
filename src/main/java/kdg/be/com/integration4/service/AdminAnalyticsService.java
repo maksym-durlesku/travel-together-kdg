@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -108,7 +109,7 @@ public class AdminAnalyticsService {
                         metaMap.get(e.getKey())[0],
                         metaMap.get(e.getKey())[1]
                 ))
-                .sorted((a, b) -> a.period().compareTo(b.period()))
+                .sorted(Comparator.comparing(Co2OverTimeDto::period))
                 .toList();
     }
 

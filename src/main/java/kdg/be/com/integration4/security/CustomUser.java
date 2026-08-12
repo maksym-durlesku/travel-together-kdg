@@ -1,5 +1,6 @@
 package kdg.be.com.integration4.security;
 
+import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -8,6 +9,7 @@ import org.springframework.security.core.userdetails.User;
 import java.util.Collection;
 import java.util.List;
 
+@Getter
 public class CustomUser extends User {
     private final Long userId;
 
@@ -26,10 +28,6 @@ public class CustomUser extends User {
                 authorities
         );
         this.userId = userId;
-    }
-
-    public Long getUserId() {
-        return userId;
     }
 
     public static CustomUser forApplicationUser(final kdg.be.com.integration4.domain.User applicationUser) {

@@ -2,8 +2,6 @@ package kdg.be.com.integration4.webapi.dto.activity;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.Getter;
-import lombok.Setter;
 
 public record SuggestedLocationDto(
 
