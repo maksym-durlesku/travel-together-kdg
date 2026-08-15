@@ -10,6 +10,7 @@ import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.repository.*;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.service.dto.TravelGroupDetailsDto;
+import kdg.be.com.integration4.util.UserUtils;
 import kdg.be.com.integration4.webapi.dto.travelGroup.SharedLocationResponseDto;
 import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupMembershipDto;
 import kdg.be.com.integration4.webapi.dto.users.MemberDto;
@@ -224,7 +225,7 @@ public class TravelGroupService {
             notifyGroupMembers(
                     travelGroup,
                     currentUser,
-                    getFullName(currentUser) + " joined " + getGroupName(travelGroup) + ".",
+                    UserUtils.getFullName(currentUser) + " joined " + getGroupName(travelGroup) + ".",
                     NotificationType.MESSAGE
             );
         }
@@ -243,7 +244,7 @@ public class TravelGroupService {
                 members.stream()
                         .map(member -> new MemberDto(
                                 member.getUser().getId(),
-                                getFullName(member.getUser())
+                                UserUtils.getFullName(member.getUser())
                         ))
                         .toList()
         );
@@ -271,7 +272,7 @@ public class TravelGroupService {
             notifyGroupMembers(
                     travelGroup,
                     currentUser,
-                    getFullName(currentUser) + " left " + getGroupName(travelGroup) + ".",
+                    UserUtils.getFullName(currentUser) + " left " + getGroupName(travelGroup) + ".",
                     NotificationType.MESSAGE
             );
         }
@@ -290,7 +291,7 @@ public class TravelGroupService {
                 members.stream()
                         .map(member -> new MemberDto(
                                 member.getUser().getId(),
-                                getFullName(member.getUser())
+                                UserUtils.getFullName(member.getUser())
                         ))
                         .toList()
         );
@@ -382,25 +383,6 @@ public class TravelGroupService {
         return "travel group #" + travelGroup.getId();
     }
 
-    private String getFullName(User user) {
-
-        String firstName =
-                user.getFirstName() == null ? "" : user.getFirstName();
-
-        String lastName =
-                user.getLastName() == null ? "" : user.getLastName();
-
-        String fullName =
-                (firstName + " " + lastName).trim();
-
-        if (fullName.isBlank()) {
-            return user.getEmail() == null
-                    ? "Unknown user"
-                    : user.getEmail();
-        }
-
-        return fullName;
-    }
 
     @Transactional
     public void shareLocation(Long travelGroupId,

@@ -68,7 +68,7 @@ public class ActivityService {
         );
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Activity getActivityById(Long id) {
         return activityRepository.findByIdWithCreator(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
@@ -133,7 +133,14 @@ public class ActivityService {
         activity.setLocationLabel(locationLabel);
         activity.setStartTime(startTime);
         activity.setEndTime(endTime);
-        activity.setVerified(verified);
+        User currentUser = authenticatedUserService.getCurrentUser();
+
+        if (currentUser.getUserRole() == UserRole.ADMIN
+                || currentUser.getUserRole() == UserRole.MODERATOR
+                || currentUser.getUserRole() == UserRole.SUPER_ADMIN) {
+
+            activity.setVerified(verified);
+        }
 
         Activity savedActivity = activityRepository.save(activity);
 

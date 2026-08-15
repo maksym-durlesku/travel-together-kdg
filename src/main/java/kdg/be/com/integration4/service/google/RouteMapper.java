@@ -30,6 +30,8 @@ public class RouteMapper {
         route.setToLon(toLon);
         route.setEncodedPolyline(googleRoute.polyline());
         route.setDuration(googleRoute.duration());
+
+        setTransportTypeList(route, transportType);
         setLocationList(route, googleRoute.startAddress(), googleRoute.endAddress());
         setTransitSteps(route, googleRoute.transitSteps());
     }

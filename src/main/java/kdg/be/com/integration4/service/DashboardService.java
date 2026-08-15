@@ -13,6 +13,7 @@ import kdg.be.com.integration4.domain.enums.RelationshipStatus;
 import kdg.be.com.integration4.repository.ActivityRepository;
 import kdg.be.com.integration4.repository.FriendRepository;
 import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
+import kdg.be.com.integration4.util.UserUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -76,7 +77,7 @@ public class DashboardService {
                         friendCreatedUpcomingActivities
                 );
         return new DashboardViewModel(
-                getFullName(currentUser),
+                UserUtils.getFullName(currentUser),
                 upcomingActivities,
                 suggestedTravelFriends,
                 friendActivities
@@ -169,7 +170,7 @@ public class DashboardService {
                     suggestedUser.getId(),
                     new SuggestedTravelFriendViewModel(
                             suggestedUser.getId(),
-                            getFullName(suggestedUser),
+                            UserUtils.getFullName(suggestedUser),
                             suggestedUser.getEmail(),
                             activityId,
                             activityTitle,
@@ -217,7 +218,7 @@ public class DashboardService {
                             key,
                             new FriendActivityViewModel(
                                     friend.getId(),
-                                    getFullName(friend),
+                                    UserUtils.getFullName(friend),
                                     activity.getId(),
                                     activity.getTitle(),
                                     travelGroup.getId(),
@@ -249,7 +250,7 @@ public class DashboardService {
                             key,
                             new FriendActivityViewModel(
                                     friend.getId(),
-                                    getFullName(friend),
+                                    UserUtils.getFullName(friend),
                                     activity.getId(),
                                     activity.getTitle(),
                                     null,
@@ -278,18 +279,6 @@ public class DashboardService {
         return friend.getSender();
     }
 
-    private String getFullName(User user) {
-        String firstName = user.getFirstName() == null ? "" : user.getFirstName();
-        String lastName = user.getLastName() == null ? "" : user.getLastName();
-
-        String fullName = (firstName + " " + lastName).trim();
-
-        if (fullName.isBlank()) {
-            return user.getEmail() == null ? "Unknown user" : user.getEmail();
-        }
-
-        return fullName;
-    }
 
     private String getActivityLocation(Activity activity) {
         if (activity.getLocationLabel() != null && !activity.getLocationLabel().isBlank()) {

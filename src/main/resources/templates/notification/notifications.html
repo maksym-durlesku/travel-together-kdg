@@ -24,9 +24,11 @@
             <h5 class="mb-0 fw-semibold">Notifications</h5>
 
             <div class="d-flex align-items-center gap-3">
-                <a th:href="@{/notifications/read-all}" class="mark-all-btn">
-                    Mark all as read
-                </a>
+                <form th:action="@{/notifications/read-all}" method="post">
+                    <button type="submit" class="mark-all-btn border-0 bg-transparent">
+                        Mark all as read
+                    </button>
+                </form>
 
                 <button id="delete-all-btn" class="mark-all-btn text-danger border-0 bg-transparent p-0">
                     Delete all
@@ -57,18 +59,28 @@
 
                 <div class="d-flex gap-2">
 
-                    <a th:if="${!n.read}"
-                       th:href="@{/notifications/read/{id}(id=${n.id})}"
-                       class="btn btn-sm btn-light border read-btn"
-                       onclick="event.stopPropagation();">
-                        Read
-                    </a>
+                    <form th:if="${!n.read}"
+                          th:action="@{/notifications/read/{id}(id=${n.id})}"
+                          method="post"
+                          onclick="event.stopPropagation();">
 
-                    <a th:href="@{/notifications/delete/{id}(id=${n.id})}"
-                       class="btn btn-sm btn-outline-danger delete-btn"
-                       onclick="event.stopPropagation();">
-                        Delete
-                    </a>
+                        <button type="submit"
+                                class="btn btn-sm btn-light border read-btn">
+                            Read
+                        </button>
+
+                    </form>
+
+                    <form th:action="@{/notifications/{id}/delete(id=${n.id})}"
+                          method="post"
+                          onclick="event.stopPropagation();">
+
+                        <button type="submit"
+                                class="btn btn-sm btn-outline-danger delete-btn">
+                            Delete
+                        </button>
+
+                    </form>
 
                 </div>
 

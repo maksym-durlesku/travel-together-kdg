@@ -1,10 +1,8 @@
 package kdg.be.com.integration4.webapi.dto.activity;
 
 import kdg.be.com.integration4.domain.Activity;
-import org.mapstruct.Mapper;
 import org.springframework.stereotype.Component;
 
-import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 
 @Component
 public class ActivityMapper {

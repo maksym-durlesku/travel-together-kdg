@@ -10,6 +10,7 @@ import kdg.be.com.integration4.repository.TravelGroupMemberRepository;
 import kdg.be.com.integration4.repository.TravelGroupMessageRepository;
 import kdg.be.com.integration4.repository.TravelGroupRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import kdg.be.com.integration4.util.UserUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -102,7 +103,7 @@ public class TravelGroupMessageService {
             TravelGroup group,
             User sender
     ) {
-        String senderName = getFullName(sender);
+        String senderName = UserUtils.getFullName(sender);
         String groupName = getGroupName(group);
         String link = "/travel-groups/" + group.getId() + "/chat";
 
@@ -143,21 +144,4 @@ public class TravelGroupMessageService {
         return "travel group #" + group.getId();
     }
 
-    private String getFullName(User user) {
-        String firstName =
-                user.getFirstName() == null ? "" : user.getFirstName();
-
-        String lastName =
-                user.getLastName() == null ? "" : user.getLastName();
-
-        String fullName = (firstName + " " + lastName).trim();
-
-        if (fullName.isBlank()) {
-            return user.getEmail() == null
-                    ? "Someone"
-                    : user.getEmail();
-        }
-
-        return fullName;
-    }
 }

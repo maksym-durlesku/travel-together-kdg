@@ -1,6 +1,5 @@
 package kdg.be.com.integration4.service;
 
-import kdg.be.com.integration4.controller.exceptions.ExternalServiceException;
 import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
 import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.Route;
@@ -14,7 +13,6 @@ import kdg.be.com.integration4.webapi.dto.analytics.Co2ResultDto;
 import kdg.be.com.integration4.webapi.dto.googlemaps.RouteResponseDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.reactive.function.client.WebClientException;
 
 @Service
 public class RouteService {
@@ -84,8 +82,6 @@ public class RouteService {
                     transportType
             );
             return routeRepository.save(route);
-        } catch (WebClientException e) {
-            throw new ExternalServiceException("Could not reach Google Maps API: " + e.getMessage());
         } catch (NumberFormatException e) {
             throw new ValidationException("Could not parse distance from Google Maps response: " + e.getMessage());
         }

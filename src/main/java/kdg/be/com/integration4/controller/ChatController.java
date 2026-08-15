@@ -7,7 +7,6 @@ import kdg.be.com.integration4.service.MessageService;
 import kdg.be.com.integration4.service.UserService;
 import kdg.be.com.integration4.service.dto.ChatPageDto;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,7 +34,6 @@ public class ChatController {
     }
 
     @GetMapping("/{chatId}")
-    @Transactional(readOnly = true)
     public String getChat(@PathVariable Long chatId, Model model) {
         User currentUser = userService.getCurrentUser();
 
@@ -73,7 +71,7 @@ public class ChatController {
         return "chat/allChats";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/{id}/delete")
     public String deleteChat(@PathVariable Long id) {
         User currentUser = userService.getCurrentUser();
         Chat chat = chatService.getChatForCurrentUser(id);

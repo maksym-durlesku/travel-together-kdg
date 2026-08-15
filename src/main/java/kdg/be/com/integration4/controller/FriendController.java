@@ -65,7 +65,7 @@ public class FriendController {
     }
 
     @PostMapping("/cancel/{userId}")
-    public String cancel(@PathVariable Long userId) {
+    public String cancelFriendRequest(@PathVariable Long userId) {
         friendService.removeFriend(userId);
         return "redirect:/friends";
     }

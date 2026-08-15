@@ -5,10 +5,12 @@ import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
 import kdg.be.com.integration4.controller.exceptions.UnauthorizedActionException;
 import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.Friend;
+import kdg.be.com.integration4.domain.Notification;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.domain.enums.RelationshipStatus;
 import kdg.be.com.integration4.repository.FriendRepository;
+import kdg.be.com.integration4.repository.NotificationRepository;
 import kdg.be.com.integration4.repository.UserRepository;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import org.springframework.stereotype.Service;
@@ -25,16 +27,16 @@ public class FriendService {
     private final FriendRepository friendRepository;
     private final UserRepository userRepository;
     private final AuthenticatedUserService authenticatedUserService;
-    private final NotificationService notificationService;
+    private final NotificationRepository notificationRepository;
 
     public FriendService(FriendRepository friendRepository,
                          UserRepository userRepository,
                          AuthenticatedUserService authenticatedUserService,
-                         NotificationService notificationService) {
+                         NotificationRepository notificationRepository) {
         this.friendRepository = friendRepository;
         this.userRepository = userRepository;
         this.authenticatedUserService = authenticatedUserService;
-        this.notificationService = notificationService;
+        this.notificationRepository = notificationRepository;
     }
 
     @Transactional
@@ -56,12 +58,20 @@ public class FriendService {
         friend.setRelationshipStatus(RelationshipStatus.PENDING);
         friend.setCreatedAt(LocalDateTime.now());
 
-        notificationService.createNotification(
-                receiver,
-                sender.getFirstName() + " sent you a friend request",
-                NotificationType.FRIEND_REQUEST,
-                "/profile/" + sender.getId()
+        friendRepository.save(friend);
+
+        Notification notification = new Notification();
+
+        notification.setUser(receiver);
+        notification.setContent(
+                sender.getFirstName() + " sent you a friend request"
         );
+        notification.setNotificationType(NotificationType.FRIEND_REQUEST);
+        notification.setLink("/profile/" + sender.getId());
+        notification.setReceivedAt(LocalDateTime.now());
+        notification.setRead(false);
+
+        notificationRepository.save(notification);
 
     }
 
@@ -79,12 +89,18 @@ public class FriendService {
 
         friendRepository.save(friend);
 
-        notificationService.createNotification(
-                friend.getSender(),
-                currentUser.getFirstName() + " accepted your friend request",
-                NotificationType.FRIEND_ACCEPTED,
-                "/profile/" + currentUser.getId()
+        Notification notification = new Notification();
+
+        notification.setUser(friend.getSender());
+        notification.setContent(
+                currentUser.getFirstName() + " accepted your friend request"
         );
+        notification.setNotificationType(NotificationType.FRIEND_ACCEPTED);
+        notification.setLink("/profile/" + currentUser.getId());
+        notification.setReceivedAt(LocalDateTime.now());
+        notification.setRead(false);
+
+        notificationRepository.save(notification);
     }
 
     @Transactional

@@ -29,7 +29,6 @@ public class TravelGroupMember {
     @JoinColumn(name = "route_id", referencedColumnName = "id")
     private Route route;
 
-    @Embeddable
     @AllArgsConstructor
     @NoArgsConstructor
     @EqualsAndHashCode

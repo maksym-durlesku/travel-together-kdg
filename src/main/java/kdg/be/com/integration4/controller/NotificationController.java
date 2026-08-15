@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @Controller
 public class NotificationController {
@@ -31,7 +32,7 @@ public class NotificationController {
         return "notification/notifications";
     }
 
-    @GetMapping("/notifications/read/{id}")
+    @PostMapping("/notifications/read/{id}")
     public String markAsRead(@PathVariable Long id) {
         notificationService.markAsRead(id);
         return "redirect:/notifications";
@@ -46,13 +47,13 @@ public class NotificationController {
         return "redirect:" + notification.getLink();
     }
 
-    @GetMapping("/notifications/read-all")
+    @PostMapping("/notifications/read-all")
     public String markAllAsRead() {
         notificationService.markAllAsRead();
         return "redirect:/notifications";
     }
 
-    @GetMapping("/notifications/delete/{id}")
+    @PostMapping("/notifications/{id}/delete")
     public String deleteNotification(@PathVariable Long id) {
         notificationService.deleteNotification(id);
         return "redirect:/notifications";

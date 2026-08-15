@@ -51,7 +51,7 @@ public class Activity {
     @JoinColumn(name = "creator_id", referencedColumnName = "id")
     private User creator;
 
-    @OneToMany(mappedBy = "activity")
+    @OneToMany(mappedBy = "activity", fetch = FetchType.LAZY)
     private List<TravelGroup> travelGroups;
 
     public Activity(String title, String description, double latitude, double longitude, LocalDateTime startTime, LocalDateTime endTime, boolean verified) {
