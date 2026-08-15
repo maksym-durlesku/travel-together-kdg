@@ -18,10 +18,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static kdg.be.com.integration4.util.UserUtils.getFullName;
 
 @Service
 @Transactional(readOnly = true)
@@ -77,7 +77,7 @@ public class DashboardService {
                         friendCreatedUpcomingActivities
                 );
         return new DashboardViewModel(
-                UserUtils.getFullName(currentUser),
+                getFullName(currentUser),
                 upcomingActivities,
                 suggestedTravelFriends,
                 friendActivities
@@ -86,7 +86,7 @@ public class DashboardService {
 
     private List<UpcomingActivityViewModel> buildUpcomingActivities(List<TravelGroupMember> joinedMemberships,
                                                                     List<Activity> createdActivities) {
-        Map<Long, UpcomingActivityViewModel> activitiesById = new LinkedHashMap<>();
+        Map<Long, UpcomingActivityViewModel> activitiesById = new HashMap<>();
 
         joinedMemberships.stream()
                 .filter(member -> member.getTravelGroup() != null)
@@ -135,6 +135,22 @@ public class DashboardService {
             User currentUser,
             List<TravelGroupMember> sameGroupMembers
     ) {
+        List<Long> candidateIds = sameGroupMembers.stream()
+                .map(TravelGroupMember::getUser)
+                .filter(u -> u != null && u.getId() != null)
+                .map(User::getId)
+                .filter(id -> !id.equals(currentUser.getId()))
+                .distinct()
+                .toList();
+
+        Set<Long> existingRelationshipUserIds = candidateIds.isEmpty()
+                ? Set.of()
+                : friendRepository.findBetweenUserAndCandidates(currentUser, candidateIds).stream()
+                .map(f -> f.getSender().getId().equals(currentUser.getId())
+                        ? f.getReceiver().getId()
+                        : f.getSender().getId())
+                .collect(Collectors.toSet());
+
         Map<Long, SuggestedTravelFriendViewModel> suggestionsByUserId = new LinkedHashMap<>();
 
         for (TravelGroupMember member : sameGroupMembers) {
@@ -148,10 +164,7 @@ public class DashboardService {
                 continue;
             }
 
-            boolean relationshipAlreadyExists =
-                    friendRepository.findBetweenUsers(currentUser, suggestedUser).isPresent();
-
-            if (relationshipAlreadyExists) {
+            if (existingRelationshipUserIds.contains(suggestedUser.getId())) {
                 continue;
             }
 
@@ -170,7 +183,7 @@ public class DashboardService {
                     suggestedUser.getId(),
                     new SuggestedTravelFriendViewModel(
                             suggestedUser.getId(),
-                            UserUtils.getFullName(suggestedUser),
+                            getFullName(suggestedUser),
                             suggestedUser.getEmail(),
                             activityId,
                             activityTitle,
@@ -191,9 +204,16 @@ public class DashboardService {
     private List<FriendActivityViewModel> buildFriendActivities(
             User currentUser,
             List<TravelGroupMember> memberships,
-            List<Activity> createdActivities
-    ) {
-        Map<String, FriendActivityViewModel> activitiesByKey = new LinkedHashMap<>();
+            List<Activity> createdActivities) {
+        List<Long> groupIds = memberships.stream()
+                .filter(m -> m.getTravelGroup() != null)
+                .map(m -> m.getTravelGroup().getId())
+                .distinct()
+                .toList();
+
+        Set<Long> currentUserGroupIds = groupIds.isEmpty() ? Set.of() : new HashSet<>(travelGroupMemberRepository.findGroupIdsUserIsMemberOf(currentUser.getId(), groupIds));
+
+        Map<String, FriendActivityViewModel> activitiesByKey = new HashMap<>();
 
         memberships.stream()
                 .filter(member -> member.getUser() != null)
@@ -218,17 +238,14 @@ public class DashboardService {
                             key,
                             new FriendActivityViewModel(
                                     friend.getId(),
-                                    UserUtils.getFullName(friend),
+                                    getFullName(friend),
                                     activity.getId(),
                                     activity.getTitle(),
                                     travelGroup.getId(),
                                     formatTransportType(travelGroup),
                                     activity.getStartTime(),
                                     getActivityLocation(activity),
-                                    travelGroupMemberRepository.isUserInGroup(
-                                            currentUser.getId(),
-                                            travelGroup.getId()
-                                    )
+                                    currentUserGroupIds.contains(travelGroup.getId())
                             )
                     );
                 });
@@ -250,7 +267,7 @@ public class DashboardService {
                             key,
                             new FriendActivityViewModel(
                                     friend.getId(),
-                                    UserUtils.getFullName(friend),
+                                    getFullName(friend),
                                     activity.getId(),
                                     activity.getTitle(),
                                     null,

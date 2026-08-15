@@ -86,4 +86,11 @@ public interface FriendRepository extends JpaRepository<Friend, Long> {
     OR f.receiver = :user
     """)
     List<Friend> findAllRelationships(User user);
+
+    @Query("""
+    SELECT f FROM Friend f
+    WHERE (f.sender = :currentUser AND f.receiver.id IN :candidateIds)
+       OR (f.receiver = :currentUser AND f.sender.id IN :candidateIds)
+    """)
+    List<Friend> findBetweenUserAndCandidates(User currentUser, List<Long> candidateIds);
 }
