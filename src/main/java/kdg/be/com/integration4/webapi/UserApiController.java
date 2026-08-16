@@ -10,6 +10,7 @@ import kdg.be.com.integration4.webapi.dto.users.UserSearchDto;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
@@ -36,13 +37,15 @@ public class UserApiController {
         List<User> users = userService.searchUsers(query);
         User currentUser = userService.getCurrentUser();
 
+        Map<Long, String> relationshipStatuses = friendService.getRelationshipStatuses();
+
         return users.stream()
                 .filter(user -> currentUser == null
                         || currentUser.getId() == null
                         || !user.getId().equals(currentUser.getId()))
                 .map(user -> userMapper.toDto(
                         user,
-                        friendService.getRelationshipStatus(user.getId())
+                        relationshipStatuses.getOrDefault(user.getId(), "NONE")
                 ))
                 .toList();
     }
