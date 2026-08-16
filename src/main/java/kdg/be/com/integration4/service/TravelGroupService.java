@@ -1,19 +1,13 @@
 package kdg.be.com.integration4.service;
 
 import kdg.be.com.integration4.controller.exceptions.ResourceNotFoundException;
-import kdg.be.com.integration4.controller.exceptions.UnauthorizedActionException;
 import kdg.be.com.integration4.controller.exceptions.ValidationException;
 import kdg.be.com.integration4.domain.*;
-import kdg.be.com.integration4.domain.enums.NotificationType;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.repository.*;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.service.dto.TravelGroupDetailsDto;
-import kdg.be.com.integration4.util.UserUtils;
-import kdg.be.com.integration4.webapi.dto.travelGroup.SharedLocationResponseDto;
-import kdg.be.com.integration4.webapi.dto.travelGroup.TravelGroupMembershipDto;
-import kdg.be.com.integration4.webapi.dto.users.MemberDto;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +24,6 @@ public class TravelGroupService {
     private final ActivityRepository activityRepository;
     private final TravelGroupMessageRepository travelGroupMessageRepository;
     private final RouteService routeService;
-    private final NotificationRepository notificationRepository;
     private final RouteRepository routeRepository;
 
     public TravelGroupService(TravelGroupRepository travelGroupRepository,
@@ -39,7 +32,6 @@ public class TravelGroupService {
                               ActivityRepository activityRepository,
                               TravelGroupMessageRepository travelGroupMessageRepository,
                               RouteService routeService,
-                              NotificationRepository notificationRepository,
                               RouteRepository routeRepository) {
         this.travelGroupRepository = travelGroupRepository;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
@@ -47,7 +39,6 @@ public class TravelGroupService {
         this.activityRepository = activityRepository;
         this.travelGroupMessageRepository = travelGroupMessageRepository;
         this.routeService = routeService;
-        this.notificationRepository = notificationRepository;
         this.routeRepository = routeRepository;
     }
 
@@ -127,10 +118,10 @@ public class TravelGroupService {
     @Transactional
     @PreAuthorize("@authorizationService.canModifyTravelGroup(@authenticatedUserService.getCurrentUser(), #travelGroupId)")
     public TravelGroup updateTravelGroup(Long travelGroupId,
-                                            TransportType transportType,
-                                            Long activityId,
-                                            Double fromLat,
-                                            Double fromLon) {
+                                         TransportType transportType,
+                                         Long activityId,
+                                         Double fromLat,
+                                         Double fromLon) {
 
         return updateTravelGroupFields(
                 travelGroupId,
@@ -200,244 +191,9 @@ public class TravelGroupService {
         }
     }
 
-    @Transactional
-    public TravelGroupMembershipDto joinTravelGroup(Long travelGroupId) {
-
-        User currentUser = authenticatedUserService.getCurrentUser();
-
-        TravelGroup travelGroup =
-                travelGroupRepository.findByIdWithDetails(travelGroupId)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException("Travel group not found."));
-
-        if (!travelGroupMemberRepository.isUserInGroup(
-                currentUser.getId(),
-                travelGroupId
-        )) {
-
-            TravelGroupMember member = new TravelGroupMember();
-            member.setUser(currentUser);
-            member.setTravelGroup(travelGroup);
-            member.setRoute(travelGroup.getRoute());
-
-            travelGroupMemberRepository.save(member);
-
-            notifyGroupMembers(
-                    travelGroup,
-                    currentUser,
-                    UserUtils.getFullName(currentUser) + " joined " + getGroupName(travelGroup) + ".",
-                    NotificationType.MESSAGE
-            );
-        }
-
-        List<TravelGroupMember> members =
-                getMembers(travelGroupId);
-
-        routeService.recalculateRouteEmissions(
-                travelGroup.getRoute(),
-                members.size()
-        );
-
-        return new TravelGroupMembershipDto(
-                true,
-                members.size(),
-                members.stream()
-                        .map(member -> new MemberDto(
-                                member.getUser().getId(),
-                                UserUtils.getFullName(member.getUser())
-                        ))
-                        .toList()
-        );
-    }
-
-    @Transactional
-    public TravelGroupMembershipDto leaveTravelGroup(Long travelGroupId) {
-
-        User currentUser = authenticatedUserService.getCurrentUser();
-
-        TravelGroup travelGroup = travelGroupRepository.findByIdWithDetails(travelGroupId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Travel group not found."));
-
-        if (travelGroupMemberRepository.isUserInGroup(
-                currentUser.getId(),
-                travelGroupId
-        )) {
-
-            travelGroupMemberRepository.deleteByUser_IdAndTravelGroup_Id(
-                    currentUser.getId(),
-                    travelGroupId
-            );
-
-            notifyGroupMembers(
-                    travelGroup,
-                    currentUser,
-                    UserUtils.getFullName(currentUser) + " left " + getGroupName(travelGroup) + ".",
-                    NotificationType.MESSAGE
-            );
-        }
-
-        List<TravelGroupMember> members =
-                getMembers(travelGroupId);
-
-        routeService.recalculateRouteEmissions(
-                travelGroup.getRoute(),
-                members.size()
-        );
-
-        return new TravelGroupMembershipDto(
-                false,
-                members.size(),
-                members.stream()
-                        .map(member -> new MemberDto(
-                                member.getUser().getId(),
-                                UserUtils.getFullName(member.getUser())
-                        ))
-                        .toList()
-        );
-    }
-
-    @Transactional(readOnly = true)
-    public boolean isCurrentUserMember(Long travelGroupId) {
-
-        User currentUser = authenticatedUserService.getCurrentUser();
-
-        return travelGroupMemberRepository.isUserInGroup(
-                currentUser.getId(),
-                travelGroupId
-        );
-    }
-
-    @Transactional(readOnly = true)
-    public List<TravelGroupMember> getMembers(Long travelGroupId) {
-        return travelGroupMemberRepository.findAllByTravelGroupIdWithUser(travelGroupId);
-    }
-
     @Transactional(readOnly = true)
     public List<TravelGroup> getTravelGroupsByTransportType(TransportType transportType) {
         return travelGroupRepository.findByTransportType(transportType);
-    }
-
-    private void notifyGroupMembers(TravelGroup travelGroup,
-                                    User actor,
-                                    String content,
-                                    NotificationType type) {
-
-        String link = "/travel-groups/" + travelGroup.getId();
-
-        travelGroupMemberRepository.findAllByTravelGroupIdWithUser(
-                        travelGroup.getId()
-                )
-                .stream()
-                .map(TravelGroupMember::getUser)
-                .filter(user -> user != null && user.getId() != null)
-                .filter(user ->
-                        actor == null
-                                || actor.getId() == null
-                                || !user.getId().equals(actor.getId())
-                )
-                .forEach(user -> {
-
-                    Notification notification = new Notification();
-                    notification.setUser(user);
-                    notification.setContent(content);
-                    notification.setNotificationType(type);
-                    notification.setLink(link);
-                    notification.setReceivedAt(LocalDateTime.now());
-                    notification.setRead(false);
-
-                    notificationRepository.save(notification);
-                });
-
-        if (travelGroup.getCreator() != null
-                && travelGroup.getCreator().getId() != null
-                && actor != null
-                && actor.getId() != null
-                && !travelGroup.getCreator().getId().equals(actor.getId())
-                && !travelGroupMemberRepository.isUserInGroup(
-                travelGroup.getCreator().getId(),
-                travelGroup.getId()
-        )) {
-
-            Notification notification = new Notification();
-            notification.setUser(travelGroup.getCreator());
-            notification.setContent(content);
-            notification.setNotificationType(type);
-            notification.setLink(link);
-            notification.setReceivedAt(LocalDateTime.now());
-            notification.setRead(false);
-
-            notificationRepository.save(notification);
-        }
-    }
-
-    private String getGroupName(TravelGroup travelGroup) {
-
-        if (travelGroup.getActivity() != null
-                && travelGroup.getActivity().getTitle() != null
-                && !travelGroup.getActivity().getTitle().isBlank()) {
-
-            return travelGroup.getActivity().getTitle();
-        }
-
-        return "travel group #" + travelGroup.getId();
-    }
-
-
-    @Transactional
-    public void shareLocation(Long travelGroupId,
-                              Double latitude,
-                              Double longitude) {
-
-        User currentUser = authenticatedUserService.getCurrentUser();
-
-        if (!travelGroupMemberRepository.isUserInGroup(
-                currentUser.getId(),
-                travelGroupId
-        )) {
-            throw new UnauthorizedActionException(
-                    "You are not a member of this travel group."
-            );
-        }
-
-        TravelGroupMember member = travelGroupMemberRepository.findByUser_IdAndTravelGroup_Id(currentUser.getId(), travelGroupId)
-                        .orElseThrow(() -> new ResourceNotFoundException("Membership not found."));
-
-        member.setSharedLatitude(latitude);
-        member.setSharedLongitude(longitude);
-        member.setLocationSharedAt(LocalDateTime.now());
-
-        travelGroupMemberRepository.save(member);
-    }
-
-    @Transactional(readOnly = true)
-    public List<SharedLocationResponseDto> getSharedLocations(Long travelGroupId) {
-
-        User currentUser =
-                authenticatedUserService.getCurrentUser();
-
-        if (!travelGroupMemberRepository.isUserInGroup(
-                currentUser.getId(),
-                travelGroupId
-        )) {
-            throw new UnauthorizedActionException(
-                    "You are not a member of this travel group."
-            );
-        }
-
-        return travelGroupMemberRepository
-                .findAllByTravelGroupIdWithUser(travelGroupId)
-                .stream()
-                .filter(m -> m.getSharedLatitude() != null)
-                .map(m -> new SharedLocationResponseDto(
-                        m.getUser().getId(),
-                        m.getUser().getFirstName() + " " +
-                                m.getUser().getLastName(),
-                        m.getSharedLatitude(),
-                        m.getSharedLongitude(),
-                        m.getLocationSharedAt()
-                ))
-                .toList();
     }
 
     @Transactional(readOnly = true)

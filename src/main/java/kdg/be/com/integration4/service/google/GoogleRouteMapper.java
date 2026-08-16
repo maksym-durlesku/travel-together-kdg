@@ -26,8 +26,13 @@ public class GoogleRouteMapper {
 
         GoogleLegDto leg = googleRoute.legs().getFirst();
 
+        if (leg.distance() == null || leg.distance().value() == null) {
+            throw new ExternalServiceException("Google Maps returned a route without a distance.");
+        }
+
         return new RouteResponseDto(
-                leg.distance() != null ? safeString(leg.distance().text()) : "",
+                safeString(leg.distance().text()),
+                leg.distance().value(),
                 leg.duration() != null ? safeString(leg.duration().text()) : "",
                 safeString(leg.startAddress()),
                 safeString(leg.endAddress()),

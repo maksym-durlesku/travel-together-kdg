@@ -6,7 +6,6 @@ import kdg.be.com.integration4.domain.Route;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.repository.RouteRepository;
 import kdg.be.com.integration4.service.client.TransitClient;
-import kdg.be.com.integration4.service.google.DistanceParser;
 import kdg.be.com.integration4.service.google.GoogleTransportMapper;
 import kdg.be.com.integration4.service.google.RouteMapper;
 import kdg.be.com.integration4.webapi.dto.analytics.Co2ResultDto;
@@ -22,21 +21,18 @@ public class RouteService {
     private final TransitClient transitClient;
     private final RouteMapper routeMapper;
     private final GoogleTransportMapper googleTransportMapper;
-    private final DistanceParser distanceParser;
 
     public RouteService(RouteRepository routeRepository,
                         Co2Service co2Service,
                         TransitClient transitClient,
                         RouteMapper routeMapper,
-                        GoogleTransportMapper googleTransportMapper,
-                        DistanceParser distanceParser) {
+                        GoogleTransportMapper googleTransportMapper) {
 
         this.routeRepository = routeRepository;
         this.co2Service = co2Service;
         this.transitClient = transitClient;
         this.routeMapper = routeMapper;
         this.googleTransportMapper = googleTransportMapper;
-        this.distanceParser = distanceParser;
     }
 
     @Transactional
@@ -55,36 +51,30 @@ public class RouteService {
         if (transportType == null) {
             throw new ValidationException("Transport type is required.");
         }
-        try {
-            String mode = googleTransportMapper.toGoogleMode(transportType);
-            RouteResponseDto googleRoute = transitClient.getRoute(
-                    fromLat + "," + fromLon,
-                    toLat + "," + toLon,
-                    mode
-            );
-            double distance = distanceParser.parseKm(
-                    googleRoute.distance()
-            );
-            updateEmissions(
-                    route,
-                    distance,
-                    participants,
-                    transportType
-            );
-            routeMapper.updateRoute(
-                    route,
-                    googleRoute,
-                    distance,
-                    fromLat,
-                    fromLon,
-                    toLat,
-                    toLon,
-                    transportType
-            );
-            return routeRepository.save(route);
-        } catch (NumberFormatException e) {
-            throw new ValidationException("Could not parse distance from Google Maps response: " + e.getMessage());
-        }
+        String mode = googleTransportMapper.toGoogleMode(transportType);
+        RouteResponseDto googleRoute = transitClient.getRoute(
+                fromLat + "," + fromLon,
+                toLat + "," + toLon,
+                mode
+        );
+        double distance = googleRoute.distanceMeters() / 1000.0;
+        updateEmissions(
+                route,
+                distance,
+                participants,
+                transportType
+        );
+        routeMapper.updateRoute(
+                route,
+                googleRoute,
+                distance,
+                fromLat,
+                fromLon,
+                toLat,
+                toLon,
+                transportType
+        );
+        return routeRepository.save(route);
     }
 
 
@@ -96,6 +86,10 @@ public class RouteService {
 
         if (route.getLocationList() != null) {
             route.getLocationList().size();
+        }
+
+        if (route.getTimeList() != null) {
+            route.getTimeList().size();
         }
 
         if (route.getTransportTypeList() != null) {

@@ -3,6 +3,7 @@ package kdg.be.com.integration4.repository;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -43,9 +44,31 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
 
     List<TravelGroup> findByActivityId(Long activityId);
 
+    @Query("""
+        select tg.route.id
+        from TravelGroup tg
+        where tg.activity.id = :activityId
+          and tg.route is not null
+    """)
+    List<Long> findRouteIdsByActivityId(Long activityId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from TravelGroup tg where tg.activity.id = :activityId")
+    int deleteAllByActivityId(Long activityId);
+
+    @Query("""
+        select tg
+        from TravelGroup tg
+        join fetch tg.activity
+        where tg.transportType = :transportType
+    """)
     List<TravelGroup> findByTransportType(TransportType transportType);
 
     List<TravelGroup> findAllByCreator_Id(Long userId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update TravelGroup tg set tg.creator = null where tg.creator.id = :userId")
+    int clearCreatorByUserId(Long userId);
 
     @Query("""
             select distinct tg
@@ -73,6 +96,7 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
 SELECT DISTINCT g
 FROM TravelGroup g
 JOIN FETCH g.activity a
+LEFT JOIN FETCH g.creator
 WHERE (:search = '' OR
        LOWER(a.title) LIKE LOWER(CONCAT('%', :search, '%'))
        OR LOWER(a.description) LIKE LOWER(CONCAT('%', :search, '%'))

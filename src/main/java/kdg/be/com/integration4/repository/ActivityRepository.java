@@ -2,6 +2,7 @@ package kdg.be.com.integration4.repository;
 
 import kdg.be.com.integration4.domain.Activity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -26,6 +27,10 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
         where a.creator.id = :userId
     """)
     List<Activity> findAllByCreatorId(Long userId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update Activity activity set activity.creator = null where activity.creator.id = :userId")
+    int clearCreatorByUserId(Long userId);
 
     @Query("""
         select a

@@ -5,9 +5,10 @@ import kdg.be.com.integration4.domain.Route;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.TransportType;
-import kdg.be.com.integration4.domain.enums.UserRole;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
+import kdg.be.com.integration4.security.AuthorizationService;
 import kdg.be.com.integration4.service.ActivityService;
+import kdg.be.com.integration4.service.TravelGroupMembershipService;
 import kdg.be.com.integration4.service.TravelGroupMessageService;
 import kdg.be.com.integration4.service.TravelGroupService;
 import kdg.be.com.integration4.service.dto.TravelGroupDetailsDto;
@@ -22,19 +23,25 @@ import java.util.List;
 @RequestMapping("/travel-groups")
 public class TravelGroupController {
     private final TravelGroupService travelGroupService;
+    private final TravelGroupMembershipService membershipService;
     private final ActivityService activityService;
     private final AuthenticatedUserService authenticatedUserService;
     private final TravelGroupMessageService messageService;
+    private final AuthorizationService authorizationService;
 
     public TravelGroupController(TravelGroupService travelGroupService,
+                                 TravelGroupMembershipService membershipService,
                                  ActivityService activityService,
                                  AuthenticatedUserService authenticatedUserService,
-                                 TravelGroupMessageService messageService) {
+                                 TravelGroupMessageService messageService,
+                                 AuthorizationService authorizationService) {
 
         this.travelGroupService = travelGroupService;
+        this.membershipService = membershipService;
         this.activityService = activityService;
         this.authenticatedUserService = authenticatedUserService;
         this.messageService = messageService;
+        this.authorizationService = authorizationService;
     }
 
     @GetMapping
@@ -58,11 +65,7 @@ public class TravelGroupController {
         List<TravelGroupViewModel> groupViewModels = groups.stream()
                 .map(group -> new TravelGroupViewModel(
                         group,
-                        currentUser.getUserRole() == UserRole.SUPER_ADMIN
-                                || currentUser.getUserRole() == UserRole.ADMIN
-                                || (group.getCreator() != null
-                                && group.getCreator().getId() != null
-                                && group.getCreator().getId().equals(currentUser.getId()))
+                        authorizationService.canModifyTravelGroup(currentUser, group)
                 ))
                 .toList();
 
@@ -122,7 +125,7 @@ public class TravelGroupController {
     @GetMapping("/{id}/chat")
     public String getTravelGroupChat(@PathVariable Long id, Model model) {
 
-        boolean isMember = travelGroupService.isCurrentUserMember(id);
+        boolean isMember = membershipService.isCurrentUserMember(id);
 
         if (!isMember) {
             return "redirect:/travel-groups/" + id;

@@ -174,18 +174,18 @@ public class ActivityService {
     @PreAuthorize("@authorizationService.canDeleteActivity(#id)")
     public void deleteActivity(Long id) {
         Activity activity = activityRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
-        List<TravelGroup> travelGroups = travelGroupRepository.findByActivityId(id);
+        List<Long> routeIds = travelGroupRepository.findRouteIdsByActivityId(id);
 
-        for (TravelGroup travelGroup : travelGroups) {
-            Route route = travelGroup.getRoute();
+        travelGroupMessageRepository.deleteAllByActivityId(id);
+        travelGroupMemberRepository.deleteAllByActivityId(id);
+        travelGroupRepository.deleteAllByActivityId(id);
 
-            travelGroupMessageRepository.deleteAllByTravelGroup_Id(travelGroup.getId());
-            travelGroupMemberRepository.deleteAllByTravelGroup_Id(travelGroup.getId());
-            travelGroupRepository.delete(travelGroup);
-
-            if (route != null) {
-                routeRepository.delete(route);
-            }
+        if (!routeIds.isEmpty()) {
+            routeRepository.deleteTimesByRouteIds(routeIds);
+            routeRepository.deleteTransportTypesByRouteIds(routeIds);
+            routeRepository.deleteLocationsByRouteIds(routeIds);
+            routeRepository.deleteTransitStepsByRouteIds(routeIds);
+            routeRepository.deleteAllByIds(routeIds);
         }
 
         activityRepository.delete(activity);

@@ -28,6 +28,8 @@ public class UserService {
     private final NotificationRepository notificationRepository;
     private final UserRelationshipRepository userRelationshipRepository;
     private final ReportRepository reportRepository;
+    private final MessageRepository messageRepository;
+    private final ChatRepository chatRepository;
 
 
     public UserService(UserRepository userRepository,
@@ -38,7 +40,9 @@ public class UserService {
                        TravelGroupMessageRepository travelGroupMessageRepository,
                        NotificationRepository notificationRepository,
                        UserRelationshipRepository userRelationshipRepository,
-                       ReportRepository reportRepository) {
+                       ReportRepository reportRepository,
+                       MessageRepository messageRepository,
+                       ChatRepository chatRepository) {
         this.userRepository = userRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
@@ -48,6 +52,8 @@ public class UserService {
         this.notificationRepository = notificationRepository;
         this.userRelationshipRepository = userRelationshipRepository;
         this.reportRepository = reportRepository;
+        this.messageRepository = messageRepository;
+        this.chatRepository = chatRepository;
     }
 
     public List<User> getAllUsers() {
@@ -86,6 +92,8 @@ public class UserService {
             throw new ValidationException("You cannot delete yourself.");
         }
         User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        messageRepository.deleteAllFromChatsByUserId(id);
+        chatRepository.deleteAllByParticipantId(id);
         travelGroupMessageRepository.deleteAllBySender_Id(id);
         reportRepository.deleteAllByReportedBy_Id(id);
         reportRepository.deleteAllByReportedUser_Id(id);
@@ -93,14 +101,8 @@ public class UserService {
         userRelationshipRepository.deleteAllBySender_Id(id);
         userRelationshipRepository.deleteAllByReceiver_Id(id);
         travelGroupMemberRepository.deleteAllByUser_Id(id);
-        List<TravelGroup> createdGroups = travelGroupRepository.findAllByCreator_Id(id);
-        for (TravelGroup group : createdGroups) {
-            group.setCreator(null);
-        }
-        List<Activity> createdActivities = activityRepository.findAllByCreatorId(id);
-        for (Activity activity : createdActivities) {
-            activity.setCreator(null);
-        }
+        travelGroupRepository.clearCreatorByUserId(id);
+        activityRepository.clearCreatorByUserId(id);
         userRepository.delete(user);
     }
 

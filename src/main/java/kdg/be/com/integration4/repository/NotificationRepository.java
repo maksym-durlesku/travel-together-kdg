@@ -4,7 +4,6 @@ import kdg.be.com.integration4.domain.Notification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -29,7 +28,15 @@ public interface NotificationRepository
     """)
     List<Notification> findUnreadByUserId(Long userId);
 
-    @Transactional
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+        update Notification n
+        set n.isRead = true
+        where n.user.id = :userId
+          and n.isRead = false
+    """)
+    int markAllAsReadByUserId(Long userId);
+
     @Modifying
     @Query("""
         delete from Notification n

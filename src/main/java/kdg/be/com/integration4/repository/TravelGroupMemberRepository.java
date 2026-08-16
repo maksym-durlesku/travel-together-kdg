@@ -3,6 +3,7 @@ package kdg.be.com.integration4.repository;
 import kdg.be.com.integration4.domain.TravelGroupMember;
 import kdg.be.com.integration4.domain.TravelGroupMember.TravelGroupMemberId;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -77,11 +78,22 @@ public interface TravelGroupMemberRepository extends JpaRepository<TravelGroupMe
             """)
     List<TravelGroupMember> findUpcomingByUserIds(List<Long> userIds, LocalDateTime now);
 
-    void deleteAllByTravelGroup_Id(Long travelGroupId);
+    @Modifying
+    @Query("delete from TravelGroupMember member where member.travelGroup.id = :travelGroupId")
+    int deleteAllByTravelGroup_Id(Long travelGroupId);
 
     void deleteByUser_IdAndTravelGroup_Id(Long userId, Long travelGroupId);
 
-    void deleteAllByUser_Id(Long userId);
+    @Modifying
+    @Query("delete from TravelGroupMember member where member.user.id = :userId")
+    int deleteAllByUser_Id(Long userId);
+
+    @Modifying
+    @Query("""
+        delete from TravelGroupMember member
+        where member.travelGroup.activity.id = :activityId
+    """)
+    int deleteAllByActivityId(Long activityId);
 
     int countByTravelGroupId(Long travelGroupId);
 

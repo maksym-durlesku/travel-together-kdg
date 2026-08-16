@@ -114,17 +114,8 @@ public class NotificationService {
 
     @Transactional
     public void markAllAsRead() {
-        User currentUser =
-                authenticatedUserService.getCurrentUser();
-
-        List<Notification> notifications =
-                notificationRepository.findAllByUserId(
-                        currentUser.getId()
-                );
-
-        for (Notification notification : notifications) {
-            notification.setRead(true);
-        }
+        User currentUser = authenticatedUserService.getCurrentUser();
+        notificationRepository.markAllAsReadByUserId(currentUser.getId());
     }
 
     @Transactional
