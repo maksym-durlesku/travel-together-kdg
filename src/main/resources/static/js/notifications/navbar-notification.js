@@ -2,7 +2,7 @@ const POLL_INTERVAL = 15000;
 
 async function pollNotifications() {
     try {
-        const res = await fetch('/api/notifications/unread-count');
+        const res = await fetch('/api/notifications/navbar');
         if (!res.ok) return;
         const data = await res.json();
 
@@ -12,46 +12,37 @@ async function pollNotifications() {
             badge.style.display = data.count > 0 ? 'inline' : 'none';
         }
 
-        await refreshDropdown();
+        renderDropdown(data.notifications);
     } catch (err) {
         console.error('Notification poll failed:', err);
     }
 }
 
-async function refreshDropdown() {
-    try {
-        const res = await fetch('/api/notifications/top-unread');
-        if (!res.ok) return;
-        const notifications = await res.json();
+function renderDropdown(notifications) {
+    const list = document.getElementById('notif-dropdown-list');
+    if (!list) return;
 
-        const list = document.getElementById('notif-dropdown-list');
-        if (!list) return;
+    list.querySelectorAll('.notif-item').forEach(el => el.remove());
 
-        // Clear existing notification items (keep the divider and "View all")
-        list.querySelectorAll('.notif-item').forEach(el => el.remove());
+    const divider = list.querySelector('.dropdown-divider')?.closest('li');
 
-        const divider = list.querySelector('.dropdown-divider')?.closest('li');
-
-        if (notifications.length === 0) {
-            const empty = document.createElement('li');
-            empty.className = 'notif-item dropdown-item text-muted';
-            empty.textContent = 'No notifications';
-            list.insertBefore(empty, divider);
-        } else {
-            notifications.forEach(n => {
-                const li = document.createElement('li');
-                li.className = 'notif-item';
-                li.innerHTML = `
-                    <a class="dropdown-item small ${!n.read ? 'unread' : ''}"
-                       href="/notifications/go/${n.id}">
-                        <div>${escapeHtml(n.content)}</div>
-                        <small class="text-muted d-block">${escapeHtml(n.receivedAt)}</small>
-                    </a>`;
-                list.insertBefore(li, divider);
-            });
-        }
-    } catch (err) {
-        console.error('Dropdown refresh failed:', err);
+    if (notifications.length === 0) {
+        const empty = document.createElement('li');
+        empty.className = 'notif-item dropdown-item text-muted';
+        empty.textContent = 'No notifications';
+        list.insertBefore(empty, divider);
+    } else {
+        notifications.forEach(n => {
+            const li = document.createElement('li');
+            li.className = 'notif-item';
+            li.innerHTML = `
+                <a class="dropdown-item small ${!n.read ? 'unread' : ''}"
+                   href="/notifications/go/${n.id}">
+                    <div>${escapeHtml(n.content)}</div>
+                    <small class="text-muted d-block">${escapeHtml(n.receivedAt)}</small>
+                </a>`;
+            list.insertBefore(li, divider);
+        });
     }
 }
 
