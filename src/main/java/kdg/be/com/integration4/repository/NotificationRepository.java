@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface NotificationRepository
@@ -35,4 +36,14 @@ public interface NotificationRepository
         where n.user.id = :userId
     """)
     void deleteAllNotificationsByUserId(Long userId);
+
+    @Modifying
+    @Query(value = """
+        insert into notifications (content, notification_type, received_at, is_read, link, user_id)
+        select :content, 'MESSAGE', :receivedAt, false, :link, member.user_id
+        from travel_group_members member
+        where member.travel_group_id = :groupId
+          and member.user_id <> :senderId
+        """, nativeQuery = true)
+    int insertMessageNotificationsForGroup(Long groupId, Long senderId, String content, String link, LocalDateTime receivedAt);
 }

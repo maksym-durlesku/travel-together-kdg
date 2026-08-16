@@ -99,39 +99,21 @@ public class TravelGroupMessageService {
         return savedMessage;
     }
 
-    private void notifyOtherGroupMembersAboutMessage(
-            TravelGroup group,
-            User sender
-    ) {
+    private void notifyOtherGroupMembersAboutMessage(TravelGroup group, User sender) {
         String senderName = UserUtils.getFullName(sender);
         String groupName = getGroupName(group);
         String link = "/travel-groups/" + group.getId() + "/chat";
-
-        memberRepository.findAllByTravelGroupIdWithUser(group.getId())
-                .stream()
-                .map(TravelGroupMember::getUser)
-                .filter(user ->
-                        user != null && user.getId() != null)
-                .filter(user ->
-                        !user.getId().equals(sender.getId()))
-                .forEach(user -> {
-                    Notification notification = new Notification();
-                    notification.setUser(user);
-                    notification.setContent(
-                            senderName
-                                    + " sent a new message in "
-                                    + groupName
-                                    + "."
-                    );
-                    notification.setNotificationType(
-                            NotificationType.MESSAGE
-                    );
-                    notification.setLink(link);
-                    notification.setReceivedAt(LocalDateTime.now());
-                    notification.setRead(false);
-
-                    notificationRepository.save(notification);
-                });
+        String notificationContent = senderName
+                + " sent a new message in "
+                + groupName
+                + ".";
+        notificationRepository.insertMessageNotificationsForGroup(
+                group.getId(),
+                sender.getId(),
+                notificationContent,
+                link,
+                LocalDateTime.now()
+        );
     }
 
     private String getGroupName(TravelGroup group) {
