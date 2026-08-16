@@ -100,4 +100,16 @@ public interface TravelGroupMemberRepository extends JpaRepository<TravelGroupMe
     WHERE tgm.user.id = :userId AND tgm.travelGroup.id IN :groupIds
     """)
     List<Long> findGroupIdsUserIsMemberOf(Long userId, List<Long> groupIds);
+
+    @Query("""
+    select distinct m
+    from TravelGroupMember m
+    join fetch m.travelGroup tg
+    left join fetch tg.route
+    left join fetch tg.activity
+    left join fetch tg.participants p
+    left join fetch p.user
+    where m.user.id = :userId
+""")
+    List<TravelGroupMember> findAllByUserIdForAnalytics(Long userId);
 }
