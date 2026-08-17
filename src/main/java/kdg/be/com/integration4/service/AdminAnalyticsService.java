@@ -27,17 +27,23 @@ public class AdminAnalyticsService {
         this.travelGroupRepository = travelGroupRepository;
     }
 
+    public List<TravelGroup> getAllGroups() {
+        return travelGroupRepository.findAllForAnalytics();
+    }
+
     public AdminAnalyticsDto getAnalytics(AnalyticsPeriod period) {
+        return getAnalytics(getAllGroups(), period);
+    }
 
-        List<TravelGroup> groups = travelGroupRepository.findAllForAnalytics();
+    public AdminAnalyticsDto getAnalytics(List<TravelGroup> groups, AnalyticsPeriod period) {
 
-        groups = groups.stream()
+        List<TravelGroup> filtered = groups.stream()
                 .filter(g -> g.getCreatedAt() != null)
                 .toList();
 
         Map<TransportType, Integer> counter = new HashMap<>();
 
-        for (TravelGroup g : groups) {
+        for (TravelGroup g : filtered) {
             counter.put(g.getTransportType(),
                     counter.getOrDefault(g.getTransportType(), 0) + 1);
         }
@@ -54,15 +60,15 @@ public class AdminAnalyticsService {
 
         int totalMembers = 0;
 
-        for (TravelGroup g : groups) {
+        for (TravelGroup g : filtered) {
             totalMembers += g.getParticipants() != null
                     ? g.getParticipants().size()
                     : 0;
         }
 
-        double avgSize = groups.isEmpty() ? 0 : (double) totalMembers / groups.size();
+        double avgSize = filtered.isEmpty() ? 0 : (double) totalMembers / filtered.size();
 
-        double totalSaved = groups.stream()
+        double totalSaved = filtered.stream()
                 .filter(g -> g.getRoute() != null)
                 .mapToDouble(g -> {
                     Double saved = g.getRoute().getSavedEmissionKg();
@@ -75,14 +81,16 @@ public class AdminAnalyticsService {
                 leastPopular,
                 avgSize,
                 totalSaved,
-                getMostPopularActivity(groups),
-                getPeakTime(groups)
+                getMostPopularActivity(filtered),
+                getPeakTime(filtered)
         );
     }
 
     public List<Co2OverTimeDto> getCo2OverTime(AnalyticsPeriod period) {
+        return getCo2OverTime(getAllGroups(), period);
+    }
 
-        List<TravelGroup> groups = travelGroupRepository.findAllForAnalytics();
+    public List<Co2OverTimeDto> getCo2OverTime(List<TravelGroup> groups, AnalyticsPeriod period) {
 
         Map<String, double[]> co2Map = new HashMap<>();
         Map<String, int[]> metaMap = new HashMap<>();
@@ -211,9 +219,5 @@ public class AdminAnalyticsService {
                 ))
                 .sorted((a, b) -> Double.compare(b.totalSavedKg(), a.totalSavedKg()))
                 .toList();
-    }
-
-    public List<TravelGroup> getAllGroups() {
-        return travelGroupRepository.findAllForAnalytics();
     }
 }

@@ -37,8 +37,4 @@ public interface ChatRepository extends JpaRepository<Chat, Long> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from Chat c where c.id = :chatId")
     void deleteChatById(Long chatId);
-
-    @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("delete from Chat chat where chat.userOne.id = :userId or chat.userTwo.id = :userId")
-    int deleteAllByParticipantId(Long userId);
 }

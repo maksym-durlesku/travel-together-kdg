@@ -16,22 +16,22 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
 
     @Modifying
     @Query(value = "delete from route_times where route_id in (:routeIds)", nativeQuery = true)
-    int deleteTimesByRouteIds(List<Long> routeIds);
+    void deleteTimesByRouteIds(List<Long> routeIds);
 
     @Modifying
     @Query(value = "delete from route_transport_types where route_id in (:routeIds)", nativeQuery = true)
-    int deleteTransportTypesByRouteIds(List<Long> routeIds);
+    void deleteTransportTypesByRouteIds(List<Long> routeIds);
 
     @Modifying
     @Query(value = "delete from route_locations where route_id in (:routeIds)", nativeQuery = true)
-    int deleteLocationsByRouteIds(List<Long> routeIds);
+    void deleteLocationsByRouteIds(List<Long> routeIds);
 
     @Modifying
     @Query(value = "delete from route_transit_steps where route_id in (:routeIds)", nativeQuery = true)
-    int deleteTransitStepsByRouteIds(List<Long> routeIds);
+    void deleteTransitStepsByRouteIds(List<Long> routeIds);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from Route route where route.id in :routeIds")
-    int deleteAllByIds(List<Long> routeIds);
+    void deleteAllByIds(List<Long> routeIds);
 
 }

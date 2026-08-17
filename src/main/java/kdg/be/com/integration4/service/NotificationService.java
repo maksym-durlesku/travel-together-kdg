@@ -33,24 +33,6 @@ public class NotificationService {
         this.mapper = mapper;
     }
 
-    @Transactional
-    public void createNotification(
-            User user,
-            String content,
-            NotificationType type,
-            String link
-    ) {
-        Notification notification = new Notification();
-        notification.setUser(user);
-        notification.setContent(content);
-        notification.setNotificationType(type);
-        notification.setLink(link);
-        notification.setReceivedAt(LocalDateTime.now());
-        notification.setRead(false);
-
-        notificationRepository.save(notification);
-    }
-
     @Transactional(readOnly = true)
     public Notification getUserNotification(Long id) {
         Notification notification = notificationRepository.findById(id)

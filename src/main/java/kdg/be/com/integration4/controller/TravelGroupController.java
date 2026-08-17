@@ -8,7 +8,6 @@ import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
 import kdg.be.com.integration4.security.AuthorizationService;
 import kdg.be.com.integration4.service.ActivityService;
-import kdg.be.com.integration4.service.TravelGroupMembershipService;
 import kdg.be.com.integration4.service.TravelGroupMessageService;
 import kdg.be.com.integration4.service.TravelGroupService;
 import kdg.be.com.integration4.service.dto.TravelGroupDetailsDto;
@@ -23,21 +22,18 @@ import java.util.List;
 @RequestMapping("/travel-groups")
 public class TravelGroupController {
     private final TravelGroupService travelGroupService;
-    private final TravelGroupMembershipService membershipService;
     private final ActivityService activityService;
     private final AuthenticatedUserService authenticatedUserService;
     private final TravelGroupMessageService messageService;
     private final AuthorizationService authorizationService;
 
     public TravelGroupController(TravelGroupService travelGroupService,
-                                 TravelGroupMembershipService membershipService,
                                  ActivityService activityService,
                                  AuthenticatedUserService authenticatedUserService,
                                  TravelGroupMessageService messageService,
                                  AuthorizationService authorizationService) {
 
         this.travelGroupService = travelGroupService;
-        this.membershipService = membershipService;
         this.activityService = activityService;
         this.authenticatedUserService = authenticatedUserService;
         this.messageService = messageService;
@@ -125,7 +121,7 @@ public class TravelGroupController {
     @GetMapping("/{id}/chat")
     public String getTravelGroupChat(@PathVariable Long id, Model model) {
 
-        boolean isMember = membershipService.isCurrentUserMember(id);
+        boolean isMember = travelGroupService.isCurrentUserMember(id);
 
         if (!isMember) {
             return "redirect:/travel-groups/" + id;

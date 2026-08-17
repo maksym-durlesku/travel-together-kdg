@@ -250,10 +250,12 @@ document.querySelectorAll('.update-report-btn').forEach(btn => {
         const response = await fetch(`/api/admin/reports/${reportId}/status`, {
             method: 'PATCH',
             headers: {
-                'Content-Type': 'text/plain',
+                'Content-Type': 'application/json',
                 [csrfHeaderName]: csrfToken
             },
-            body: status
+            body: JSON.stringify({
+                status: status
+            })
         });
 
         if (!response.ok) {

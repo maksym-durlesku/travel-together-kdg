@@ -30,7 +30,7 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update Activity activity set activity.creator = null where activity.creator.id = :userId")
-    int clearCreatorByUserId(Long userId);
+    void clearCreatorByUserId(Long userId);
 
     @Query("""
         select a

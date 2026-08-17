@@ -42,8 +42,6 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
 """)
     List<TravelGroup> findAllForAnalytics();
 
-    List<TravelGroup> findByActivityId(Long activityId);
-
     @Query("""
         select tg.route.id
         from TravelGroup tg
@@ -54,7 +52,7 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from TravelGroup tg where tg.activity.id = :activityId")
-    int deleteAllByActivityId(Long activityId);
+    void deleteAllByActivityId(Long activityId);
 
     @Query("""
         select tg
@@ -64,11 +62,9 @@ public interface TravelGroupRepository extends JpaRepository<TravelGroup, Long> 
     """)
     List<TravelGroup> findByTransportType(TransportType transportType);
 
-    List<TravelGroup> findAllByCreator_Id(Long userId);
-
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update TravelGroup tg set tg.creator = null where tg.creator.id = :userId")
-    int clearCreatorByUserId(Long userId);
+    void clearCreatorByUserId(Long userId);
 
     @Query("""
             select distinct tg

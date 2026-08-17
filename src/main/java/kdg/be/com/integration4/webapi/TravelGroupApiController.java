@@ -4,8 +4,6 @@ import jakarta.validation.Valid;
 import kdg.be.com.integration4.domain.TravelGroup;
 import kdg.be.com.integration4.domain.enums.TransportType;
 import kdg.be.com.integration4.security.AuthenticatedUserService;
-import kdg.be.com.integration4.service.SharedLocationService;
-import kdg.be.com.integration4.service.TravelGroupMembershipService;
 import kdg.be.com.integration4.service.TravelGroupService;
 import kdg.be.com.integration4.webapi.dto.travelGroup.*;
 import org.springframework.http.HttpStatus;
@@ -19,22 +17,16 @@ import java.util.List;
 public class TravelGroupApiController {
 
     private final TravelGroupService travelGroupService;
-    private final TravelGroupMembershipService membershipService;
-    private final SharedLocationService sharedLocationService;
     private final AuthenticatedUserService authenticatedUserService;
     private final TravelGroupMapper travelGroupMapper;
     private final TravelGroupDetailsMapper travelGroupDetailsMapper;
 
     public TravelGroupApiController(TravelGroupService travelGroupService,
-                                    TravelGroupMembershipService membershipService,
-                                    SharedLocationService sharedLocationService,
                                     AuthenticatedUserService authenticatedUserService,
                                     TravelGroupMapper travelGroupMapper,
                                     TravelGroupDetailsMapper travelGroupDetailsMapper) {
 
         this.travelGroupService = travelGroupService;
-        this.membershipService = membershipService;
-        this.sharedLocationService = sharedLocationService;
         this.authenticatedUserService = authenticatedUserService;
         this.travelGroupMapper = travelGroupMapper;
         this.travelGroupDetailsMapper = travelGroupDetailsMapper;
@@ -139,7 +131,7 @@ public class TravelGroupApiController {
     public ResponseEntity<TravelGroupMembershipDto> joinTravelGroup(@PathVariable Long id) {
 
         return ResponseEntity.ok(
-                membershipService.joinTravelGroup(id)
+                travelGroupService.joinTravelGroup(id)
         );
     }
 
@@ -147,14 +139,14 @@ public class TravelGroupApiController {
     public ResponseEntity<TravelGroupMembershipDto> leaveTravelGroup(@PathVariable Long id) {
 
         return ResponseEntity.ok(
-                membershipService.leaveTravelGroup(id)
+                travelGroupService.leaveTravelGroup(id)
         );
     }
 
     @PostMapping("/{id}/location")
     public ResponseEntity<Void> shareLocation(@PathVariable Long id, @RequestBody ShareLocationRequestDto dto) {
 
-        sharedLocationService.shareLocation(
+        travelGroupService.shareLocation(
                 id,
                 dto.latitude(),
                 dto.longitude()
@@ -167,7 +159,7 @@ public class TravelGroupApiController {
     public ResponseEntity<List<SharedLocationResponseDto>> getLocations(@PathVariable Long id) {
 
         return ResponseEntity.ok(
-                sharedLocationService.getSharedLocations(id)
+                travelGroupService.getSharedLocations(id)
         );
     }
 }

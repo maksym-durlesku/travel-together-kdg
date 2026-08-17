@@ -18,18 +18,12 @@ import java.util.List;
 
 @Service
 public class UserService {
-
     private final UserRepository userRepository;
     private final AuthenticatedUserService authenticatedUserService;
     private final TravelGroupMemberRepository travelGroupMemberRepository;
     private final ActivityRepository activityRepository;
     private final TravelGroupRepository travelGroupRepository;
-    private final TravelGroupMessageRepository travelGroupMessageRepository;
     private final NotificationRepository notificationRepository;
-    private final UserRelationshipRepository userRelationshipRepository;
-    private final ReportRepository reportRepository;
-    private final MessageRepository messageRepository;
-    private final ChatRepository chatRepository;
 
 
     public UserService(UserRepository userRepository,
@@ -37,23 +31,13 @@ public class UserService {
                        TravelGroupMemberRepository travelGroupMemberRepository,
                        ActivityRepository activityRepository,
                        TravelGroupRepository travelGroupRepository,
-                       TravelGroupMessageRepository travelGroupMessageRepository,
-                       NotificationRepository notificationRepository,
-                       UserRelationshipRepository userRelationshipRepository,
-                       ReportRepository reportRepository,
-                       MessageRepository messageRepository,
-                       ChatRepository chatRepository) {
+                       NotificationRepository notificationRepository) {
         this.userRepository = userRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.activityRepository = activityRepository;
         this.travelGroupRepository = travelGroupRepository;
-        this.travelGroupMessageRepository = travelGroupMessageRepository;
         this.notificationRepository = notificationRepository;
-        this.userRelationshipRepository = userRelationshipRepository;
-        this.reportRepository = reportRepository;
-        this.messageRepository = messageRepository;
-        this.chatRepository = chatRepository;
     }
 
     public List<User> getAllUsers() {
@@ -92,14 +76,7 @@ public class UserService {
             throw new ValidationException("You cannot delete yourself.");
         }
         User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found."));
-        messageRepository.deleteAllFromChatsByUserId(id);
-        chatRepository.deleteAllByParticipantId(id);
-        travelGroupMessageRepository.deleteAllBySender_Id(id);
-        reportRepository.deleteAllByReportedBy_Id(id);
-        reportRepository.deleteAllByReportedUser_Id(id);
         notificationRepository.deleteAllNotificationsByUserId(id);
-        userRelationshipRepository.deleteAllBySender_Id(id);
-        userRelationshipRepository.deleteAllByReceiver_Id(id);
         travelGroupMemberRepository.deleteAllByUser_Id(id);
         travelGroupRepository.clearCreatorByUserId(id);
         activityRepository.clearCreatorByUserId(id);
@@ -124,7 +101,6 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public ProfilePageDto getOwnProfileData(Long userId) {
-
         User user = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found."));
         List<TravelGroupMember> memberships = travelGroupMemberRepository.findAllByUserIdWithTravelGroup(userId);
         boolean hasMemberships = !memberships.isEmpty();

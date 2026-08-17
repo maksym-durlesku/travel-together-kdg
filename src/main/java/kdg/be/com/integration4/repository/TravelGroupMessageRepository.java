@@ -19,17 +19,13 @@ public interface TravelGroupMessageRepository extends JpaRepository<TravelGroupM
     List<TravelGroupMessage> findByTravelGroupOrderBySentAt(TravelGroup group);
 
     @Modifying
-    @Query("delete from TravelGroupMessage message where message.sender.id = :userId")
-    int deleteAllBySender_Id(Long userId);
-
-    @Modifying
     @Query("delete from TravelGroupMessage message where message.travelGroup.id = :travelGroupId")
-    int deleteAllByTravelGroup_Id(Long travelGroupId);
+    void deleteAllByTravelGroup_Id(Long travelGroupId);
 
     @Modifying
     @Query("""
         delete from TravelGroupMessage message
         where message.travelGroup.activity.id = :activityId
     """)
-    int deleteAllByActivityId(Long activityId);
+    void deleteAllByActivityId(Long activityId);
 }

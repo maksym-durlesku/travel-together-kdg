@@ -5,7 +5,6 @@ import kdg.be.com.integration4.domain.TravelGroupMember.TravelGroupMemberId;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -80,20 +79,20 @@ public interface TravelGroupMemberRepository extends JpaRepository<TravelGroupMe
 
     @Modifying
     @Query("delete from TravelGroupMember member where member.travelGroup.id = :travelGroupId")
-    int deleteAllByTravelGroup_Id(Long travelGroupId);
+    void deleteAllByTravelGroup_Id(Long travelGroupId);
 
     void deleteByUser_IdAndTravelGroup_Id(Long userId, Long travelGroupId);
 
     @Modifying
     @Query("delete from TravelGroupMember member where member.user.id = :userId")
-    int deleteAllByUser_Id(Long userId);
+    void deleteAllByUser_Id(Long userId);
 
     @Modifying
     @Query("""
         delete from TravelGroupMember member
         where member.travelGroup.activity.id = :activityId
     """)
-    int deleteAllByActivityId(Long activityId);
+    void deleteAllByActivityId(Long activityId);
 
     int countByTravelGroupId(Long travelGroupId);
 

@@ -35,7 +35,7 @@ public interface NotificationRepository
         where n.user.id = :userId
           and n.isRead = false
     """)
-    int markAllAsReadByUserId(Long userId);
+    void markAllAsReadByUserId(Long userId);
 
     @Modifying
     @Query("""
@@ -52,5 +52,5 @@ public interface NotificationRepository
         where member.travel_group_id = :groupId
           and member.user_id <> :senderId
         """, nativeQuery = true)
-    int insertMessageNotificationsForGroup(Long groupId, Long senderId, String content, String link, LocalDateTime receivedAt);
+    void insertMessageNotificationsForGroup(Long groupId, Long senderId, String content, String link, LocalDateTime receivedAt);
 }
