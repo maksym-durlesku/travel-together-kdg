@@ -325,29 +325,13 @@ public class TravelGroupService {
 
         String link = "/travel-groups/" + travelGroup.getId();
 
-        travelGroupMemberRepository.findAllByTravelGroupIdWithUser(
-                        travelGroup.getId()
-                )
-                .stream()
-                .map(TravelGroupMember::getUser)
-                .filter(user -> user != null && user.getId() != null)
-                .filter(user ->
-                        actor == null
-                                || actor.getId() == null
-                                || !user.getId().equals(actor.getId())
-                )
-                .forEach(user -> {
-
-                    Notification notification = new Notification();
-                    notification.setUser(user);
-                    notification.setContent(content);
-                    notification.setNotificationType(type);
-                    notification.setLink(link);
-                    notification.setReceivedAt(LocalDateTime.now());
-                    notification.setRead(false);
-
-                    notificationRepository.save(notification);
-                });
+        notificationRepository.insertMessageNotificationsForGroup(
+                travelGroup.getId(),
+                actor.getId(),
+                content,
+                link,
+                LocalDateTime.now()
+        );
 
         if (travelGroup.getCreator() != null
                 && travelGroup.getCreator().getId() != null
