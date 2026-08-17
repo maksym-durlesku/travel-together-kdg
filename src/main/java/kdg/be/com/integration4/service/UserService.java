@@ -79,6 +79,7 @@ public class UserService {
         }
         User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found."));
         reportRepository.deleteAllByReportedBy_Id(id);
+        reportRepository.deleteAllByReportedUser_Id(id);
         notificationRepository.deleteAllNotificationsByUserId(id);
         travelGroupMemberRepository.deleteAllByUser_Id(id);
         travelGroupRepository.clearCreatorByUserId(id);

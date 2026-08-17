@@ -18,5 +18,9 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
 
     @Modifying
     @Query("delete from Report report where report.reportedBy.id = :userId")
-    int deleteAllByReportedBy_Id(Long userId);
+    void deleteAllByReportedBy_Id(Long userId);
+
+    @Modifying
+    @Query("delete from Report report where report.reportedUser.id = :userId")
+    void deleteAllByReportedUser_Id(Long userId);
 }
