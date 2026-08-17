@@ -28,4 +28,8 @@ public interface TravelGroupMessageRepository extends JpaRepository<TravelGroupM
         where message.travelGroup.activity.id = :activityId
     """)
     void deleteAllByActivityId(Long activityId);
+
+    @Modifying
+    @Query("delete from TravelGroupMessage message where message.sender.id = :userId")
+    void deleteAllBySender_Id(Long userId);
 }

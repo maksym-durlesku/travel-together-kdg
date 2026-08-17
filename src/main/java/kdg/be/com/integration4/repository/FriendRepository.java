@@ -4,6 +4,7 @@ import kdg.be.com.integration4.domain.Friend;
 import kdg.be.com.integration4.domain.User;
 import kdg.be.com.integration4.domain.enums.RelationshipStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -93,4 +94,12 @@ public interface FriendRepository extends JpaRepository<Friend, Long> {
        OR (f.receiver = :currentUser AND f.sender.id IN :candidateIds)
     """)
     List<Friend> findBetweenUserAndCandidates(User currentUser, List<Long> candidateIds);
+
+    @Modifying
+    @Query("delete from Friend relationship where relationship.sender.id = :userId")
+    void deleteAllBySender_Id(Long userId);
+
+    @Modifying
+    @Query("delete from Friend relationship where relationship.receiver.id = :userId")
+    void deleteAllByReceiver_Id(Long userId);
 }

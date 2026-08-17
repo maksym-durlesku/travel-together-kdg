@@ -21,4 +21,16 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Modifying
     @Query("delete from Message m where m.chat.id = :chatId")
     void deleteByChatId(Long chatId);
+
+    @Modifying
+    @Query("""
+        delete from Message message
+        where message.chat.id in (
+            select chat.id
+            from Chat chat
+            where chat.userOne.id = :userId
+               or chat.userTwo.id = :userId
+        )
+    """)
+    void deleteAllFromChatsByUserId(Long userId);
 }

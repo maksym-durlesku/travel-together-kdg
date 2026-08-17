@@ -13,6 +13,7 @@ import kdg.be.com.integration4.service.dto.ProfilePageDto;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import reactor.core.publisher.Sinks;
 
 import java.util.List;
 
@@ -25,6 +26,10 @@ public class UserService {
     private final TravelGroupRepository travelGroupRepository;
     private final NotificationRepository notificationRepository;
     private final ReportRepository reportRepository;
+    private final MessageRepository messageRepository;
+    private final ChatRepository chatRepository;
+    private final TravelGroupMessageRepository travelGroupMessageRepository;
+    private final FriendRepository friendRepository;
 
 
     public UserService(UserRepository userRepository,
@@ -32,7 +37,9 @@ public class UserService {
                        TravelGroupMemberRepository travelGroupMemberRepository,
                        ActivityRepository activityRepository,
                        TravelGroupRepository travelGroupRepository,
-                       NotificationRepository notificationRepository, ReportRepository reportRepository) {
+                       NotificationRepository notificationRepository, ReportRepository reportRepository,
+                       MessageRepository messageRepository, ChatRepository chatRepository,
+                       TravelGroupMessageRepository travelGroupMessageRepository, FriendRepository friendRepository) {
         this.userRepository = userRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
@@ -40,6 +47,10 @@ public class UserService {
         this.travelGroupRepository = travelGroupRepository;
         this.notificationRepository = notificationRepository;
         this.reportRepository = reportRepository;
+        this.messageRepository = messageRepository;
+        this.chatRepository = chatRepository;
+        this.travelGroupMessageRepository = travelGroupMessageRepository;
+        this.friendRepository = friendRepository;
     }
 
     public List<User> getAllUsers() {
@@ -78,9 +89,14 @@ public class UserService {
             throw new ValidationException("You cannot delete yourself.");
         }
         User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        messageRepository.deleteAllFromChatsByUserId(id);
+        chatRepository.deleteAllByParticipantId(id);
+        travelGroupMessageRepository.deleteAllBySender_Id(id);
         reportRepository.deleteAllByReportedBy_Id(id);
         reportRepository.deleteAllByReportedUser_Id(id);
         notificationRepository.deleteAllNotificationsByUserId(id);
+        friendRepository.deleteAllBySender_Id(id);
+        friendRepository.deleteAllByReceiver_Id(id);
         travelGroupMemberRepository.deleteAllByUser_Id(id);
         travelGroupRepository.clearCreatorByUserId(id);
         activityRepository.clearCreatorByUserId(id);
