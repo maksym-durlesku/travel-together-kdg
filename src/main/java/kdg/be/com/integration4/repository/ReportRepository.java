@@ -15,4 +15,8 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
         ORDER BY r.createdAt DESC
     """)
     List<Report> findAllWithUsers();
+
+    @Modifying
+    @Query("delete from Report report where report.reportedBy.id = :userId")
+    int deleteAllByReportedBy_Id(Long userId);
 }

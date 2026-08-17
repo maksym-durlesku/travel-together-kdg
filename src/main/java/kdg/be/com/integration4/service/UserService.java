@@ -24,6 +24,7 @@ public class UserService {
     private final ActivityRepository activityRepository;
     private final TravelGroupRepository travelGroupRepository;
     private final NotificationRepository notificationRepository;
+    private final ReportRepository reportRepository;
 
 
     public UserService(UserRepository userRepository,
@@ -31,13 +32,14 @@ public class UserService {
                        TravelGroupMemberRepository travelGroupMemberRepository,
                        ActivityRepository activityRepository,
                        TravelGroupRepository travelGroupRepository,
-                       NotificationRepository notificationRepository) {
+                       NotificationRepository notificationRepository, ReportRepository reportRepository) {
         this.userRepository = userRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.travelGroupMemberRepository = travelGroupMemberRepository;
         this.activityRepository = activityRepository;
         this.travelGroupRepository = travelGroupRepository;
         this.notificationRepository = notificationRepository;
+        this.reportRepository = reportRepository;
     }
 
     public List<User> getAllUsers() {
@@ -76,6 +78,7 @@ public class UserService {
             throw new ValidationException("You cannot delete yourself.");
         }
         User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        reportRepository.deleteAllByReportedBy_Id(id);
         notificationRepository.deleteAllNotificationsByUserId(id);
         travelGroupMemberRepository.deleteAllByUser_Id(id);
         travelGroupRepository.clearCreatorByUserId(id);
